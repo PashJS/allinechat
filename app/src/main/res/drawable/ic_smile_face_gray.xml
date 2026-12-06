@@ -1,0 +1,37 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="170"
+    android:viewportHeight="170">
+    <!-- Face fill removed (#00000000 = transparent) so whatever sits
+         behind the icon shows through the circle. Stroke stays
+         systemGray. -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#8E8E93"
+        android:strokeWidth="10"
+        android:pathData="M85,165 C129.183,165 165,129.183 165,85 C165,40.8172 129.183,5 85,5 C40.8172,5 5,40.8172 5,85 C5,129.183 40.8172,165 85,165 Z" />
+    <!-- Left eye: same systemGray as the stroke so the features read
+         as one tonal family rather than mixed black/grey. -->
+    <path
+        android:fillColor="#8E8E93"
+        android:pathData="M57,71 C61.9706,71 66,66.9706 66,62 C66,57.0294 61.9706,53 57,53 C52.0294,53 48,57.0294 48,62 C48,66.9706 52.0294,71 57,71 Z" />
+    <!-- Right eye -->
+    <path
+        android:fillColor="#8E8E93"
+        android:pathData="M112,71 C116.971,71 121,66.9706 121,62 C121,57.0294 116.971,53 112,53 C107.029,53 103,57.0294 103,62 C103,66.9706 107.029,71 112,71 Z" />
+    <!-- Open mouth — outline only; interior is transparent (#00000000),
+         the same as the face, so the pill colour shows through and the
+         smile reads as line-art. -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#8E8E93"
+        android:strokeWidth="9"
+        android:strokeLineJoin="round"
+        android:pathData="M37,93 C69,98.3333 101,98.3333 133,93 C133,103.609 127.943,113.783 118.941,121.284 C109.939,128.786 97.7304,133 85,133 C72.2696,133 60.0606,128.786 51.0589,121.284 C42.0571,113.783 37,103.609 37,93 Z" />
+    <!-- Tongue / teeth highlight is now transparent so the input bar
+         pill colour shows through and the smile stays line-art only. -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M43,99 C71.3333,104.333 99.6667,104.333 128,99 C99.6667,115 71.3333,115 43,99 Z" />
+</vector>

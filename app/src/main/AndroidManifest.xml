@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.alline.chat">
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <!-- Image picker needs read access to the device's media. Scoped to images only on
+         Android 13+. The pre-13 path still uses READ_EXTERNAL_STORAGE (declared via the
+         maxSdkVersion split below). -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <!-- ── Offline nearby messaging (Bluetooth / Wi-Fi Direct / Nearby Connections) ── -->
+    <!-- Android 12+ runtime Bluetooth permissions. neverForLocation: we only use
+         scanning to find nearby phones, not to derive location. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <!-- Legacy Bluetooth (≤ Android 11). -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <!-- Wi-Fi Direct + Nearby Connections need Wi-Fi control. -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <!-- Pre-Android 13 discovery (BT classic + Wi-Fi Direct + Nearby) requires
+         location. Scoped to ≤ 12 so 13+ can rely on the typed permission below. -->
+    <!-- Location sharing (a pin, or a live share) needs this unrestricted: the
+         maxSdkVersion cap below was for nearby discovery only, which stops at 12. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- A live share keeps running when the app is not on screen, which Android
+         only allows from a foreground service with a visible notification. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- Android 13+: typed nearby-Wi-Fi permission replaces location for discovery. -->
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES"
+        android:usesPermissionFlags="neverForLocation" />
+    <!-- Android 13+: notifications require an explicit runtime grant -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Lets the incoming-call notification's full-screen intent surface over the lock screen -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- Event alarms (EventAlarms.kt): exact alarm-clock alarms that ring
+         through Doze, re-armed after a reboot, with the CPU held awake while
+         the tone plays. USE_EXACT_ALARM is the no-prompt grant alarm clocks
+         get on Android 13+; SCHEDULE_EXACT_ALARM covers 12 and 12L. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Foreground service keeps the socket alive so messages and calls reach the user
+         even when the app is backgrounded. Android 14+ also requires a typed permission. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Android 14+ requires a typed permission per foreground-service category. The
+         CallForegroundService runs while a call is active so the OS treats the process
+         like a phone call (priority, audio routing). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
+    <!-- Required pre-companion to FOREGROUND_SERVICE_PHONE_CALL on some OEM builds. -->
+    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
+    <!-- Profile music keeps playing once the app is backgrounded, and shows in
+         the shade / lock screen via a MediaSession. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- WatchTogether: voice keeps running when the app is backgrounded mid-session. -->
+    <!-- Calls: your camera keeps sending while Alline is in the background or in PiP. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- In-app updater downloads an APK and asks Android to install it. The user must
+         additionally grant "install unknown apps" for our package via system Settings;
+         the app prompts them with ACTION_MANAGE_UNKNOWN_APP_SOURCES if needed. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Android 14+: lets Alline update ITSELF without a confirmation once it is the
+         installer of record (it becomes that after its first self-update). Without
+         it, setRequireUserAction(USER_ACTION_NOT_REQUIRED) is ignored. -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <application
+        android:name=".AllineApp"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="true"
+        android:label="Alline Chat"
+        android:supportsRtl="true"
+        android:icon="@drawable/newapplogo"
+        android:roundIcon="@drawable/newapplogo"
+        android:theme="@style/Theme.AllineChat">
+        <!-- Lets the shell record traces of this app (perfetto); grants nothing else. -->
+        <profileable android:shell="true" />
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="Alline Chat"
+            android:theme="@style/Theme.AllineChat"
+            android:windowSoftInputMode="adjustResize"
+            android:supportsPictureInPicture="true"
+            android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Deep link for group invite codes: allinechat://invite/{code} -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="allinechat" android:host="invite" />
+            </intent-filter>
+            <!-- Lets Alline Chat appear in the OS share sheet when another
+                 app sends text, an image, or a video. ShareIntentBus inside
+                 the app reads the payload and routes the user into a chat
+                 picker so they can forward the shared content. Each MIME
+                 type lives in its own intent-filter block because Android's
+                 share sheet matches by exact mimeType pattern. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="video/*" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".MessagingService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- Active-call foreground service. phoneCall typing on Android 14+ pulls the
+             process into the call-category, giving it audio + CPU priority. -->
+        <service
+            android:name=".CallForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="phoneCall|camera|microphone|mediaProjection" />
+
+        <!-- Profile music. mediaPlayback typing is what lets the OS render the
+             MediaSession as its own media card in the shade and on the lock
+             screen, and keeps playback alive when the app is backgrounded. -->
+        <service
+            android:name=".ProfileMusicService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- Notification action receiver: Accept / Decline / Hang-up taps fire here so
+             they work even when the activity isn't running. -->
+        <!-- Software Update: PackageInstaller reports each install's result here. -->
+        <receiver
+            android:name=".UpdateInstallReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".CallActionReceiver"
+            android:exported="false" />
+
+        <!-- WatchTogether: Decline (invite) and Leave (session) from notifications. -->
+        <receiver
+            android:name=".watch.WatchActionReceiver"
+            android:exported="false" />
+        <service
+            android:name=".watch.WatchSessionService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback|microphone" />
+
+        <!-- Inline reply from the notification shade. Not exported: only the
+             system may deliver the PendingIntents we hand it, and an exported
+             receiver here would let any app on the device send messages as
+             the signed-in user. -->
+        <receiver
+            android:name=".MessageReplyReceiver"
+            android:exported="false" />
+
+        <!-- Firebase Cloud Messaging service. When google-services.json is configured,
+             this is wired up to FirebaseMessagingService (real version in src/fcm-on/).
+             Without it, a stub Service that does nothing — manifest entry is harmless
+             because Firebase isn't initialised, so Android never delivers a message. -->
+        <service
+            android:name=".AllineMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- FileProvider for handing the downloaded APK to the system installer
+             via a content:// URI. Authority is namespaced under our package. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_paths" />
+        </provider>
+        <service
+            android:name=".LiveLocationService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
+        <!-- Event alarms. The receiver only takes our own PendingIntents; the
+             boot receiver just re-arms alarms, so being reachable does no harm. -->
+        <receiver
+            android:name=".EventAlarmReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".EventAlarmBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <service
+            android:name=".EventAlarmService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <activity
+            android:name=".AlarmRingActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:taskAffinity="com.alline.chat.alarm"
+            android:theme="@style/Theme.AllineChat" />
+
+    </application>
+</manifest>

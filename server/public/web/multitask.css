@@ -1,0 +1,232 @@
+/* Multitasking (multitask.js): panes beside the main chat, floating windows,
+   the snap preview, and the chat-only look of the app inside a pane. */
+
+/* ── the snap preview: Windows 11's soft grey box ─────────────────────────── */
+.mt-preview {
+  position: fixed; z-index: 2000; pointer-events: none;
+  border-radius: var(--r-pane, 22px);
+  background: rgba(120, 120, 128, .18);
+  border: 1px solid rgba(120, 120, 128, .28);
+  box-shadow: 0 10px 40px -12px rgba(0, 0, 0, .18);
+  opacity: 0;
+  transition: left .2s cubic-bezier(.2, .9, .25, 1), top .2s cubic-bezier(.2, .9, .25, 1),
+    width .2s cubic-bezier(.2, .9, .25, 1), height .2s cubic-bezier(.2, .9, .25, 1), opacity .16s ease;
+}
+.mt-preview.on { opacity: 1; }
+
+/* The chat being dragged, following the pointer. */
+.mt-ghost {
+  position: fixed; left: 0; top: 0; z-index: 2001; pointer-events: none;
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 6px 14px 6px 6px; border-radius: 999px;
+  background: var(--s-card); color: var(--t-1);
+  border: var(--hairline, 1px solid rgba(0, 0, 0, .08));
+  box-shadow: 0 12px 34px -10px rgba(0, 0, 0, .35);
+  font-size: 14px; font-weight: 600; white-space: nowrap;
+}
+.mt-ghost .avatar, .mt-ghost .story-ring { width: 30px !important; height: 30px !important; flex-shrink: 0; }
+
+/* While anything is dragged, frames must not eat the pointer. */
+body.mt-dragging iframe { pointer-events: none; }
+body.mt-dragging { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+
+/* ── tiles: panes beside the main chat ────────────────────────────────────── */
+/* The row of chats. display: contents until split, so it changes nothing then. */
+.mt-work { display: contents; }
+.home.mt-split .mt-work {
+  display: flex; flex: 1 1 0; min-width: 0;
+  overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x proximity; scroll-padding: 0 10px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.home.mt-split .mt-work > .main,
+.home.mt-split .mt-work > .mt-tile {
+  flex: 1 0 0; min-width: 420px; scroll-snap-align: start;
+}
+.mt-tile {
+  position: relative; flex: 1 1 0; min-width: 0;
+  display: flex; flex-direction: column;
+  margin: 10px 10px 10px 0;
+  border-radius: var(--r-pane, 22px);
+  /* The frame: the card colour pulled toward grey. */
+  background: color-mix(in srgb, var(--s-card) 78%, #8e8e93);
+  overflow: hidden;
+}
+/* The strip along the top that holds the pane's controls. */
+.mt-strip {
+  flex: 0 0 auto; height: 40px;
+  display: flex; align-items: center; gap: 4px;
+  padding: 0 6px 0 18px;
+}
+.mt-strip .mt-ftitle { font-size: 13px; color: var(--t-2); }
+/* The chat sits inside the frame with soft, large corners: the curve where
+   the chat meets the strip. */
+.mt-body {
+  flex: 1; min-height: 0; margin: 0 6px 6px;
+  border-radius: 20px; overflow: hidden;
+  background: var(--s-card);
+}
+.mt-strip .mt-ctl {
+  position: static; padding: 0; gap: 2px;
+  background: transparent; border: 0; box-shadow: none;
+}
+.mt-strip .mt-btn { width: 30px; height: 30px; }
+.mt-tile.mt-before { margin: 10px 0 10px 10px; }
+.mt-frame { display: block; width: 100%; height: 100%; border: 0; background: var(--s-card); }
+
+/* A pane's controls: a small pill top-right, over the pane's own header. */
+.mt-ctl {
+  position: absolute; top: 14px; right: 14px; z-index: 2;
+  display: flex; gap: 2px; padding: 3px; border-radius: 999px;
+  background: var(--s-card); border: var(--hairline, 1px solid rgba(0, 0, 0, .08));
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .25);
+}
+.mt-btn {
+  width: 32px; height: 32px; border: 0; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--t-2); cursor: pointer;
+  transition: background .12s ease, color .12s ease;
+}
+.mt-btn svg { width: 15px; height: 15px; fill: currentColor; }
+.mt-btn:hover { background: rgba(var(--accent-rgb), .1); color: var(--accent); }
+.mt-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .35); }
+.mt-btn[aria-label="Close"]:hover { background: rgba(255, 59, 48, .12); color: #ff3b30; }
+
+/* ── floating windows ─────────────────────────────────────────────────────── */
+.mt-float {
+  position: fixed; z-index: 900;
+  display: flex; flex-direction: column;
+  border-radius: 22px; overflow: hidden;
+  background: var(--s-card);
+  border: var(--hairline, 1px solid rgba(0, 0, 0, .08));
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .4), 0 4px 14px rgba(0, 0, 0, .08);
+}
+.mt-fbar {
+  flex: 0 0 auto; height: 42px; display: flex; align-items: center; gap: 2px;
+  padding: 0 6px 0 16px; cursor: grab; touch-action: none;
+  border-bottom: 1px solid var(--line-2, rgba(0, 0, 0, .06));
+}
+.mt-fbar:active { cursor: grabbing; }
+.mt-ftitle {
+  flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: var(--t-1);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mt-float .mt-frame { flex: 1; height: auto; min-height: 0; }
+.mt-resize {
+  position: absolute; right: 0; bottom: 0; width: 22px; height: 22px;
+  cursor: nwse-resize; touch-action: none;
+  background:
+    linear-gradient(135deg, transparent 55%, rgba(120, 120, 128, .45) 55%, rgba(120, 120, 128, .45) 62%, transparent 62%),
+    linear-gradient(135deg, transparent 72%, rgba(120, 120, 128, .45) 72%, rgba(120, 120, 128, .45) 79%, transparent 79%);
+  border-bottom-right-radius: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-preview { transition: opacity .1s linear; }
+}
+
+/* ── inside a pane: the app shows one chat and nothing else ─────────────── */
+body.pane-mode .nav-rail,
+body.pane-mode .sidebar,
+body.pane-mode #cv-hist,
+body.pane-mode #cv-back,
+body.pane-mode #cv-watch { display: none !important; }
+body.pane-mode { background: var(--s-card); }
+body.pane-mode .home { background: var(--s-card) !important; }
+body.pane-mode .home .main {
+  margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+}
+body.pane-mode .main > .chat-view { border-radius: 0 !important; }
+/* Leave room on the right of the pane's header for the host's controls. */
+
+/* ── the pane in use: an accent glow, so typing in the wrong chat is harder ── */
+.home .main, .mt-tile, .mt-float { transition: box-shadow .22s ease, opacity .22s ease; }
+.home .main.mt-focus, .mt-tile.mt-focus {
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), .85), 0 0 26px -2px rgba(var(--accent-rgb), .45);
+}
+.mt-float.mt-focus {
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), .85), 0 0 30px -2px rgba(var(--accent-rgb), .45),
+    0 30px 80px -20px rgba(0, 0, 0, .4);
+}
+/* A floating window you are not using steps back a little. */
+.mt-float:not(.mt-focus):not(:hover) { opacity: .8; }
+
+/* ── call buttons appear on hover; the name gets the room ─────────────────
+   In a pane, and in the main chat while it shares the screen, the header's
+   call buttons wait until the header is hovered (or focused from the
+   keyboard), sliding in over its right end. */
+body.pane-mode .chat-header,
+.home.mt-split .main .chat-header { position: relative; }
+body.pane-mode .cv-who,
+.home.mt-split .main .cv-who { max-width: none; }
+body.pane-mode .chat-header .cv-actions,
+.home.mt-split .main .chat-header .cv-actions {
+  position: absolute; top: 50%; right: 14px; z-index: 3;
+  opacity: 0; pointer-events: none;
+  transform: translate(8px, -50%);
+  transition: opacity .16s ease, transform .2s cubic-bezier(.2, .9, .25, 1);
+  background: var(--s-card);
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .25);
+}
+body.pane-mode .chat-header:hover .cv-actions,
+body.pane-mode .chat-header:focus-within .cv-actions,
+.home.mt-split .main .chat-header:hover .cv-actions,
+.home.mt-split .main .chat-header:focus-within .cv-actions {
+  opacity: 1; pointer-events: auto; transform: translate(0, -50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  body.pane-mode .chat-header .cv-actions,
+  .home.mt-split .main .chat-header .cv-actions { transition: opacity .1s linear; }
+}
+
+/* ── the composer in a pane: one full-width pill ─────────────────────────
+   Just the message field. The + and the mic wait, collapsed, inside the same
+   pill and slide in while the composer is hovered (or focused from the
+   keyboard). Send appears whenever there is something to send. */
+:is(body.pane-mode, .home.mt-split .main) .composer { position: relative; gap: 0; }
+:is(body.pane-mode, .home.mt-split .main) .composer::before {
+  content: ""; position: absolute; z-index: 0;
+  inset: 12px 16px 16px; border-radius: 23px;
+  background: var(--lg-flat-bg, var(--s-subtle));
+  box-shadow: 0 0 0 1px var(--lg-edge, rgba(0, 0, 0, .06)), 0 8px 24px -16px rgba(0, 0, 0, .35);
+}
+:is(body.pane-mode, .home.mt-split .main) .composer > * { position: relative; z-index: 1; }
+:is(body.pane-mode, .home.mt-split .main) .composer .attach-btn::before,
+:is(body.pane-mode, .home.mt-split .main) .composer .cv-field::before,
+:is(body.pane-mode, .home.mt-split .main) .composer .send-slot::before { display: none !important; }
+:is(body.pane-mode, .home.mt-split .main) .composer .attach-btn,
+:is(body.pane-mode, .home.mt-split .main) .composer .send-slot {
+  width: 0; min-width: 0; opacity: 0; overflow: hidden; pointer-events: none;
+  background: transparent !important; box-shadow: none !important;
+  transition: width .22s cubic-bezier(.2, .9, .25, 1), opacity .16s ease;
+}
+:is(body.pane-mode, .home.mt-split .main) .composer:hover .attach-btn,
+:is(body.pane-mode, .home.mt-split .main) .composer:focus-within .attach-btn,
+:is(body.pane-mode, .home.mt-split .main) .composer:hover .send-slot,
+:is(body.pane-mode, .home.mt-split .main) .composer:focus-within .send-slot,
+:is(body.pane-mode, .home.mt-split .main) .composer.typing .send-slot,
+:is(body.pane-mode, .home.mt-split .main) .composer.recording .send-slot {
+  width: 46px; opacity: 1; pointer-events: auto;
+}
+:is(body.pane-mode, .home.mt-split .main) .composer .cv-field { background: transparent !important; }
+@media (prefers-reduced-motion: reduce) {
+  :is(body.pane-mode, .home.mt-split .main) .composer .attach-btn, :is(body.pane-mode, .home.mt-split .main) .composer .send-slot { transition: opacity .1s linear; }
+}
+
+/* ── the main chat while split: framed exactly like the panes ───────────── */
+.mt-main-strip { display: none; }
+.home.mt-split .main {
+  flex-direction: column; align-items: stretch; justify-content: flex-start;
+  background: color-mix(in srgb, var(--s-card) 78%, #8e8e93);
+  border: 0;
+}
+.home.mt-split .main > .mt-main-strip { display: flex; }
+.home.mt-split .main > .chat-view,
+.home.mt-split .main > .empty-state {
+  flex: 1; min-height: 0; width: auto; height: auto;
+  margin: 0 6px 6px !important; border-radius: 20px !important; overflow: hidden;
+  background: var(--s-card);
+}
+.home.mt-split .main::before { display: none; }
+.home.mt-split .cv-hist, .home.mt-split #cv-back { display: none !important; }

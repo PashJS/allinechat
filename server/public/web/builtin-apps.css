@@ -1,0 +1,342 @@
+/* Built-in apps (builtin-apps.js): Notes and Alline Advice, in the Mini App pane. */
+
+/* Inbox rows: the app's icon on a coloured tile, an unread dot for Advice. */
+.bi-av { display: flex; align-items: center; justify-content: center; color: #fff; }
+.bi-av svg { width: 24px; height: 24px; color: #fff; fill: #fff; }
+.bi-row { position: relative; cursor: pointer; }
+.bi-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.bi-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* The pane */
+.ma-stage > .bi-wrap { height: 100%; }
+.bi-wrap { display: flex; flex-direction: column; min-height: 0; color: var(--t-1); }
+.bi-head { display: flex; align-items: center; gap: 12px; padding: 18px 24px 14px; }
+.bi-head-text { flex: 1; min-width: 0; }
+.bi-title { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
+.bi-sub { margin-top: 2px; font-size: 13px; color: var(--t-3); }
+@media (max-width: 820px) {
+  /* Clear the floating back button. */
+  .home.ma-full .bi-head { padding-left: 64px; }
+}
+.bi-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  padding: 9px 16px 9px 13px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  flex: none;
+}
+.bi-btn.primary { background: var(--accent); color: #fff; }
+.bi-btn.primary svg { width: 15px; height: 15px; color: #fff; fill: #fff; }
+.bi-btn:active { transform: scale(0.97); }
+.bi-icon-btn {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--t-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.bi-icon-btn svg { width: 18px; height: 18px; color: currentColor; fill: currentColor; }
+.bi-icon-btn:hover { background: var(--wash); color: var(--t-1); }
+.bi-icon-btn.danger:hover { color: #e0322a; }
+.bi-empty { padding: 32px 20px; text-align: center; color: var(--t-3); font-size: 14px; line-height: 1.5; }
+
+/* ── Notes ── */
+.bi-notes-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+.bi-note-list { overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.bi-note-item {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.bi-note-item:hover { background: var(--wash); }
+.bi-note-item.sel { background: rgba(var(--accent-rgb), 0.12); }
+.bi-note-title { font-weight: 700; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bi-note-meta { font-size: 12.5px; color: var(--t-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.bi-note-editor {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: var(--s-card);
+  border: 0.5px solid var(--line);
+  overflow: hidden;
+}
+.bi-editor-bar { display: flex; align-items: center; gap: 8px; padding: 8px 8px 0 12px; }
+.bi-list-back { display: none; }
+.bi-stamp { flex: 1; font-size: 12px; color: var(--t-3); }
+.bi-note-title-input,
+.bi-note-text {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--t-1);
+  font: inherit;
+  padding: 0 20px;
+}
+.bi-note-title-input { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; padding-top: 8px; }
+.bi-note-text { flex: 1; resize: none; font-size: 15.5px; line-height: 1.55; padding-top: 10px; padding-bottom: 20px; }
+.bi-note-title-input::placeholder,
+.bi-note-text::placeholder { color: var(--t-4); }
+@media (max-width: 720px) {
+  /* One at a time: the list, or the open note. */
+  .bi-notes-body { grid-template-columns: minmax(0, 1fr); }
+  .bi-notes .bi-note-editor { display: none; }
+  .bi-notes.editing .bi-note-editor { display: flex; }
+  .bi-notes.editing .bi-note-list { display: none; }
+  .bi-list-back { display: inline-flex; }
+}
+
+/* ── Alline Advice ── */
+.bi-thread {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 24px 16px;
+}
+.bi-msg { display: flex; flex-direction: column; max-width: 72%; }
+.bi-msg.mine { align-self: flex-end; align-items: flex-end; }
+.bi-msg.theirs { align-self: flex-start; align-items: flex-start; }
+.bi-msg-who { font-size: 12px; font-weight: 700; color: var(--accent); margin: 0 0 3px 4px; }
+.bi-bubble {
+  padding: 9px 14px;
+  border-radius: 20px;
+  font-size: 15px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bi-msg.mine .bi-bubble { background: var(--accent); color: #fff; border-bottom-right-radius: 6px; }
+.bi-msg.theirs .bi-bubble { background: var(--bubble-in); color: var(--t-1); border-bottom-left-radius: 6px; }
+.bi-msg-at { font-size: 11px; color: var(--t-4); margin: 3px 6px 0; }
+.bi-compose {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 16px 16px;
+}
+.bi-compose-input {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  border: 0.5px solid var(--line);
+  border-radius: 22px;
+  background: var(--s-card);
+  color: var(--t-1);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.35;
+  padding: 11px 16px;
+  outline: none;
+  max-height: 140px;
+}
+.bi-compose-input:focus { border-color: rgba(var(--accent-rgb), 0.6); }
+.bi-send {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.bi-send svg { width: 19px; height: 19px; color: #fff; fill: #fff; }
+.bi-send:disabled { opacity: 0.5; cursor: default; }
+
+/* Android's logo proportions: the Notes pencil fills most of the circle
+   (8 dp inset on 50 dp), the Advice headset sits smaller (13 dp inset). */
+.bi-av-notes svg { width: 68%; height: 68%; }
+.bi-av-advice svg { width: 48%; height: 48%; }
+
+/* ── Note stickers ── */
+.bi-note-canvas { position: relative; flex: 1; min-height: 0; display: flex; }
+.bi-note-canvas .bi-note-text { flex: 1; }
+.bi-sticker-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.bi-sticker {
+  position: absolute;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+  transition: opacity 0.16s ease-out;
+}
+.bi-sticker:active { cursor: grabbing; }
+.bi-sticker-glyph { display: block; font-size: 52px; line-height: 1; padding: 6px; border-radius: 12px; }
+.bi-sticker.sel .bi-sticker-glyph,
+.bi-sticker:focus-visible .bi-sticker-glyph { box-shadow: 0 0 0 calc(1.5px * var(--inv, 1)) var(--accent); }
+.bi-sticker-x,
+.bi-sticker-handle {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  transform: scale(var(--inv, 1));
+}
+.bi-sticker.sel .bi-sticker-x,
+.bi-sticker.sel .bi-sticker-handle { display: flex; }
+.bi-sticker-x {
+  top: -10px;
+  left: -10px;
+  border: 0;
+  padding: 0;
+  background: #e0322a;
+  color: #fff;
+  cursor: pointer;
+}
+.bi-sticker-x svg { width: 11px; height: 11px; color: #fff; fill: #fff; }
+.bi-sticker-handle {
+  right: -10px;
+  bottom: -10px;
+  background: var(--s-card);
+  border: 2px solid var(--accent);
+  box-sizing: border-box;
+  cursor: nwse-resize;
+}
+.bi-sticker.pop .bi-sticker-glyph { animation: bi-pop 0.32s cubic-bezier(0.2, 0.9, 0.25, 1.2) both; }
+.bi-sticker.gone { opacity: 0; }
+@keyframes bi-pop { from { transform: scale(0.4); opacity: 0; } }
+
+/* Emoji picker */
+.bi-emoji-pop {
+  position: fixed;
+  z-index: 620;
+  width: 300px;
+  max-width: calc(100vw - 16px);
+  padding: 10px;
+  border-radius: 18px;
+  background: var(--s-card);
+  border: 0.5px solid var(--line);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+  transform-origin: top right;
+  transition: opacity 0.16s ease-out, transform 0.22s cubic-bezier(0.2, 0.9, 0.25, 1.05);
+}
+.bi-emoji-pop.show { opacity: 1; transform: none; }
+.bi-emoji-search {
+  width: 100%;
+  box-sizing: border-box;
+  border: 0.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--s-subtle);
+  color: var(--t-1);
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 12px;
+  outline: none;
+  margin-bottom: 8px;
+}
+.bi-emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.bi-emoji {
+  border: 0;
+  background: transparent;
+  border-radius: 10px;
+  font-size: 24px;
+  line-height: 1;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.bi-emoji:hover, .bi-emoji:focus-visible { background: var(--wash); outline: none; }
+.bi-emoji-grid .bi-empty { grid-column: 1 / -1; padding: 16px; }
+@media (prefers-reduced-motion: reduce) {
+  .bi-sticker.pop .bi-sticker-glyph { animation: none; }
+  .bi-emoji-pop { transition: opacity 0.16s; }
+}
+/* The Notes pencil is an outline: a generic `svg { fill }` rule painted its
+   shapes solid white. */
+.bi-av-notes svg,
+.bi-av-notes svg path { fill: none !important; stroke: #fff; }
+
+/* ── "Save to Notes" sheet ── */
+.bi-save-overlay { animation: bi-fade 0.18s ease-out both; }
+.bi-save-overlay .picker-modal { animation: bi-rise 0.28s cubic-bezier(0.2, 0.9, 0.25, 1.05) both; }
+.bi-save-overlay.bi-out { animation: bi-fade-out 0.16s ease-in both; pointer-events: none; }
+.bi-save-modal { max-width: 380px; }
+.bi-save-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; min-height: 0; }
+.bi-save-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  border-radius: 14px;
+  padding: 8px 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bi-save-item:hover, .bi-save-item:focus-visible { background: var(--wash); outline: none; }
+.bi-save-ic {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bi-save-ic.new { background: var(--accent); }
+.bi-save-ic.new svg { width: 17px; height: 17px; color: #fff; fill: #fff; }
+.bi-save-ic.note { background: rgba(31, 118, 255, 0.12); }
+.bi-save-ic.note svg { width: 20px; height: 20px; }
+.bi-save-ic.note svg, .bi-save-ic.note svg path { fill: none !important; stroke: #1F76FF; stroke-width: 2.4; }
+.bi-save-text { min-width: 0; display: flex; flex-direction: column; }
+.bi-save-title { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bi-save-sub { font-size: 12.5px; color: var(--t-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bi-save-label { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--t-3); padding: 12px 10px 4px; }
+@keyframes bi-fade { from { opacity: 0; } }
+@keyframes bi-fade-out { to { opacity: 0; } }
+@keyframes bi-rise { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) {
+  .bi-save-overlay, .bi-save-overlay .picker-modal, .bi-save-overlay.bi-out { animation: none; }
+}

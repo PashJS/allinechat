@@ -1,0 +1,15 @@
+{
+  "id": "com.alline.hello",
+  "name": "Hello",
+  "version": "1.0.0",
+  "sdk": "0.1.0",
+  "tagline": "The Alline Mini App starter",
+  "category": "Developer",
+  "description": "The starter example for Alline Mini Apps. Type your name, save it, and it comes back the next time you open the app.\n\nAbout eighty lines of plain JavaScript with no imports, no HTML and no build config — the smallest complete Mini App worth reading.",
+  "permissions": [
+    "storage"
+  ],
+  "screenshots": [],
+  "entry": "app.js",
+  "publish": true
+}

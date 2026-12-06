@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>Download Alline Chat</title>
+  <meta name="description" content="Download Alline Chat for Android, or open it in any browser. iPhone, Windows and macOS are in testing; Linux, watchOS and Wear OS are coming in 2027." />
+  <link rel="canonical" href="https://allinechat.com/download" />
+  <meta property="og:title" content="Download Alline Chat" />
+  <meta property="og:description" content="Alline 4.1 Tide for Android, and Alline on the web. More platforms on the way." />
+  <meta property="og:url" content="https://allinechat.com/download" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/fonts/inter.css" />
+  <script src="/glyphs.js" defer></script>
+<style>
+/* Same tokens as /welcome: light only, system greys, the product accent and
+   the brand ramp from alline.svg. */
+:root {
+  --bg: #FFFFFF;
+  --bg-2: #F5F5F7;
+  --ink: #1D1D1F;
+  --ink-2: #6E6E73;
+  --ink-3: #86868B;
+  --line: #D2D2D7;
+  --hair: rgba(0, 0, 0, 0.08);
+  --accent: #007AFF;
+  --accent-ink: #0066CC;
+  --green: #28A745;
+  --brand: linear-gradient(105deg, #0062FF 0%, #4A37FF 32%, #8E2BEA 62%, #E536CF 85%, #FF49C0 100%);
+  --f: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --col: 1080px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--f); font-size: 17px; line-height: 1.47;
+  letter-spacing: -0.02em; -webkit-font-smoothing: antialiased;
+  overflow-x: hidden; text-rendering: optimizeLegibility;
+}
+h1, h2, h3, h4 { margin: 0; font-weight: 560; letter-spacing: -0.032em; line-height: 1.06; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: var(--accent-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
+[data-ico] { display: contents; }
+svg:not([width]) { width: 1em; height: 1em; vertical-align: -0.12em; flex: none; }
+svg.fwd { transform: scaleX(-1); }
+.wrap { width: min(100% - 44px, var(--col)); margin-inline: auto; }
+
+/* Navigation */
+.nav { position: sticky; top: 0; z-index: 50; height: 52px; background: rgba(255, 255, 255, 0.74); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--hair); }
+.nav-in { height: 100%; display: flex; align-items: center; gap: 28px; }
+.nav-logo img { height: 24px; display: block; }
+.nav-links { display: flex; gap: 26px; margin-left: auto; }
+.nav-links a { color: var(--ink); font-size: 13px; opacity: .78; letter-spacing: -0.01em; }
+.nav-links a:hover, .nav-links a[aria-current] { opacity: 1; text-decoration: none; }
+.nav-cta { display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 500; }
+.nav-cta:hover { text-decoration: none; filter: brightness(1.08); }
+@media (max-width: 760px) { .nav-links { display: none; } .nav-cta { margin-left: auto; } }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 26px; border-radius: 999px; font-size: 17px; font-weight: 500; font-family: var(--f); letter-spacing: -0.02em; transition: transform .15s, filter .2s; }
+.btn:hover { text-decoration: none; }
+.btn:active { transform: scale(.97); }
+.btn-blue { background: var(--accent); color: #fff; }
+.btn-blue:hover { filter: brightness(1.08); }
+.btn-blue svg { width: 18px; height: 18px; }
+.btn-grey { background: var(--bg-2); color: var(--ink); }
+.btn-grey:hover { background: #ECECF0; }
+
+/* Hero */
+.hero { padding: 92px 0 56px; text-align: center; }
+.eyebrow { font-size: 17px; font-weight: 600; color: var(--accent); letter-spacing: -0.015em; margin-bottom: 12px; }
+.hero h1 { font-size: clamp(44px, 7vw, 80px); font-weight: 540; letter-spacing: -0.042em; line-height: 1.02; }
+.hero p { margin: 22px auto 0; max-width: 34ch; font-size: clamp(18px, 2vw, 21px); color: var(--ink-2); line-height: 1.4; }
+
+/* The Android card */
+.main { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; }
+.card { background: var(--bg-2); border-radius: 30px; padding: 38px 36px; display: flex; flex-direction: column; }
+.card .mark svg { width: 40px; height: 40px; color: var(--ink); }
+.card h2 { margin-top: 22px; font-size: 32px; font-weight: 580; letter-spacing: -0.035em; }
+.card .sub { margin-top: 8px; color: var(--ink-2); font-size: 16px; line-height: 1.45; max-width: 40ch; }
+.card .act { margin-top: auto; padding-top: 30px; display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; }
+.card .meta { font-size: 13.5px; color: var(--ink-3); }
+.android { background: #fff; box-shadow: 0 0 0 1px var(--hair), 0 40px 80px -50px rgba(40, 30, 120, .35); }
+.android .top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+/* "Alline 4.1 Tide": a white pill with a thin brand-ramp rim. */
+.tide { position: relative; isolation: isolate; display: inline-flex; padding: 2px; border-radius: 999px; background: var(--brand); }
+.tide-in { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 16px; border-radius: inherit; background: #fff; font-size: 15px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+.tide b { font-weight: 650; background: var(--brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.what { margin-top: 26px; display: grid; gap: 10px; }
+.what div { display: flex; align-items: center; gap: 10px; font-size: 15.5px; color: var(--ink); }
+.what svg { width: 18px; height: 18px; color: var(--accent); flex: none; }
+.hash { margin-top: 22px; font-size: 12px; color: var(--ink-3); line-height: 1.5; }
+.hash code { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); word-break: break-all; letter-spacing: 0; }
+
+/* Sections below */
+.sec { padding: 96px 0 0; }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.sec-head h2 { font-size: clamp(30px, 4vw, 44px); font-weight: 540; letter-spacing: -0.036em; }
+.sec-head p { color: var(--ink-2); font-size: 16px; max-width: 46ch; }
+.grid { margin-top: 30px; display: grid; gap: 18px; }
+.grid.two { grid-template-columns: repeat(2, 1fr); }
+.grid.three { grid-template-columns: repeat(3, 1fr); }
+.grid.four { grid-template-columns: repeat(4, 1fr); }
+.tile { border-radius: 26px; background: var(--bg-2); padding: 30px 28px; display: flex; flex-direction: column; min-height: 210px; }
+.tile .mark svg { width: 32px; height: 32px; color: var(--ink); }
+.tile h3 { margin-top: 18px; font-size: 22px; font-weight: 580; letter-spacing: -0.03em; }
+.tile p { margin-top: 6px; font-size: 14.5px; color: var(--ink-2); line-height: 1.45; }
+.state { margin-top: auto; padding-top: 18px; display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.state .dot { width: 8px; height: 8px; border-radius: 50%; background: #FF9F0A; }
+.later .tile { background: #fff; box-shadow: inset 0 0 0 1px var(--hair); min-height: 180px; }
+.later .tile .mark svg { color: var(--ink-3); }
+.later .state { color: var(--ink-3); }
+.year { display: inline-flex; height: 28px; align-items: center; padding: 0 12px; border-radius: 999px; background: var(--bg-2); font-size: 13px; font-weight: 600; color: var(--ink-2); }
+
+@media (max-width: 900px) {
+  .main { grid-template-columns: 1fr; }
+  .grid.three, .grid.four { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .card { padding: 30px 24px; }
+  .grid.two, .grid.three, .grid.four { grid-template-columns: 1fr; }
+}
+
+/* Footer */
+.foot { margin-top: 120px; background: var(--bg-2); padding: 40px 0 46px; font-size: 12px; color: var(--ink-2); line-height: 1.5; }
+.foot-top { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; }
+.foot-top img { height: 20px; display: block; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-left: auto; }
+.foot-links a { color: var(--ink-2); }
+.foot-links a:hover { color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="nav-logo" href="/welcome" aria-label="Alline Chat home"><img src="/alline.svg" alt="Alline Chat" /></a>
+    <nav class="nav-links" aria-label="Pages">
+      <a href="/welcome">Overview</a>
+      <a href="/security">Security</a>
+      <a href="/pricing">Plus</a>
+      <a href="/download" aria-current="page">Download</a>
+      <a href="/login">Sign in</a>
+    </nav>
+    <a class="nav-cta" href="/login">Open Alline</a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Download</p>
+    <h1>Alline, wherever<br>you are.</h1>
+    <p>One account on all of them. Each device unlocks your messages on its own.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap main">
+    <div class="card android">
+      <div class="top">
+        <span class="mark"><svg viewBox="0 0 16 16" fill="currentColor" role="img" aria-label="Android"><path d="m10.213 1.471.691-1.26q.069-.124-.048-.192-.128-.057-.195.058l-.7 1.27A4.8 4.8 0 0 0 8.005.941q-1.032 0-1.956.404l-.7-1.27Q5.281-.037 5.154.02q-.117.069-.049.193l.691 1.259a4.25 4.25 0 0 0-1.673 1.476A3.7 3.7 0 0 0 3.5 5.02h9q0-1.125-.623-2.072a4.27 4.27 0 0 0-1.664-1.476ZM6.22 3.303a.37.37 0 0 1-.267.11.35.35 0 0 1-.263-.11.37.37 0 0 1-.107-.264.37.37 0 0 1 .107-.265.35.35 0 0 1 .263-.11q.155 0 .267.11a.36.36 0 0 1 .112.265.36.36 0 0 1-.112.264m4.101 0a.35.35 0 0 1-.262.11.37.37 0 0 1-.268-.11.36.36 0 0 1-.112-.264q0-.154.112-.265a.37.37 0 0 1 .268-.11q.155 0 .262.11a.37.37 0 0 1 .107.265q0 .153-.107.264M3.5 11.77q0 .441.311.75.311.306.76.307h.758l.01 2.182q0 .414.292.703a.96.96 0 0 0 .7.288.97.97 0 0 0 .71-.288.95.95 0 0 0 .292-.703v-2.182h1.343v2.182q0 .414.292.703a.97.97 0 0 0 .71.288.97.97 0 0 0 .71-.288.95.95 0 0 0 .292-.703v-2.182h.76q.436 0 .749-.308.31-.307.311-.75V5.365h-9zm10.495-6.587a.98.98 0 0 0-.702.278.9.9 0 0 0-.293.685v4.063q0 .406.293.69a.97.97 0 0 0 .702.284q.42 0 .712-.284a.92.92 0 0 0 .293-.69V6.146a.9.9 0 0 0-.293-.685 1 1 0 0 0-.712-.278m-12.702.283a1 1 0 0 1 .712-.283q.41 0 .702.283a.9.9 0 0 1 .293.68v4.063a.93.93 0 0 1-.288.69.97.97 0 0 1-.707.284 1 1 0 0 1-.712-.284.92.92 0 0 1-.293-.69V6.146q0-.396.293-.68"/></svg></span>
+        <span class="tide" id="tide"><span class="tide-in">Alline <span id="tide-ver">4.1</span> <b id="tide-name">Tide</b></span></span>
+      </div>
+      <h2>Android</h2>
+      <p class="sub">The full app, straight from us. Your phone asks once to allow installs from your browser.</p>
+      <div class="what">
+        <div><i data-ico="arrowClockwise"></i>Updates download and install themselves</div>
+        <div><i data-ico="lockFill"></i>End-to-end encrypted from the first message</div>
+        <div><i data-ico="checkmarkCircleFill"></i>Any 64-bit phone on Android 7.0 or newer</div>
+      </div>
+      <div class="act">
+        <a class="btn btn-blue" href="/apk/app-release.apk" download><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="m10.213 1.471.691-1.26q.069-.124-.048-.192-.128-.057-.195.058l-.7 1.27A4.8 4.8 0 0 0 8.005.941q-1.032 0-1.956.404l-.7-1.27Q5.281-.037 5.154.02q-.117.069-.049.193l.691 1.259a4.25 4.25 0 0 0-1.673 1.476A3.7 3.7 0 0 0 3.5 5.02h9q0-1.125-.623-2.072a4.27 4.27 0 0 0-1.664-1.476ZM6.22 3.303a.37.37 0 0 1-.267.11.35.35 0 0 1-.263-.11.37.37 0 0 1-.107-.264.37.37 0 0 1 .107-.265.35.35 0 0 1 .263-.11q.155 0 .267.11a.36.36 0 0 1 .112.265.36.36 0 0 1-.112.264m4.101 0a.35.35 0 0 1-.262.11.37.37 0 0 1-.268-.11.36.36 0 0 1-.112-.264q0-.154.112-.265a.37.37 0 0 1 .268-.11q.155 0 .262.11a.37.37 0 0 1 .107.265q0 .153-.107.264M3.5 11.77q0 .441.311.75.311.306.76.307h.758l.01 2.182q0 .414.292.703a.96.96 0 0 0 .7.288.97.97 0 0 0 .71-.288.95.95 0 0 0 .292-.703v-2.182h1.343v2.182q0 .414.292.703a.97.97 0 0 0 .71.288.97.97 0 0 0 .71-.288.95.95 0 0 0 .292-.703v-2.182h.76q.436 0 .749-.308.31-.307.311-.75V5.365h-9zm10.495-6.587a.98.98 0 0 0-.702.278.9.9 0 0 0-.293.685v4.063q0 .406.293.69a.97.97 0 0 0 .702.284q.42 0 .712-.284a.92.92 0 0 0 .293-.69V6.146a.9.9 0 0 0-.293-.685 1 1 0 0 0-.712-.278m-12.702.283a1 1 0 0 1 .712-.283q.41 0 .702.283a.9.9 0 0 1 .293.68v4.063a.93.93 0 0 1-.288.69.97.97 0 0 1-.707.284 1 1 0 0 1-.712-.284.92.92 0 0 1-.293-.69V6.146q0-.396.293-.68"/></svg>Download for Android</a>
+        <span class="meta" id="apk-meta">APK</span>
+      </div>
+      <p class="hash" id="apk-hash" hidden>SHA-256 <code id="apk-sha"></code></p>
+    </div>
+
+    <div class="card">
+      <span class="mark"><svg viewBox="0 0 16 16" fill="currentColor" role="img" aria-label="Web"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.5-6.923c-.67.204-1.335.82-1.887 1.855q-.215.403-.395.872c.705.157 1.472.257 2.282.287zM4.249 3.539q.214-.577.481-1.078a7 7 0 0 1 .597-.933A7 7 0 0 0 3.051 3.05q.544.277 1.198.49zM3.509 7.5c.036-1.07.188-2.087.436-3.008a9 9 0 0 1-1.565-.667A6.96 6.96 0 0 0 1.018 7.5zm1.4-2.741a12.3 12.3 0 0 0-.4 2.741H7.5V5.091c-.91-.03-1.783-.145-2.591-.332M8.5 5.09V7.5h2.99a12.3 12.3 0 0 0-.399-2.741c-.808.187-1.681.301-2.591.332zM4.51 8.5c.035.987.176 1.914.399 2.741A13.6 13.6 0 0 1 7.5 10.91V8.5zm3.99 0v2.409c.91.03 1.783.145 2.591.332.223-.827.364-1.754.4-2.741zm-3.282 3.696q.18.469.395.872c.552 1.035 1.218 1.65 1.887 1.855V11.91c-.81.03-1.577.13-2.282.287zm.11 2.276a7 7 0 0 1-.598-.933 9 9 0 0 1-.481-1.079 8.4 8.4 0 0 0-1.198.49 7 7 0 0 0 2.276 1.522zm-1.383-2.964A13.4 13.4 0 0 1 3.508 8.5h-2.49a6.96 6.96 0 0 0 1.362 3.675c.47-.258.995-.482 1.565-.667m6.728 2.964a7 7 0 0 0 2.275-1.521 8.4 8.4 0 0 0-1.197-.49 9 9 0 0 1-.481 1.078 7 7 0 0 1-.597.933M8.5 11.909v3.014c.67-.204 1.335-.82 1.887-1.855q.216-.403.395-.872A12.6 12.6 0 0 0 8.5 11.91zm3.555-.401c.57.185 1.095.409 1.565.667A6.96 6.96 0 0 0 14.982 8.5h-2.49a13.4 13.4 0 0 1-.437 3.008M14.982 7.5a6.96 6.96 0 0 0-1.362-3.675c-.47.258-.995.482-1.565.667.248.92.4 1.938.437 3.008zM11.27 2.461q.266.502.482 1.078a8.4 8.4 0 0 0 1.196-.49 7 7 0 0 0-2.275-1.52c.218.283.418.597.597.932m-.488 1.343a8 8 0 0 0-.395-.872C9.835 1.897 9.17 1.282 8.5 1.077V4.09c.81-.03 1.577-.13 2.282-.287z"/></svg></span>
+      <h2>Web</h2>
+      <p class="sub">Any modern browser, nothing to install. Sign in and your chats are there.</p>
+      <div class="act">
+        <a class="btn btn-grey" href="/login">Open Alline <i data-ico="chevronLeft" data-ico-class="fwd"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>In testing</h2>
+      <p>Native apps being tested with a small group right now. They open to everyone once they're ready.</p>
+    </div>
+    <div class="grid three">
+      <div class="tile">
+        <span class="mark"><svg viewBox="0 0 16 16" fill="currentColor" role="img" aria-label="Apple"><path d="M11.182.008C11.148-.03 9.923.023 8.857 1.18c-1.066 1.156-.902 2.482-.878 2.516s1.52.087 2.475-1.258.762-2.391.728-2.43m3.314 11.733c-.048-.096-2.325-1.234-2.113-3.422s1.675-2.789 1.698-2.854-.597-.79-1.254-1.157a3.7 3.7 0 0 0-1.563-.434c-.108-.003-.483-.095-1.254.116-.508.139-1.653.589-1.968.607-.316.018-1.256-.522-2.267-.665-.647-.125-1.333.131-1.824.328-.49.196-1.422.754-2.074 2.237-.652 1.482-.311 3.83-.067 4.56s.625 1.924 1.273 2.796c.576.984 1.34 1.667 1.659 1.899s1.219.386 1.843.067c.502-.308 1.408-.485 1.766-.472.357.013 1.061.154 1.782.539.571.197 1.111.115 1.652-.105.541-.221 1.324-1.059 2.238-2.758q.52-1.185.473-1.282"/><path d="M11.182.008C11.148-.03 9.923.023 8.857 1.18c-1.066 1.156-.902 2.482-.878 2.516s1.52.087 2.475-1.258.762-2.391.728-2.43m3.314 11.733c-.048-.096-2.325-1.234-2.113-3.422s1.675-2.789 1.698-2.854-.597-.79-1.254-1.157a3.7 3.7 0 0 0-1.563-.434c-.108-.003-.483-.095-1.254.116-.508.139-1.653.589-1.968.607-.316.018-1.256-.522-2.267-.665-.647-.125-1.333.131-1.824.328-.49.196-1.422.754-2.074 2.237-.652 1.482-.311 3.83-.067 4.56s.625 1.924 1.273 2.796c.576.984 1.34 1.667 1.659 1.899s1.219.386 1.843.067c.502-.308 1.408-.485 1.766-.472.357.013 1.061.154 1.782.539.571.197 1.111.115 1.652-.105.541-.221 1.324-1.059 2.238-2.758q.52-1.185.473-1.282"/></svg></span>
+        <h3>iPhone</h3>
+        <p>A native iOS app, built for iPhone from the ground up.</p>
+        <span class="state"><span class="dot"></span>In testing · not public yet</span>
+      </div>
+      <div class="tile">
+        <span class="mark"><svg viewBox="0 0 16 16" fill="currentColor" role="img" aria-label="Windows"><path d="M6.555 1.375 0 2.237v5.45h6.555zM0 13.795l6.555.933V8.313H0zm7.278-5.4.026 6.378L16 16V8.395zM16 0 7.33 1.244v6.414H16z"/></svg></span>
+        <h3>Windows</h3>
+        <p>A real desktop app, not a browser in a box.</p>
+        <span class="state"><span class="dot"></span>In testing · not public yet</span>
+      </div>
+      <div class="tile">
+        <span class="mark"><svg viewBox="0 0 16 16" fill="currentColor" role="img" aria-label="Apple"><path d="M11.182.008C11.148-.03 9.923.023 8.857 1.18c-1.066 1.156-.902 2.482-.878 2.516s1.52.087 2.475-1.258.762-2.391.728-2.43m3.314 11.733c-.048-.096-2.325-1.234-2.113-3.422s1.675-2.789 1.698-2.854-.597-.79-1.254-1.157a3.7 3.7 0 0 0-1.563-.434c-.108-.003-.483-.095-1.254.116-.508.139-1.653.589-1.968.607-.316.018-1.256-.522-2.267-.665-.647-.125-1.333.131-1.824.328-.49.196-1.422.754-2.074 2.237-.652 1.482-.311 3.83-.067 4.56s.625 1.924 1.273 2.796c.576.984 1.34 1.667 1.659 1.899s1.219.386 1.843.067c.502-.308 1.408-.485 1.766-.472.357.013 1.061.154 1.782.539.571.197 1.111.115 1.652-.105.541-.221 1.324-1.059 2.238-2.758q.52-1.185.473-1.282"/><path d="M11.182.008C11.148-.03 9.923.023 8.857 1.18c-1.066 1.156-.902 2.482-.878 2.516s1.52.087 2.475-1.258.762-2.391.728-2.43m3.314 11.733c-.048-.096-2.325-1.234-2.113-3.422s1.675-2.789 1.698-2.854-.597-.79-1.254-1.157a3.7 3.7 0 0 0-1.563-.434c-.108-.003-.483-.095-1.254.116-.508.139-1.653.589-1.968.607-.316.018-1.256-.522-2.267-.665-.647-.125-1.333.131-1.824.328-.49.196-1.422.754-2.074 2.237-.652 1.482-.311 3.83-.067 4.56s.625 1.924 1.273 2.796c.576.984 1.34 1.667 1.659 1.899s1.219.386 1.843.067c.502-.308 1.408-.485 1.766-.472.357.013 1.061.154 1.782.539.571.197 1.111.115 1.652-.105.541-.221 1.324-1.059 2.238-2.758q.52-1.185.473-1.282"/></svg></span>
+        <h3>macOS</h3>
+        <p>A native Mac app. Development has just started.</p>
+        <span class="state"><span class="dot"></span>In testing · not public yet</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec later">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Coming in 2027</h2>
+      <p>On the way. Nothing to download yet.</p>
+    </div>
+    <div class="grid three">
+      <div class="tile">
+        <span class="mark"><svg viewBox="0 0 16 16" fill="currentColor" role="img" aria-label="Linux"><path d="M0 3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm9.5 5.5h-3a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1m-6.354-.354a.5.5 0 1 0 .708.708l2-2a.5.5 0 0 0 0-.708l-2-2a.5.5 0 1 0-.708.708L4.793 6.5z"/></svg></span>
+        <h3>Linux</h3>
+        <span class="state"><span class="year">2027</span></span>
+      </div>
+      <div class="tile">
+        <span class="mark"><svg viewBox="0 0 16 16" fill="currentColor" role="img" aria-label="Apple Watch"><path d="M9 5a.5.5 0 0 0-1 0v3H6a.5.5 0 0 0 0 1h2.5a.5.5 0 0 0 .5-.5z"/><path d="M4 1.667v.383A2.5 2.5 0 0 0 2 4.5v7a2.5 2.5 0 0 0 2 2.45v.383C4 15.253 4.746 16 5.667 16h4.666c.92 0 1.667-.746 1.667-1.667v-.383a2.5 2.5 0 0 0 2-2.45V8h.5a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 0-.5-.5H14v-.5a2.5 2.5 0 0 0-2-2.45v-.383C12 .747 11.254 0 10.333 0H5.667C4.747 0 4 .746 4 1.667M4.5 3h7A1.5 1.5 0 0 1 13 4.5v7a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 3 11.5v-7A1.5 1.5 0 0 1 4.5 3"/></svg></span>
+        <h3>watchOS</h3>
+        <span class="state"><span class="year">2027</span></span>
+      </div>
+      <div class="tile">
+        <span class="mark"><svg viewBox="0 0 16 16" fill="currentColor" role="img" aria-label="Wear OS"><path d="M8.5 5a.5.5 0 0 0-1 0v2.5H6a.5.5 0 0 0 0 1h2a.5.5 0 0 0 .5-.5z"/><path d="M5.667 16C4.747 16 4 15.254 4 14.333v-1.86A6 6 0 0 1 2 8c0-1.777.772-3.374 2-4.472V1.667C4 .747 4.746 0 5.667 0h4.666C11.253 0 12 .746 12 1.667v1.86a6 6 0 0 1 1.918 3.48.502.502 0 0 1 .582.493v1a.5.5 0 0 1-.582.493A6 6 0 0 1 12 12.473v1.86c0 .92-.746 1.667-1.667 1.667zM13 8A5 5 0 1 0 3 8a5 5 0 0 0 10 0"/></svg></span>
+        <h3>Wear OS</h3>
+        <span class="state"><span class="year">2027</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-top">
+    <img src="/alline.svg" alt="Alline Chat" />
+    <div class="foot-links">
+      <a href="/welcome">Home</a>
+      <a href="/security">Security</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/terms">Terms &amp; Conditions</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/refund">Refunds</a>
+      <a href="/login">Sign in</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  // The published stable build, as the update feed describes it: so the page
+  // can never advertise a version, size or hash the download doesn't have.
+  fetch("/version", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+    if (!v || !v.versionName) return;
+    document.getElementById("tide-ver").textContent = v.versionName;
+    var name = document.getElementById("tide-name");
+    if (v.codename) name.textContent = v.codename; else name.remove();
+    var bits = ["Version " + v.versionName];
+    if (v.size) bits.push(Math.round(v.size / 1048576) + " MB");
+    document.getElementById("apk-meta").textContent = bits.join(" · ");
+    if (v.sha256) {
+      document.getElementById("apk-sha").textContent = v.sha256;
+      document.getElementById("apk-hash").hidden = false;
+    }
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

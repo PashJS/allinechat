@@ -1,0 +1,17 @@
+{
+  "id": "com.alline.clips",
+  "name": "Clips",
+  "version": "1.0.0",
+  "sdk": "0.2.0",
+  "tagline": "Share short videos with everyone using Clips",
+  "category": "Photo & Video",
+  "description": "Share a video from your phone, or paste a link to one, and it shows up in Discover for everyone else using Clips.\n\nThree tabs: Home to post, Discover to watch what everyone shared, and You for your own posts. Built on Alline's shared collections, so there is no backend to run.",
+  "permissions": [
+    "media",
+    "storage",
+    "chat"
+  ],
+  "screenshots": [],
+  "entry": "app.js",
+  "publish": true
+}

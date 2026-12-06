@@ -1,0 +1,12 @@
+build/
+__pycache__/
+*.part
+# Labelled stand-in renders (build.py --preview); never shipped
+out/*-PREVIEW.mp4
+node_modules/
+package-lock.json
+# ffmpeg two-pass logs while an encode is running
+out/*.2pass*
+# 2160p cuts are written in place while encoding; each is force-added
+# (git add -f) once its encode has finished and been checked
+out/*-2160p*.mp4

@@ -1,0 +1,1916 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Alline — web redesign.
+
+   Loaded after styles.css, which stays as the functional base: it still owns
+   layout for a few hundred components this sheet has no reason to touch. What
+   lives here is the DESIGN — type, motion, surface, and the shape of every
+   control you can actually hit.
+
+   Three rules held throughout:
+
+   1. NO GRADIENTS. Depth comes from a surface, a hairline and a shadow. The
+      only gradients left in the app are scrims (a fade to a background, which
+      is a mask, not decoration) and the Alline+ mark, which is a logo.
+   2. EVERYTHING MOVES, and everything moves the same way. One easing curve and
+      four durations, in tokens. A control that responds instantly to the press
+      and settles over ~200ms feels solid; the same control at 400ms feels slow
+      and at 0ms feels broken.
+   3. Motion is a courtesy, not a requirement. The whole sheet collapses to
+      nothing under body.reduce-motion, at the bottom, in one block. The OS
+      preference seeds that setting rather than forcing it, so a person who
+      turned off Windows animations can still ask this app for its own.
+   ═════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Type ────────────────────────────────────────────────────────────────
+     Inter, with the platform UI face behind it — if the webfont is slow, late
+     or blocked, the app renders in San Francisco or Segoe rather than Times.
+     Optical sizing lets Inter tighten its own spacing as text gets larger,
+     which is most of why headings below only need a nudge of tracking. */
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+    Roboto, Helvetica, Arial, sans-serif;
+
+  /* ── Motion ──────────────────────────────────────────────────────────────
+     One curve does almost everything: fast at the start, long settle, no
+     overshoot. It is the curve Apple's own sheets and windows use, and mixing
+     several easings across one interface is what makes an app feel assembled
+     from parts. --ease-spring is the single exception, reserved for things
+     that should feel physical: a bubble landing, a menu popping.  */
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  /* --ease is deliberately front-loaded: 78% of the distance is covered in the
+     first 25% of the time, which is right for a control acknowledging a press.
+     It is WRONG for a large panel travelling 228px — the panel arrives almost
+     instantly and then spends 300ms imperceptibly settling, which reads as no
+     animation at all. Anything that TRAVELS a distance uses this instead. */
+  --ease-panel: cubic-bezier(0.4, 0.02, 0.2, 1);
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --t-fast: 0.13s;    /* hover, colour, the press itself */
+  --t-mid: 0.22s;     /* menus, popovers, controls resizing */
+  --t-slow: 0.34s;    /* panes, view changes, anything full-width */
+  --t-pane: 0.42s;    /* the sidebar collapse — the largest move in the app */
+
+  /* ── Shape ───────────────────────────────────────────────────────────────
+     A small set, used consistently. Nested corners step DOWN by roughly the
+     padding between them, otherwise the inner corner looks wrong against the
+     outer one even though both are "round". */
+  --r-pane: 20px;
+  --r-card: 16px;
+  --r-row: 12px;
+  --r-ctl: 11px;
+  --r-pill: 999px;
+
+  /* ── Elevation ───────────────────────────────────────────────────────────
+     Two-part shadows: a tight contact shadow that says the thing is resting on
+     something, and a wide soft one that says how far above it floats. A single
+     blur does neither convincingly. */
+  --e-1: 0 1px 2px rgba(16, 14, 32, 0.05), 0 2px 8px rgba(16, 14, 32, 0.04);
+  --e-2: 0 2px 6px rgba(16, 14, 32, 0.07), 0 12px 28px rgba(16, 14, 32, 0.08);
+  --e-3: 0 4px 12px rgba(16, 14, 32, 0.10), 0 24px 60px rgba(16, 14, 32, 0.14);
+  --hairline: 1px solid var(--line);
+}
+
+:root[data-theme="dark"] {
+  /* On a dark ground a black shadow is invisible, so elevation is carried by a
+     lighter hairline instead and the shadow only deepens the separation. */
+  --e-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --e-2: 0 2px 6px rgba(0, 0, 0, 0.45), 0 12px 28px rgba(0, 0, 0, 0.4);
+  --e-3: 0 4px 12px rgba(0, 0, 0, 0.5), 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --e-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --e-2: 0 2px 6px rgba(0, 0, 0, 0.45), 0 12px 28px rgba(0, 0, 0, 0.4);
+    --e-3: 0 4px 12px rgba(0, 0, 0, 0.5), 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+}
+
+/* ── Typography ───────────────────────────────────────────────────────────
+   Inter's default tracking is set for small text; at display sizes it needs
+   pulling in, which is what every heading rule here is doing. Nothing is
+   bolder than 700 — Inter at 800 in a UI reads as shouting. */
+html, body, button, input, textarea, select { font-family: var(--font); }
+body { font-optical-sizing: auto; }
+
+.panel-title,
+.empty-state h2,
+.cv-title,
+.chat-name,
+.sd-title {
+  letter-spacing: -0.022em;
+}
+.empty-state h2 { font-weight: 700; letter-spacing: -0.03em; }
+.panel-title { font-weight: 700; }
+/* Times, counts and durations are numbers in a column: proportional digits
+   make them jitter as they tick over. */
+.chat-time, .msg-time, .call-status, .rec-time, .chat-unread, .folder-badge,
+.rail-badge { font-variant-numeric: tabular-nums; }
+
+/* ── Flat surfaces ────────────────────────────────────────────────────────
+   The gradients these replace were decoration, not information. */
+html, body { background: var(--s-app); }
+.main::before { background: var(--s-subtle) !important; }
+.avatar:not(.avatar-letter):not(.bi-av),
+.you-banner.empty,
+.story-ring:not(.seen) { background: var(--accent) !important; }
+.story-ring.seen { background: var(--s-chip) !important; }
+
+/* ═══ The shell ═══════════════════════════════════════════════════════════ */
+
+.home { position: relative; }
+
+/* ── The sidebar toggle ───────────────────────────────────────────────────
+   Fixed in the top-left corner and outside every pane, so it is in the same
+   place whether the list is showing or not — the one control in the app whose
+   position never depends on state. */
+.side-toggle {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  z-index: 60;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  border-radius: var(--r-ctl);
+  background: transparent;
+  color: var(--t-4);
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease-out),
+              color var(--t-fast) var(--ease-out),
+              transform var(--t-fast) var(--ease-out);
+}
+.side-toggle svg { width: 17px; height: 17px; fill: currentColor; }
+.side-toggle:hover { background: var(--wash); color: var(--t-1); }
+.side-toggle:active { transform: scale(0.92); }
+/* Collapsed: the icon flips to reading as "bring it back". */
+.home.side-collapsed .side-toggle { color: var(--accent); }
+
+/* ── The list toolbar ─────────────────────────────────────────────────────
+   The 64px left inset here was the toggle's 34px plus its 18px offset plus
+   air — but it applied whether or not the toggle was actually over this row.
+   With the sidebar open the toggle floats over the DESTINATIONS column, so
+   the list was holding 64px of empty space for a button that was not there.
+   The inset moved to the collapsed rule below, where it is true. */
+.side-top {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 62px;
+  padding: 0 12px 0 20px;
+}
+.nav-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  padding: 5px 9px 5px 10px;
+  margin-left: -10px;      /* optical: the label aligns with the rows below */
+  border-radius: var(--r-ctl);
+  color: var(--t-1);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease-out),
+              transform var(--t-fast) var(--ease-out);
+}
+.nav-switch:hover { background: var(--wash); }
+.nav-switch:active { transform: scale(0.97); }
+.ns-chev {
+  width: 11px;
+  height: 11px;
+  fill: var(--t-4);
+  margin-top: 2px;
+  transition: transform var(--t-mid) var(--ease);
+}
+.nav-switch[aria-expanded="true"] .ns-chev { transform: rotate(-180deg); }
+
+/* The old per-view titles are redundant now that the toolbar names the
+   destination — but their action buttons are not, so only the text goes. */
+.panel-view .panel-title { display: none; }
+.panel-view .panel-head { justify-content: flex-end; padding-top: 0; }
+
+/* ── The destinations sidebar ─────────────────────────────────────────────
+   A column, not a popover. iPadOS keeps destinations permanently to the left
+   and lets the sidebar button slide them away; the list and the conversation
+   move over rather than being covered, so nothing is ever hidden behind a
+   layer you have to dismiss.
+
+   The top padding clears .side-toggle, which floats above this column at the
+   same 18px offset and must not sit on top of the first row. */
+.nav-rail {
+  width: 228px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  padding: 62px 10px 12px;
+  background: transparent;
+  border-right: 0;
+  overflow: hidden;
+  margin-left: 0;
+  /* The column NEVER changes width. It slides out on a negative margin, which
+     pulls the list and the conversation across behind it.
+     
+     Animating `width` instead — which is what this did — re-lays-out the rail's
+     own contents on every frame: five rows re-measuring, labels re-wrapping and
+     re-shaping text against a box that is 3px narrower than it was 16ms ago.
+     That is the stutter. With a fixed width nothing inside is ever re-measured;
+     the only thing changing is where the box starts and where its siblings sit,
+     which is one cheap layout pass with no text work in it. */
+  transition: margin-left var(--t-pane) var(--ease-panel),
+              opacity var(--t-mid) var(--ease-out);
+}
+.nav-rail .rail-items { display: flex; flex-direction: column; gap: 2px; }
+
+/* Collapsed: pulled its own width to the left, entirely out of the frame.
+   The fade runs shorter than the slide on purpose — the contents are gone
+   before the column finishes travelling, so nothing is visibly dragged off
+   the edge, and on the way back the rows are readable before it settles. */
+.home.nav-collapsed .nav-rail {
+  margin-left: -228px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The list panel keeps clear of the floating toggle only while the sidebar is
+   closed — with the sidebar open the toggle sits over the sidebar instead. */
+.side-top { transition: padding-left var(--t-pane) var(--ease-panel); }
+/* Sidebar closed: the toggle now floats over this row, so make room for it.
+   Transitioned on the same curve and duration as the slide, so the title
+   glides across as the column leaves rather than jumping once it has gone. */
+.home.nav-collapsed .side-top { padding-left: 64px; }
+
+/* The panel title is a heading now that it is not a menu button. */
+.side-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  color: var(--t-1);
+}
+
+.rail-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  /* Tuned around a 26px glyph: the gap holds the label off a wider icon and
+     the vertical padding keeps the row from swelling to fit it. */
+  gap: 13px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 9px 12px;
+  border-radius: var(--r-ctl);
+  color: var(--t-2);
+  font-size: 15px;
+  font-weight: 550;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease-out),
+              color var(--t-fast) var(--ease-out),
+              transform var(--t-fast) var(--ease-out);
+}
+/* Glyphs sit in a viewport padded around the ink (glyphs.js), so
+   their ink covers well under the box — 17px here read far smaller than the
+   17px Bootstrap icons it replaced. Full opacity too: these were at 0.75,
+   which on top of the size made them look switched off. */
+.rail-btn svg { width: 26px; height: 26px; fill: currentColor; flex-shrink: 0; opacity: 1; }
+.rail-label { display: inline; }
+.rail-btn:hover { background: var(--wash); color: var(--t-1); }
+.rail-btn:active { transform: scale(0.98); }
+.rail-btn.active { background: var(--tint-accent); color: var(--accent); font-weight: 650; }
+.rail-btn.active svg { opacity: 1; }
+/* Each row arrives a beat after the one above it — five rows over ~130ms:
+   enough to read as a cascade, too short to be a wait. Keyed off the class
+   being REMOVED, so it replays every time the sidebar opens and never on the
+   way out, where a stagger would fight the slide. */
+.home:not(.nav-collapsed) .nav-rail .rail-btn {
+  animation: nav-item-in 0.26s var(--ease-out) backwards;
+}
+.home:not(.nav-collapsed) .nav-rail .rail-btn:nth-child(1) { animation-delay: 0.02s; }
+.home:not(.nav-collapsed) .nav-rail .rail-btn:nth-child(2) { animation-delay: 0.045s; }
+.home:not(.nav-collapsed) .nav-rail .rail-btn:nth-child(3) { animation-delay: 0.07s; }
+.home:not(.nav-collapsed) .nav-rail .rail-btn:nth-child(4) { animation-delay: 0.095s; }
+.home:not(.nav-collapsed) .nav-rail .rail-btn:nth-child(5) { animation-delay: 0.12s; }
+@keyframes nav-item-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: none; }
+}
+.rail-badge {
+  position: static;
+  margin-left: auto;
+  border: 0;
+  background: var(--danger);
+  transform: none;
+}
+
+/* ── Collapsing the list ──────────────────────────────────────────────────
+   Width, margin and opacity animate together. Width alone leaves the content
+   squashing on the way out; opacity alone leaves a gap where the pane was. */
+.sidebar {
+  border-radius: var(--r-pane);
+  /* Flat, matching .main — see the note there. */
+  border: var(--hairline);
+  transition: width var(--t-pane) var(--ease),
+              min-width var(--t-pane) var(--ease),
+              margin var(--t-pane) var(--ease),
+              opacity var(--t-slow) var(--ease-out),
+              transform var(--t-pane) var(--ease);
+}
+/* The `.side-collapsed` rules that lived here are gone with the behaviour they
+   served: the sidebar button used to collapse the CHAT LIST, and now it opens
+   and closes the destinations column instead. Nothing sets the class any more
+   (mini-app full screen uses `.ma-full`), so the rules were dead weight. */
+.chat-header { transition: padding-left var(--t-pane) var(--ease); }
+
+
+/* ═══ Controls ════════════════════════════════════════════════════════════
+   Every interactive surface in the app gets the same three states: a quiet
+   rest, a wash on hover, and a scale on press. The press is what most web apps
+   skip, and it is the single biggest reason a native app feels "solid" and a
+   web app does not — the control has to acknowledge the finger before the
+   result arrives. */
+
+.icon-btn, .panel-btn, .cv-callbtn, .attach-btn, .send-btn, .cancel-btn,
+.btn, .sd-back, .cc-close, .sel-x, .filter-btn, .mm-item, .folder,
+.chat-row, .rail-btn, .nav-switch, .side-toggle {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.icon-btn, .panel-btn, .filter-btn, .cv-callbtn {
+  border-radius: var(--r-ctl);
+  transition: background var(--t-fast) var(--ease-out),
+              color var(--t-fast) var(--ease-out),
+              transform var(--t-fast) var(--ease-out);
+}
+.icon-btn:hover, .panel-btn:hover, .filter-btn:hover { background: var(--wash); }
+.icon-btn:active, .panel-btn:active, .filter-btn:active,
+.cv-callbtn:active { transform: scale(0.9); }
+
+/* Buttons that carry weight get a lift on hover and lose it on press — the
+   whole gesture reads as picking the button up and putting it down. */
+.btn, .send-btn {
+  transition: background var(--t-fast) var(--ease-out),
+              transform var(--t-fast) var(--ease-out),
+              box-shadow var(--t-fast) var(--ease-out),
+              opacity var(--t-fast) var(--ease-out);
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--e-2); }
+.btn:active:not(:disabled) { transform: translateY(0) scale(0.97); box-shadow: var(--e-1); }
+.send-btn:hover:not(:disabled) { transform: scale(1.06); }
+.send-btn:active:not(:disabled) { transform: scale(0.92); }
+
+.folder {
+  transition: background var(--t-fast) var(--ease-out),
+              color var(--t-fast) var(--ease-out),
+              transform var(--t-fast) var(--ease-out);
+}
+.folder:hover:not(.active) { background: var(--wash); }
+.folder:active { transform: scale(0.96); }
+
+/* Focus is drawn only for keyboard users. A ring on every mouse click is
+   noise; no ring at all makes the app unusable without a pointer.
+   
+   TEXT FIELDS ARE EXCLUDED, and that is not an accessibility shortcut. Per
+   spec an <input type=text> or <textarea> matches :focus-visible whenever it
+   is focused — including a plain mouse click — because typing is expected
+   there. So this rule was firing on every single click into the composer and
+   the search box, painting an accent ring 2px outside a pill. Those elements
+   signal focus by warming their border instead, which is visible to keyboard
+   and pointer users alike.
+   
+   `border-radius` is gone from here too: it was reshaping whatever it focused
+   rather than shaping the ring. Outlines follow the element's own radius. */
+:focus-visible:not(input):not(textarea):not([contenteditable="true"]) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.chat-row:focus-visible { outline-offset: -2px; }
+
+/* Search grows very slightly as it takes focus — a small confirmation that
+   typing now goes here. */
+.search-box {
+  border-radius: var(--r-ctl);
+  transition: background var(--t-mid) var(--ease-out),
+              border-color var(--t-mid) var(--ease-out),
+              box-shadow var(--t-mid) var(--ease-out),
+              transform var(--t-mid) var(--ease-out);
+}
+.search-box:focus-within {
+  transform: scale(1.012);
+  /* No outline ring. `outline` paints OUTSIDE the border box as a hard-edged
+     band, so where the old box-shadow read as a soft halo this drew a visible
+     blue rectangle around a pill. The border colour below carries focus on its
+     own; :focus-visible still gets the browser's own ring for keyboard users. */
+  border-color: rgba(var(--accent-rgb), 0.45);
+}
+
+/* ═══ The list ════════════════════════════════════════════════════════════ */
+
+.chat-row {
+  border-radius: var(--r-row);
+  transition: background var(--t-fast) var(--ease-out),
+              transform var(--t-fast) var(--ease-out);
+}
+.chat-row:hover { background: var(--wash); }
+.chat-row:active { transform: scale(0.985); }
+.chat-row.active { background: var(--tint-accent); }
+/* The avatar leads the row's response, a hair ahead of the row itself. */
+.chat-row .avatar { transition: transform var(--t-mid) var(--ease-spring); }
+.chat-row:hover .avatar { transform: scale(1.05); }
+
+.chat-unread {
+  transition: transform var(--t-mid) var(--ease-spring);
+  animation: badge-pop 0.3s var(--ease-spring);
+}
+@keyframes badge-pop {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* ── Switching destination ────────────────────────────────────────────────
+   Applied by setView, restarted on every switch. Rising 8px rather than
+   sliding sideways: the panes are stacked in one place, and a horizontal
+   slide would imply they sit next to each other. */
+.panel-view.view-in { animation: view-in var(--t-slow) var(--ease-out); }
+@keyframes view-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ═══ The conversation ════════════════════════════════════════════════════ */
+
+.chat-header {
+  border-bottom: 0;
+  box-shadow: none;
+}
+.chat-header .avatar { transition: transform var(--t-mid) var(--ease-spring); }
+.chat-header .avatar:hover { transform: scale(1.06); }
+.cv-title { font-weight: 650; }
+/* Presence changes colour AND fades, so it does not blink between states. */
+.cv-status { transition: color var(--t-mid) var(--ease-out), opacity var(--t-mid); }
+
+/* Opening a chat. The whole view arrives as one piece — the header and
+   composer are part of the conversation, not chrome that was already there. */
+.chat-view:not(.hidden) { animation: chat-in var(--t-slow) var(--ease-out); }
+@keyframes chat-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.995); }
+  to { opacity: 1; transform: none; }
+}
+.empty-state:not(.hidden) { animation: view-in var(--t-slow) var(--ease-out); }
+
+/* Bubbles. Rounder, and they settle rather than snap — the spring curve is
+   what makes a sent message feel like it landed somewhere. */
+.bubble {
+  /* The variable, never a literal: Personalization -> Corner radius writes
+     --bubble-radius, and a hard value here silently kills that slider. */
+  border-radius: var(--bubble-radius, 28px);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+/* Every corner keeps the full radius, the tail-side one included. The tail is
+   its own absolutely-positioned shape overlapping the bubble's edge, so it does
+   not need a squared-off corner to grow out of — flattening one corner just
+   made the last bubble in a run look clipped. Android draws these with a
+   uniform RoundedCornerShape for the same reason. */
+.msg-row.enter-sent { animation: bubble-in-sent 0.34s var(--ease-spring); }
+.msg-row.enter-recv { animation: bubble-in-recv 0.34s var(--ease-spring); }
+@keyframes bubble-in-sent {
+  from { opacity: 0; transform: translateY(10px) scale(0.9); transform-origin: bottom right; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes bubble-in-recv {
+  from { opacity: 0; transform: translateY(10px) scale(0.9); transform-origin: bottom left; }
+  to { opacity: 1; transform: none; }
+}
+/* Delivery marks fade between states rather than swapping instantly. */
+.dev-tick { transition: opacity var(--t-fast) var(--ease-out),
+                        color var(--t-fast) var(--ease-out); }
+
+/* The composer breathes with focus, same as search. */
+.composer { border-top: 0; }
+.composer textarea {
+  border-radius: 22px;
+  transition: background var(--t-mid) var(--ease-out),
+              border-color var(--t-mid) var(--ease-out),
+              box-shadow var(--t-mid) var(--ease-out);
+}
+.composer textarea:focus {
+  /* Focus is the border warming to the accent — see the note on
+     .search-box:focus-within for why the outline ring had to go. */
+  border-color: rgba(var(--accent-rgb), 0.62);
+}
+.attach-btn, .send-btn, .cancel-btn {
+  transition: transform var(--t-mid) var(--ease-spring),
+              opacity var(--t-fast) var(--ease-out),
+              background var(--t-fast) var(--ease-out);
+}
+
+/* ═══ Layers above the app ════════════════════════════════════════════════
+   Menus, popovers and sheets all scale up from where they were opened and fade
+   as they go. Nothing in this app should ever simply appear. */
+
+.msg-menu {
+  border-radius: var(--r-card);
+}
+.mm-item {
+  border-radius: 9px;
+  transition: background var(--t-fast) var(--ease-out),
+              transform var(--t-fast) var(--ease-out);
+}
+.mm-item:active { transform: scale(0.98); }
+
+/* The three modal families the app actually has: pickers (new chat, invite,
+   QR, chat settings), the document viewer and the forward sheet. All three
+   were appearing with no transition at all. */
+.picker-modal, .doc-modal, .fwd-modal {
+  border-radius: 32px;
+  box-shadow: var(--e-3);
+  animation: sheet-in var(--t-slow) var(--ease-spring);
+}
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.picker-overlay:not(.hidden),
+.doc-overlay:not(.hidden),
+.fwd-overlay:not(.hidden) {
+  animation: fade-in var(--t-mid) var(--ease-out);
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ═══ Calling ═════════════════════════════════════════════════════════════
+   The call surface arrives from below like a system sheet, and its controls
+   answer the press with a scale — these are the highest-stakes buttons in the
+   app and they should feel like real ones. */
+/* .full is the expanded call; .mini is the floating pill, which has its own
+   pill-drop animation already and must not be re-animated on top of it. */
+.call-overlay.full { animation: call-rise var(--t-slow) var(--ease); }
+@keyframes call-rise {
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+/* The .ic inside already scales on :active in styles.css — this adds the
+   hover, and lets the whole control answer rather than just its icon. */
+.cbtn {
+  transition: transform var(--t-fast) var(--ease-out),
+              background var(--t-fast) var(--ease-out),
+              opacity var(--t-fast) var(--ease-out);
+}
+.cbtn:hover { transform: scale(1.06); }
+.cbtn:active { transform: scale(0.94); }
+
+/* ═══ Reduced motion ══════════════════════════════════════════════════════
+   Not a stripped-down variant — the same interface with the movement removed.
+   Colour and background transitions stay, because those carry state rather
+   than motion, and losing them would make the app feel broken instead of
+   calm. Everything that TRAVELS is cut to nothing. */
+/* Keyed off body.reduce-motion, NOT off the media query directly.
+   
+   It used to be `@media (prefers-reduced-motion: reduce)` with !important on
+   everything, which made the OS setting unanswerable: Windows with "Animation
+   effects" off meant every transition in the app ran in 0.001ms, and the app's
+   own Reduce motion toggle could not turn that back on — it could only add
+   more of the same. Someone who disables OS animations for performance, which
+   is common, silently lost all UI feedback with no way to ask for it back.
+   
+   The OS preference now seeds the app setting instead (see home.js), so it is
+   still respected by default and is now something the user can actually
+   answer. */
+body.reduce-motion *,
+body.reduce-motion *::before,
+body.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+/* The one exception worth keeping: state colour still fades, so a hover or
+   a selection does not flash. */
+body.reduce-motion .chat-row,
+body.reduce-motion .rail-btn,
+body.reduce-motion .icon-btn,
+body.reduce-motion .btn,
+body.reduce-motion .folder {
+  transition: background 0.12s linear !important;
+}
+body.reduce-motion .chat-row:active,
+body.reduce-motion .btn:active,
+body.reduce-motion .icon-btn:active,
+body.reduce-motion .rail-btn:active,
+body.reduce-motion .side-toggle:active { transform: none !important; }
+
+/* ═══ Narrow windows ══════════════════════════════════════════════════════
+   The list is the whole window below 900px, so there is no room to push a
+   third column aside — the sidebar OVERLAYS it instead, and picking a
+   destination closes it again (setView calls closeNavMenu, which only acts at
+   this width). It is the one case where the sidebar behaves like a menu.
+
+   The toggle stays visible here, unlike before: it used to collapse the list,
+   which the slide-over conversation already did, so it was redundant. Now it
+   is the only way to reach the destinations, so hiding it would strand them. */
+@media (max-width: 900px) {
+  .nav-rail {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 80;
+    width: 228px;
+    padding-top: 62px;
+    background: var(--glass-menu);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-right: var(--hairline);
+    /* Slides fully out of frame rather than shrinking to nothing: over the
+       list there is no gap for a 0px column to leave behind. */
+    transition: transform var(--t-pane) var(--ease-panel),
+                opacity var(--t-slow) var(--ease-out);
+  }
+  .home.nav-collapsed .nav-rail {
+    /* Out of flow here, so the negative margin has nothing to pull and would
+       just double the offset. Transform does the whole move instead — and on
+       an overlay it is the better tool anyway: no layout at all, just the
+       compositor. */
+    margin-left: 0;
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  .side-top { padding-left: 64px; height: 56px; }
+}
+
+/* ═══ Embedded: Alline inside the VS Code panel ═══════════════════════════
+   The panel is a narrow column, so the destinations were never a rail here —
+   styles.css turned that rail into a floating pill footer over the content,
+   the same shape the mobile clients use. The rail is gone now, so that whole
+   treatment has to move onto the popover that replaced it.
+
+   Here it is not a popover at all: it is always open, always horizontal, and
+   pinned to the bottom. Overriding `display` beats the `hidden` attribute, so
+   the JS can keep toggling `hidden` with no effect and needs no embedded
+   special case. */
+body.embedded .side-toggle { display: none !important; }
+body.embedded .side-top { display: none; }
+
+body.embedded .nav-rail {
+  /* The panel is one narrow column, so the destinations are a pill footer here
+     rather than a sidebar. These have to beat the collapsed-sidebar rules
+     above, because the footer is always visible regardless of that state. */
+  display: block !important;
+  width: auto !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  top: auto;
+  bottom: 10px;
+  width: auto;
+  transform: translateX(-50%);
+  opacity: 1;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--glass-pane);
+  box-shadow: 0 6px 22px var(--shadow-pane), inset 0 0 0 1px var(--line);
+  transition: none;
+}
+body.embedded .nav-rail .rail-items { flex-direction: row; gap: 2px; }
+body.embedded .rail-label { display: none; }
+body.embedded .rail-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: var(--r-pill);
+  flex: 0 0 auto;
+  justify-content: center;
+  /* The cascade above would otherwise replay the popover's stagger every time
+     the JS adds .open — on a footer that is always visible, that reads as the
+     bar flickering. */
+  animation: none !important;
+}
+body.embedded .rail-btn svg { width: 17px; height: 17px; }
+/* A full-screen Mini App gets the whole panel; the footer would cover it. */
+body.embedded .home.ma-full .nav-rail { display: none !important; }
+
+/* ═══ Refinements ═════════════════════════════════════════════════════════
+   Written after looking at the thing rather than after imagining it. */
+
+/* ── The destination popover was centring its rows ────────────────────────
+   .rail-btn in styles.css centres its content, because in a 64px rail there
+   was nothing to align to. In a 232px popover that reads as an accident. */
+.nav-rail .rail-btn { justify-content: flex-start; }
+
+/* ── Reclaim the row the list actions were wasting ────────────────────────
+   New-conversation and New-group had a full 38px row to themselves under the
+   title. The toolbar already reserves that height, so they move into it:
+   absolute against .sidebar, which styles.css already makes a positioned
+   ancestor. Every other panel-view has no actions, so they simply start
+   higher. */
+.panel-view .panel-head {
+  position: absolute;
+  top: 0;
+  right: 14px;
+  height: 62px;
+  z-index: 2;
+}
+.panel-actions { padding-right: 0; }
+
+/* ── Controls were painting pure black in dark mode ───────────────────────
+   --s-app is the PAGE colour: #f0f0f5 in light, but #000 in dark. Anything
+   using it as a control fill turned into a black hole punched through the
+   pane. --s-sunken is the token that means "a step below this surface" and
+   follows the theme properly. */
+.panel-btn, .filter-btn, .folder:not(.active) { background: var(--s-sunken); }
+.panel-btn:hover, .filter-btn:hover { background: var(--s-chip); }
+
+/* ── The conversation becomes a pane too ──────────────────────────────────
+   The list floats in a rounded card and the conversation ran edge to edge
+   against the window, which made them look like two different applications
+   sharing a screen. Same inset, same radius, same hairline. */
+.main {
+  margin: 10px;
+  border-radius: var(--r-pane);
+  border: var(--hairline);
+  /* Flat, like .sidebar and .chat-view. The inset, the radius and the hairline
+     already read as a pane; the elevation on top of .chat-view's own made the
+     conversation sit in a dark trough. */
+  background: var(--s-card);
+  transition: margin var(--t-pane) var(--ease);
+}
+.main::before { border-radius: inherit; }
+/* The sidebar owns the gap between them, so the conversation must not add a
+   second one on that side. */
+.main { margin-left: 10px; }
+.home.side-collapsed .main { margin-left: 10px; }
+
+/* The composer and the message list sit inside a rounded pane now, so their
+   own corners have to stop short of it. */
+.chat-view { border-radius: var(--r-pane); overflow: hidden; }
+
+/* ── Inbox / Requests becomes a real segmented control ────────────────────
+   Two loud pills side by side made a filter look like the most important
+   thing on screen. A segmented control says the same thing quietly: one
+   sunken track, and the selected half lifted out of it. --s-seg-active is
+   already in the token set for exactly this and was going unused. */
+.folders {
+  gap: 0;
+  padding: 2px 16px 12px;
+}
+.folders::before { content: none; }
+.folder {
+  background: transparent;
+  border-radius: 9px;
+  padding: 7px 0;
+  font-weight: 600;
+  color: var(--t-2);
+}
+.folder:not(.active) { background: transparent; }
+.folder:hover:not(.active) { background: var(--wash); }
+.folder.active {
+  background: var(--s-seg-active);
+  color: var(--t-1);
+  box-shadow: var(--e-1);
+}
+.folder.active .folder-badge { background: var(--danger); color: #fff; }
+/* The track the two halves sit in. Applied to the row itself rather than a
+   wrapper element, so no markup had to change. */
+.folders {
+  margin: 0 16px 12px;
+  padding: 3px;
+  background: var(--s-sunken);
+  border-radius: 12px;
+}
+
+/* ── Alline Glyphs icon slots ──────────────────────────────────────────
+   `<i data-ico="name">` is filled in by glyphs.js. `display: contents`
+   means the slot generates no box of its own, so the <svg> takes part in
+   the parent's layout exactly as an inline <svg> did — which is what keeps
+   every existing `.some-button svg { … }` rule working unchanged. */
+[data-ico] { display: contents; }
+
+/* ── Safety numbers ───────────────────────────────────────────────────────
+   Deliberately plain and dense: this is a list of digits to read aloud and
+   compare, so the numbers are monospaced, tabular and large enough to say
+   without squinting. Nothing here should look like a decorative panel. */
+.sas-modal { max-width: 420px; padding: 20px; }
+.sas-head { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+.sas-note { margin-top: 6px; font-size: 12.5px; line-height: 1.5; color: var(--t-4); }
+.sas-body { margin-top: 14px; }
+.sas-sec + .sas-sec { margin-top: 14px; }
+.sas-sec-h {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--t-4); margin-bottom: 6px;
+}
+.sas-row {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding: 7px 10px; border-radius: var(--r-ctl); background: var(--s-sunken);
+}
+.sas-row + .sas-row { margin-top: 5px; }
+.sas-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 19px; font-weight: 600; letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums; color: var(--t-1);
+}
+.sas-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px; color: var(--t-4);
+}
+/* An account with no devices is a finding, not an empty list. */
+.sas-empty { font-size: 12.5px; color: var(--danger); }
+.sas-close { margin-top: 16px; width: 100%; }
+.sas-body { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.sas-chip {
+  font-size: 12.5px; font-weight: 700; padding: 4px 12px; border-radius: 999px;
+  background: var(--s-sunken); color: var(--t-3);
+}
+.sas-chip.verified { background: #e3f8e5; color: #1e7e25; }
+.sas-chip.changed { background: var(--tint-danger); color: #b3261e; }
+.sas-qr { margin-top: 14px; padding: 12px; background: #fff; border-radius: 18px; line-height: 0; }
+.sas-qr img, .sas-qr canvas { display: block; }
+.sas-code {
+  margin-top: 14px; white-space: pre; text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 21px; font-weight: 600; letter-spacing: 0.08em; line-height: 1.5;
+  font-variant-numeric: tabular-nums; color: var(--t-1);
+}
+.sas-body .sas-note { margin-top: 10px; }
+.sas-actions { margin-top: 14px; }
+.sas-actions .confirm-btn { width: 100%; }
+.chat-notice.actionable { cursor: pointer; }
+.chat-notice.actionable:hover .cn-txt { text-decoration: underline; }
+.chat-notice.warn .cn-txt { color: var(--danger); font-weight: 600; }
+
+/* ── App loader ───────────────────────────────────────────────────────────
+   The eight-bar spinner from the Android app (Loader.kt). The rotation is
+   driven from JS with the Web Animations API, because this sheet and
+   styles.css both carry blanket `animation-duration: 0.001s !important` rules
+   for reduce-motion — those freeze a CSS-animated spinner on its first frame,
+   leaving something that claims to be loading while visibly doing nothing.
+   Only the fallback below is a CSS animation, for browsers with no WAAPI. */
+.app-loader {
+  display: inline-block;
+  line-height: 0;
+  color: var(--accent);
+  transform-origin: 50% 50%;
+  /* Asks for its own compositor layer, so the rotation keeps running while the
+     main thread is busy decrypting. Without it the spinner stalls at exactly
+     the moment it exists to cover. */
+  will-change: transform;
+}
+.app-loader svg { display: block; }
+.app-loader-css { animation: app-loader-spin 0.8s steps(8, end) infinite; }
+@keyframes app-loader-spin { to { transform: rotate(360deg); } }
+
+/* The centred block a pane shows while it waits. */
+.loader-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 0;
+  margin: auto;
+}
+.loader-label {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--t-4);
+  letter-spacing: -0.01em;
+}
+/* The thread is a column, so the loader needs to claim the height to centre in. */
+#messages > .loader-block { flex: 1; }
+
+/* ── User ID reveal ───────────────────────────────────────────────────────
+   The row is an action, so it reads like one rather than like a value. */
+.sc-row.sc-tap { cursor: pointer; }
+.sc-row.sc-tap:hover { background: var(--wash); }
+.sc-val.sc-action { color: var(--accent); font-weight: 550; }
+
+.uid-modal { max-width: 380px; padding: 20px; }
+.uid-head { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+.uid-note { margin-top: 6px; font-size: 12.5px; line-height: 1.45; color: var(--t-4); }
+.uid-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 11px 12px;
+  border-radius: var(--r-ctl);
+  background: var(--s-sunken);
+  border: var(--hairline);
+}
+.uid-val {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  color: var(--t-1);
+  word-break: break-all;
+}
+/* Masked: the dots sit on the text baseline and should not be selectable —
+   copying a row of bullets is never what anyone meant to do. */
+.uid-val.masked {
+  letter-spacing: 2px;
+  color: var(--t-3);
+  user-select: none;
+}
+.uid-eye {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  border-radius: var(--r-ctl);
+  background: transparent;
+  color: var(--t-2);
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease-out),
+              color var(--t-fast) var(--ease-out);
+}
+.uid-eye:hover { background: var(--wash); color: var(--t-1); }
+.uid-eye svg { width: 20px; height: 20px; fill: currentColor; }
+.uid-copy { width: 100%; margin-top: 12px; }
+.uid-done { width: 100%; margin-top: 8px; background: transparent; color: var(--t-2); }
+
+/* ── Shared location & contact cards ──────────────────────────────────────
+   The web halves of ShareBubbles.kt. Same shapes and the same information in
+   the same order, so a location shared from a phone and one shared from a
+   browser are the same object in the conversation. */
+
+.loc-card {
+  position: relative;
+  display: block;
+  width: 232px;
+  height: 176px;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  background: var(--s-sunken);
+  text-decoration: none;
+  color: inherit;
+}
+/* The tiles are positioned absolutely inside a 2x2 mosaic that is shifted so
+   the pin lands dead centre — a single tile would drop it against an edge. */
+.loc-map { position: absolute; inset: 0; overflow: hidden; }
+.loc-map-tiles { position: absolute; left: 50%; top: 50%; width: 512px; height: 512px; }
+.loc-tile { position: absolute; width: 256px; height: 256px; display: block; }
+.loc-pin {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -100%);
+  color: #ff3b30;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+  pointer-events: none;
+}
+.loc-pin svg { width: 28px; height: 28px; fill: currentColor; display: block; }
+/* The name sits OVER the map, not under it: they are the same piece of
+   information, and two boxes made the card twice as tall to say it once. */
+.loc-foot {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 22px 12px 10px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.72), transparent);
+  color: #fff;
+}
+.loc-title { font-size: 13.5px; font-weight: 650; line-height: 1.25; }
+.loc-sub {
+  font-size: 11.5px;
+  opacity: 0.82;
+  font-variant-numeric: tabular-nums;
+  margin-top: 1px;
+}
+.loc-live .loc-pin { color: #30d158; }
+
+/* A live-location announcement, which the web renders but never starts. */
+.loc-live-note {
+  height: auto;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 14px;
+  background: var(--s-sunken);
+  border: var(--hairline);
+}
+.llx-ic { color: #30d158; flex-shrink: 0; }
+.llx-ic svg { width: 20px; height: 20px; fill: currentColor; display: block; }
+.llx-col { min-width: 0; }
+.loc-live-note .loc-title { color: var(--t-1); }
+.loc-live-note .loc-sub { color: var(--t-4); opacity: 1; }
+
+/* ── Contact card ── */
+.ct-card { width: 232px; }
+.ct-head { display: flex; align-items: center; gap: 10px; }
+.ct-av {
+  width: 40px; height: 40px; flex-shrink: 0;
+  border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 16px; font-weight: 700;
+}
+.ct-col { min-width: 0; }
+.ct-name {
+  font-size: 14.5px; font-weight: 650;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ct-phone { font-size: 12px; opacity: 0.72; font-variant-numeric: tabular-nums; }
+.ct-actions { display: flex; gap: 8px; margin-top: 9px; }
+.ct-btn {
+  flex: 1;
+  text-align: center;
+  padding: 7px 0;
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: rgba(127, 127, 127, 0.18);
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ct-btn:hover { background: rgba(127, 127, 127, 0.28); }
+
+/* ── The in-app contact picker (fallback where the browser has no picker) ── */
+.ctp-modal { max-width: 360px; padding: 18px; text-align: left; }
+.ctp-head { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 12px; }
+.ctp-empty { font-size: 13.5px; color: var(--t-4); padding: 10px 0 4px; }
+.ctp-list { max-height: 46vh; overflow-y: auto; margin: 0 -6px; }
+.ctp-row {
+  display: flex; align-items: center; gap: 11px;
+  width: 100%;
+  padding: 9px 6px;
+  border: 0; background: transparent;
+  border-radius: var(--r-ctl);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+.ctp-row:hover { background: var(--wash); }
+.ctp-av {
+  width: 34px; height: 34px; flex-shrink: 0;
+  border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 14px; font-weight: 700;
+}
+.ctp-col { display: flex; flex-direction: column; min-width: 0; }
+.ctp-name {
+  font-size: 14px; font-weight: 550; color: var(--t-1);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ctp-un { font-size: 12px; color: var(--t-4); }
+.ctp-close { width: 100%; margin-top: 12px; }
+
+/* ═══ Call: the other person, full screen ═════════════════════════════════
+   Every call ran through the mesh grid, so a 1:1 call was two stacked tiles —
+   half the screen given to a view of yourself. A conversation with one other
+   person is not a grid: they fill the frame and you are a thumbnail, the way
+   every video-call app has settled on.
+
+   `.solo` is set by call.js whenever exactly one other person is on the call;
+   three or more still get the grid, which genuinely needs one. */
+
+.call-overlay.solo .call-grid {
+  display: block !important;   /* beats the grid layout in styles.css */
+  position: absolute;
+  inset: 0;
+  gap: 0;
+  padding: 0;
+}
+
+/* The other person: the whole screen. */
+.call-overlay.solo .gtile:not(.self) {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  background: #0a0812;
+}
+/* With their camera off, the profile picture IS the screen — scaled up and
+   centred rather than an 84px disc floating in a dark rectangle. */
+.call-overlay.solo .gtile:not(.self) .gt-av {
+  width: min(46vmin, 320px);
+  height: min(46vmin, 320px);
+  font-size: min(16vmin, 110px);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+}
+/* The name sits under the avatar while their camera is off — it is the only
+   thing identifying who you are waiting for. */
+.call-overlay.solo .gtile:not(.self) .gt-name {
+  left: 50%;
+  bottom: auto;
+  top: calc(50% + min(26vmin, 180px));
+  transform: translateX(-50%);
+  font-size: 17px;
+  font-weight: 650;
+  background: transparent;
+  padding: 0;
+  max-width: 80vw;
+}
+/* Camera on: hide it. You can see who it is, and a name label floating over
+   someone's face is exactly the kind of chrome this layout exists to remove. */
+.call-overlay.solo .gtile.cam-on .gt-name { display: none; }
+
+/* "Both" from a phone: their front camera as a floating window over their video,
+   drawn here (never inside the video), rounded, on a thin glass rim. Click to swap. */
+.gtile video.gt-inset {
+  position: absolute; top: 10px; right: 10px; z-index: 3;
+  width: 30%; max-width: 180px; height: auto; aspect-ratio: 3 / 4; object-fit: cover;
+  border-radius: 16px; border: 1px solid rgba(255, 255, 255, .35);
+  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, .6);
+  background: #1c1c21; cursor: pointer;
+  display: none; opacity: 0; transform: scale(.7);
+  transition: opacity .18s ease, transform .35s cubic-bezier(.2, .9, .25, 1.2);
+}
+.gtile.has-inset.cam-on video.gt-inset { display: block; opacity: 1; transform: none; }
+.call-overlay.solo .gtile:not(.self) video.gt-inset { top: 14px; right: 14px; width: 26%; max-width: 220px; }
+
+/* Me: a thumbnail in the corner, out of the way of the dock. */
+.call-overlay.solo .gtile.self {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  width: 168px;
+  height: 224px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55);
+  z-index: 7;
+  /* Follows the dock so the two never overlap on a short window. */
+  transition: transform var(--t-mid) var(--ease-out);
+}
+.call-overlay.solo .gtile.self .gt-av { width: 56px; height: 56px; font-size: 22px; }
+.call-overlay.solo .gtile.self .gt-name { font-size: 11.5px; }
+
+/* ── The dock ─────────────────────────────────────────────────────────────
+   Controls slide off the bottom edge when the pointer is idle and come back
+   when it approaches — the macOS Dock's behaviour, for the same reason: during
+   a call the thing you want to look at is the other person, not five buttons.
+
+   Transform only, so it runs on the compositor and cannot stutter behind a
+   busy main thread. */
+.call-overlay.solo .call-controls,
+.call-overlay.mesh .call-controls {
+  /* NO transition at all. call.js animates transform AND opacity together with
+     the Web Animations API, because any CSS transition here is flattened to
+     nothing by this app's blanket reduce-motion rules.
+
+     Opacity was the subtler half of that: leaving it to CSS made the bar go
+     transparent instantly and then slide where nobody could see it, which
+     looks exactly like no animation. */
+  will-change: transform, opacity;
+}
+/* The class carries ONLY what the animation does not: whether the bar can be
+   clicked. It must not set opacity or transform — the script owns both, and a
+   stylesheet fighting it for the same property is what stranded the slide. */
+.call-overlay.dock-hidden .call-controls {
+  pointer-events: none;
+}
+/* The strip the pointer has to reach to bring it back. Tall enough to hit
+   without aiming, and it never swallows clicks meant for the video. */
+.call-dock-zone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120px;
+  z-index: 5;
+  pointer-events: none;
+}
+.call-overlay.dock-hidden .call-dock-zone { pointer-events: auto; }
+
+/* The self-thumbnail lifts a little when the dock is up, so a short window
+   never stacks one on the other. */
+.call-overlay.solo:not(.dock-hidden) .gtile.self { transform: translateY(-8px); }
+
+/* Touch has no cursor to approach with, so the dock stays put: a bar that
+   hides with no way to summon it is worse than one that never hides. */
+@media (hover: none) {
+  /* call.js does not auto-hide without a hovering pointer, so there is
+     nothing here to undo — only the click-through needs restoring in
+     case the class was left over from a desktop session. */
+  .call-overlay.dock-hidden .call-controls { pointer-events: auto; }
+  .call-dock-zone { display: none; }
+}
+
+
+/* ═══ Liquid Glass (glass.css + glass.js) ══════════════════════════════════
+   The chat's floating chrome is real glass, as on Android: the header is a
+   glass back button, a glass pill with the person, and a glass pill of call
+   buttons; the composer is a glass + button, a glass message field and a glass
+   send/mic circle. They float over the conversation (see "Header + composer
+   OVERLAY" in styles.css), so the messages scroll underneath them. The glass
+   is drawn by each element's ::before (glass.css), so these rules only shape
+   the pieces and clear the old flat "frost" fills. */
+
+/* Header. It may wrap (an event banner takes its own row, events.css), but the
+   name pill never pushes the call buttons onto a second row: with no basis of
+   its own it always fits the line, grows back to its natural width, and gives
+   way (the name ellipsizes) when the line is short. */
+.cv-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 0;
+  max-width: max-content;
+  height: 52px;
+  padding: 0 18px 0 6px;
+  border-radius: 26px;
+  cursor: pointer;
+}
+.cv-who .avatar { width: 40px; height: 40px; flex-shrink: 0; }
+.cv-who .cv-titlebox { min-width: 0; }
+.cv-who .cv-title, .cv-who .cv-status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-view.ma-open .cv-who { display: none; }
+.chat-header .cv-actions {
+  height: 52px;
+  padding: 0 6px;
+  border-radius: 26px;
+  align-items: center;
+  gap: 2px;
+}
+.chat-header .cv-actions:empty { display: none; }
+.chat-header .cv-actions .cv-callbtn {
+  background: transparent !important;
+  border: 0 !important;
+}
+.chat-header .cv-back, .chat-header .cv-cback { width: 52px; height: 52px; border-radius: 26px; flex-shrink: 0; }
+.chat-header .cv-actions { flex-shrink: 0; }
+@media (max-width: 600px) {
+  .cv-who, .chat-header .cv-actions { height: 46px; border-radius: 23px; }
+  .cv-who { padding-right: 14px; }
+  .cv-who .avatar { width: 34px; height: 34px; }
+  .chat-header .cv-back, .chat-header .cv-cback { width: 46px; height: 46px; border-radius: 23px; }
+  .chat-header .cv-actions .cv-callbtn { width: 38px; }
+}
+/* On a phone an open chat fills the screen and has its own back button; the
+   sidebar toggle has nothing to toggle there and sat on top of it. */
+@media (max-width: 860px) {
+  .home.chat-open .side-toggle { display: none; }
+}
+
+/* Composer */
+.composer .attach-btn,
+.composer .cancel-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 23px !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+.cv-field {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 23px;
+}
+.cv-field #msg-input {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.cv-field #msg-input:focus { border: 0 !important; }
+.composer.recording .cv-field { align-items: center; }
+.send-slot { border-radius: 23px; }
+.send-slot .mic-btn { background: transparent; color: var(--accent); }
+.send-slot .mic-btn:hover { background: rgba(127, 127, 127, 0.14); }
+
+/* Menus and popovers are glass too (glass.js auto-registers .msg-menu). */
+.msg-menu.lg { --lg-b: 14px; --lg-s: 1.7; border-color: transparent; }
+/* As round as a menu can be: capsule items, and the menu's corners concentric
+   with them (half an item's height + the padding round it). Rounder would cut
+   into the first and last items. */
+.msg-menu.lg { border-radius: 28px; padding: 7px; }
+.msg-menu.lg .mm-item { border-radius: 999px; }
+
+/* ── Switch: the plain glass switch, 64 x 28 with a 40 x 24 knob ───────── */
+.s-switch {
+  width: 64px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--lg-track);
+  transition: background 0.22s ease;
+}
+.s-switch.on { background: var(--lg-green); }
+.s-switch-knob {
+  top: 2px;
+  left: 2px;
+  width: 40px;
+  height: 24px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  transition: transform 0.22s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.s-switch.on .s-switch-knob { transform: translateX(20px); }
+
+/* ── Slider: a 6 px rail filled to the value, the same 40 x 24 knob ───── */
+.s-range, .crop-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 36px;
+  background: transparent;
+  cursor: pointer;
+}
+.s-range::-webkit-slider-runnable-track, .crop-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--lg-track) var(--fill, 0%));
+}
+.s-range::-moz-range-track, .crop-slider::-moz-range-track { height: 6px; border-radius: 3px; background: var(--lg-track); }
+.s-range::-moz-range-progress, .crop-slider::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--accent); }
+.s-range::-webkit-slider-thumb, .crop-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 40px;
+  height: 24px;
+  margin-top: -9px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+.s-range::-moz-range-thumb, .crop-slider::-moz-range-thumb {
+  width: 40px;
+  height: 24px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+
+/* ── Settings → Personalization → Liquid Glass ─────────────────────────── */
+.lg-comp { display: flex; gap: 4px; padding: 4px; margin: 10px 14px; border-radius: 14px; background: var(--s-subtle); }
+.lg-comp button {
+  flex: 1;
+  height: 40px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  font: 600 13.5px var(--font, inherit);
+  white-space: nowrap;
+  color: var(--t-1);
+  cursor: pointer;
+}
+.lg-comp button[aria-pressed="true"] { background: var(--s-card); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1); }
+.lg-comp button:disabled { opacity: 0.45; cursor: default; }
+.lg-comp small { font-size: 10px; font-weight: 700; margin-left: 4px; opacity: 0.8; }
+.lg-note { padding: 4px 16px 12px; font-size: 13px; color: var(--t-4); line-height: 1.4; }
+
+
+/* ═══ Profile panel ═══════════════════════════════════════════════════════
+   A pane like the chat list and the conversation: the same inset, rounding,
+   hairline and surface, instead of a grey slab against the window's edge with
+   a divider down its side. Its tiles carry the filled glyphs (PI in
+   home.js), as the app's profile does. */
+.profile-panel {
+  border-radius: var(--r-pane);
+  margin: 10px 0;
+  background: var(--s-card);
+  transition: flex-basis 0.24s ease, margin 0.24s ease;
+}
+/* .main keeps its 10px on this side, so the panel only needs the outer one. */
+.profile-panel.open {
+  margin: 10px 10px 10px 0;
+  box-shadow: inset 0 0 0 1px var(--line); /* the hairline, without taking width from the inner */
+}
+.pp-inner { border-left: 0; }
+.pp-head { padding: 14px 14px 4px; }
+.pp-icon-btn {
+  background: rgba(127, 127, 127, 0.14);
+  color: var(--t-1);
+}
+.pp-icon-btn:hover { background: rgba(127, 127, 127, 0.22); }
+.pp-actions { gap: 8px; margin: 22px 0 8px; }
+.pp-tile {
+  border-radius: 18px;
+  padding: 13px 4px 11px;
+  gap: 7px;
+  background: rgba(var(--accent-rgb), 0.08);
+  transition: background 0.15s, transform 0.08s;
+}
+.pp-tile:hover { background: rgba(var(--accent-rgb), 0.14); }
+.pp-tile-ic svg { width: 24px; height: 24px; }
+.pp-tile-lb { font-size: 11.5px; letter-spacing: -0.1px; color: var(--t-1); }
+.pp-tile.active { background: rgba(var(--accent-rgb), 0.2); }
+.pp-tile.danger { background: rgba(224, 50, 42, 0.08); }
+.pp-tile.danger:hover { background: rgba(224, 50, 42, 0.14); }
+/* A phone shows the panel as a full screen of its own: no inset there. */
+@media (max-width: 860px) {
+  .profile-panel, .profile-panel.open { margin: 0; border-radius: 0; box-shadow: none; }
+}
+
+/* Glass menus open and close by SCALE, never by fading the menu itself: an
+   element below full opacity can't see what's behind it, so a fading glass
+   menu showed up nearly clear for its first frames. The glass is solid from the
+   first frame; only its contents fade. */
+.msg-menu.lg { animation: lg-menu-in 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+.msg-menu.lg > * { animation: lg-menu-content-in 0.16s ease-out; }
+.msg-menu.lg.closing { animation: lg-menu-out 0.12s ease forwards; }
+.msg-menu.lg.closing > * { animation: lg-menu-content-out 0.1s ease forwards; }
+@keyframes lg-menu-in { from { transform: scale(0.88); } to { transform: scale(1); } }
+@keyframes lg-menu-out { from { transform: scale(1); } to { transform: scale(0.9); } }
+@keyframes lg-menu-content-in { from { opacity: 0; } }
+@keyframes lg-menu-content-out { to { opacity: 0; } }
+body.reduce-motion .msg-menu.lg, body.reduce-motion .msg-menu.lg > * { animation-duration: 0.01s !important; }
+
+/* ── Your box at the foot of the destinations column, and status ── */
+.nav-rail { display: flex; flex-direction: column; }
+.me-box { position: relative; margin-top: auto; flex: none; }
+.nav-rail .rail-btn.me-id { width: 100%; height: 60px; gap: 10px; padding: 0 10px 18px; align-items: center; }
+.me-av { position: relative; top: 9px; flex: none; }
+.me-av .avatar { width: 40px; height: 40px; font-size: 16px; }
+.me-id .rail-label { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me-status {
+  position: absolute; left: 60px; right: 6px; bottom: 9px;
+  display: flex; align-items: center; gap: 5px; height: 20px; padding: 0 4px;
+  border: 0; border-radius: 6px; background: transparent; color: var(--t-4);
+  font: inherit; font-size: 12px; text-align: left; cursor: pointer;
+}
+.me-status:hover { color: var(--t-1); }
+.me-status:focus-visible { outline: 2px solid var(--accent); }
+.me-status span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status-ic { width: 13px; height: 13px; flex: none; fill: currentColor; vertical-align: -2px; margin-right: 4px; }
+.me-status .status-ic, .status-menu .status-ic { margin-right: 0; }
+.status-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #34c759; }
+.status-menu { min-width: 220px; z-index: 1000; }
+.status-menu .mm-item { display: flex; align-items: center; gap: 10px; width: 100%; }
+.status-menu .mm-item > span:nth-last-child(1), .status-menu .mm-item > span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status-menu .status-ic, .status-menu .status-dot { margin-left: 3px; }
+.status-menu .status-ic { width: 16px; height: 16px; }
+.status-del { display: flex; margin-left: auto; padding: 4px; color: var(--t-4); }
+.status-del svg { width: 12px; height: 12px; fill: currentColor; }
+.status-add {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: calc(100% - 12px); height: 38px; margin: 6px; border: 0; border-radius: 19px;
+  background: var(--accent); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.status-add svg { width: 14px; height: 14px; fill: currentColor; }
+.status-editor { width: min(380px, calc(100vw - 32px)); }
+.status-preview {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 7px 18px 7px 7px;
+  border: 1px solid var(--line-3); border-radius: 999px; text-align: left;
+}
+.status-preview .avatar { width: 44px; height: 44px; flex: none; font-size: 17px; }
+.status-preview-who { min-width: 0; flex: 1; }
+.status-preview-name { font-size: 15px; font-weight: 700; color: var(--t-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status-preview-line { display: flex; align-items: center; gap: 3px; margin-top: 1px; color: var(--t-4); }
+.status-preview-icon {
+  display: flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; padding: 0;
+  border: 0; border-radius: 7px; background: transparent; color: inherit; cursor: pointer;
+}
+.status-preview-icon:hover, .status-preview-icon[aria-expanded="true"] { background: var(--frost); }
+.status-preview-icon:focus-visible { outline: 2px solid var(--accent); }
+.status-preview-icon .status-ic { width: 15px; height: 15px; margin: 0; }
+.status-input {
+  min-width: 0; flex: 1; height: 24px; padding: 0; border: 0; background: transparent;
+  color: var(--t-3, var(--t-1)); caret-color: var(--accent); font: inherit; font-size: 13px; outline: none;
+}
+.status-bubbles { display: flex; justify-content: center; gap: 10px; margin: 8px 0 14px; }
+.status-bubble {
+  position: relative; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 5px 0 14px;
+  border: 1px solid var(--line-3); border-radius: 18px; background: var(--s-chip, var(--frost));
+}
+.status-bubble::after {
+  content: ""; position: absolute; left: 50%; bottom: -5px; width: 9px; height: 9px; margin-left: -5px;
+  border: solid var(--line-3); border-width: 0 1px 1px 0; background: inherit; transform: rotate(45deg);
+}
+.status-bubble-pick { position: relative; font-size: 14px; font-weight: 600; color: var(--t-1); cursor: pointer; }
+.status-bubble-pick input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.status-bubble:focus-within { border-color: var(--accent); }
+.status-bubble-dot {
+  display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0;
+  border: 1px solid var(--line-3); border-radius: 50%; background: transparent; color: #fff; cursor: pointer;
+}
+.status-bubble-dot:disabled { cursor: default; }
+.status-bubble-dot svg { display: none; width: 11px; height: 11px; fill: currentColor; }
+.status-bubble.set .status-bubble-dot svg { display: block; filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.7)); }
+.status-icons { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 14px; }
+.status-icon {
+  aspect-ratio: 1; display: flex; align-items: center; justify-content: center; padding: 0;
+  border: 0; border-radius: 10px; background: transparent; color: var(--t-1); cursor: pointer;
+}
+.status-icon svg { width: 20px; height: 20px; fill: currentColor; }
+.status-icon:hover { background: var(--frost); }
+.status-icon.on { background: var(--accent); color: #fff; }
+.status-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+body.embedded .me-status { display: none; }
+body.embedded .me-box { margin-top: 0; }
+body.embedded .nav-rail .rail-btn.me-id { width: auto; height: auto; padding: 6px; }
+body.embedded .me-av { top: 0; }
+
+/* ── Switching accounts ── */
+.nav-rail .rail-btn.me-id { padding-right: 38px; }
+.me-status { right: 38px; }
+.me-switch {
+  position: absolute; right: 6px; top: 50%; width: 28px; height: 28px; margin-top: -14px;
+  display: flex; align-items: center; justify-content: center; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--t-4); cursor: pointer;
+}
+.me-switch svg { width: 13px; height: 13px; fill: currentColor; }
+.me-switch:hover { background: var(--frost); color: var(--t-1); }
+.me-switch:focus-visible { outline: 2px solid var(--accent); }
+.account-menu .avatar { width: 28px; height: 28px; flex: none; font-size: 12px; }
+.account-check { width: 13px; height: 13px; flex: none; margin-left: auto; color: var(--accent); fill: var(--accent); }
+.account-full { max-width: 220px; padding: 8px 12px; font-size: 12px; color: var(--t-4); }
+body.embedded .me-switch { display: none; }
+
+/* ── Alline Plus: choosing a size ── */
+.plus-plans { display: grid; gap: 10px; margin: 18px 0 6px; }
+.plus-cycle { margin-top: 18px; }
+.plus-cycle[hidden] { display: none; }
+.plus-cycle:not([hidden]) + .plus-plans { margin-top: 12px; }
+.plus-plan {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 18px;
+  border: 2px solid transparent; border-radius: 20px; background: var(--card, rgba(127,127,127,.08));
+  color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.plus-plan.on { border-color: var(--accent); }
+.plus-plan.off { opacity: .45; cursor: default; }
+.plus-plan:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.plus-plan .pp-left { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.plus-plan .pp-left b { font-size: 16px; font-weight: 600; }
+.plus-plan .pp-left span { font-size: 12.5px; opacity: .6; }
+.plus-plan .pp-price { font-size: 15px; font-weight: 600; white-space: nowrap; }
+
+/* With up to 100 accounts the list scrolls; the menu never grows past the screen. */
+.account-menu { max-height: min(72vh, 560px); overflow-y: auto; overscroll-behavior: contain; }
+
+
+/* ── The default chat background: Alline's doodle, as on Android ───────────
+   The same recipe as ChatDoodle.kt, with the same artwork (alline-doodle.svg,
+   generated by tools/doodle/build.mjs) and the same colours:
+     1. a FILL: four soft colour blobs over a base;
+     2. the LINES: the doodle tile used as a mask over a deeper tone of the
+        same four colours, at an intensity.
+   Light: cotton-candy pastels, the lines a deeper tint of the colour under them.
+   Dark: true black, the colours glowing faintly through the lines only.
+   Drawn behind the chat (z-index -1 inside .chat-view), so the header and
+   composer glass see it, and it doesn't scroll with the messages. */
+:root {
+  --doodle-base: #dcdcf8;
+  --doodle-fill:
+    radial-gradient(60% 55% at 16% 18%, #c9dbff 0%, rgba(201, 219, 255, 0) 100%),
+    radial-gradient(60% 55% at 86% 30%, #e2d4ff 0%, rgba(226, 212, 255, 0) 100%),
+    radial-gradient(60% 55% at 22% 84%, #cfeff5 0%, rgba(207, 239, 245, 0) 100%),
+    radial-gradient(60% 55% at 82% 86%, #fbd9ea 0%, rgba(251, 217, 234, 0) 100%);
+  --doodle-line-base: #c1c2ea;
+  --doodle-line:
+    radial-gradient(60% 55% at 16% 18%, #9ebcff 0%, rgba(158, 188, 255, 0) 100%),
+    radial-gradient(60% 55% at 86% 30%, #c5aeff 0%, rgba(197, 174, 255, 0) 100%),
+    radial-gradient(60% 55% at 22% 84%, #a8e0ec 0%, rgba(168, 224, 236, 0) 100%),
+    radial-gradient(60% 55% at 82% 86%, #f7b5d4 0%, rgba(247, 181, 212, 0) 100%);
+  --doodle-intensity: 0.9;
+}
+:root[data-theme="dark"] {
+  --doodle-base: #000000;
+  --doodle-fill: none;
+  --doodle-line-base: #92a9d6;
+  --doodle-line:
+    radial-gradient(60% 55% at 16% 18%, #5b8def 0%, rgba(91, 141, 239, 0) 100%),
+    radial-gradient(60% 55% at 86% 30%, #9b7bff 0%, rgba(155, 123, 255, 0) 100%),
+    radial-gradient(60% 55% at 22% 84%, #4fd1c5 0%, rgba(79, 209, 197, 0) 100%),
+    radial-gradient(60% 55% at 82% 86%, #f58fbf 0%, rgba(245, 143, 191, 0) 100%);
+  --doodle-intensity: 0.38;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --doodle-base: #000000;
+    --doodle-fill: none;
+    --doodle-line-base: #92a9d6;
+    --doodle-line:
+      radial-gradient(60% 55% at 16% 18%, #5b8def 0%, rgba(91, 141, 239, 0) 100%),
+      radial-gradient(60% 55% at 86% 30%, #9b7bff 0%, rgba(155, 123, 255, 0) 100%),
+      radial-gradient(60% 55% at 22% 84%, #4fd1c5 0%, rgba(79, 209, 197, 0) 100%),
+      radial-gradient(60% 55% at 82% 86%, #f58fbf 0%, rgba(245, 143, 191, 0) 100%);
+    --doodle-intensity: 0.38;
+  }
+}
+html.doodle-wall .chat-view::before,
+html.doodle-wall .chat-view::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+html.doodle-wall .chat-view::before {
+  background: var(--doodle-fill), var(--doodle-base);
+}
+html.doodle-wall .chat-view::after {
+  background: var(--doodle-line), var(--doodle-line-base);
+  -webkit-mask: url("/alline-doodle.svg") 0 0 / 432px 864px repeat;
+  mask: url("/alline-doodle.svg") 0 0 / 432px 864px repeat;
+  opacity: var(--doodle-intensity);
+}
+
+
+/* ── Ambient glow around the panes (with the doodle wallpaper) ─────────────
+   YouTube's ambient mode, done quietly: the wallpaper's four colours spill a
+   little into the gaps around the panes, so the edges feel lit by the chat
+   instead of cut out of grey. Two layers, both almost unnoticeable:
+     1. faint orbs across the page behind the panes;
+     2. a soft four-colour glow hugging the conversation pane.
+   The panes are opaque, so none of it ever shows over the chat itself. */
+:root {
+  --amb-1: rgba(158, 188, 255, 0.34);   /* the doodle's line tones, light */
+  --amb-2: rgba(197, 174, 255, 0.30);
+  --amb-3: rgba(168, 224, 236, 0.30);
+  --amb-4: rgba(247, 181, 212, 0.30);
+  --amb-glow: 0.55;
+}
+:root[data-theme="dark"] {
+  --amb-1: rgba(91, 141, 239, 0.16);
+  --amb-2: rgba(155, 123, 255, 0.14);
+  --amb-3: rgba(79, 209, 197, 0.12);
+  --amb-4: rgba(245, 143, 191, 0.12);
+  --amb-glow: 0.8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --amb-1: rgba(91, 141, 239, 0.16);
+    --amb-2: rgba(155, 123, 255, 0.14);
+    --amb-3: rgba(79, 209, 197, 0.12);
+    --amb-4: rgba(245, 143, 191, 0.12);
+    --amb-glow: 0.8;
+  }
+}
+html.doodle-wall .home {
+  background:
+    radial-gradient(38% 46% at 96% 4%, var(--amb-1), transparent 72%),
+    radial-gradient(34% 42% at 52% 0%, var(--amb-2), transparent 72%),
+    radial-gradient(36% 46% at 98% 96%, var(--amb-4), transparent 72%),
+    radial-gradient(34% 44% at 4% 98%, var(--amb-3), transparent 72%),
+    var(--s-subtle);
+}
+html.doodle-wall .main {
+  /* Four tinted shadows, one per corner, each spread back under the pane so
+     only a soft halo escapes into the 10px gap. */
+  box-shadow:
+    -18px -14px 46px -14px var(--amb-1),
+    18px -14px 46px -14px var(--amb-2),
+    -18px 14px 46px -14px var(--amb-3),
+    18px 14px 46px -14px var(--amb-4);
+}
+@media (prefers-reduced-transparency: reduce) {
+  html.doodle-wall .home { background: var(--s-subtle); }
+  html.doodle-wall .main { box-shadow: none; }
+}
+
+/* The conversation fills its pane. An older rule (styles.css, ".chat-view
+   { margin: 10px; border-radius: 22px }") is from when the chat floated on the
+   page by itself; inside .main, which is already the inset, rounded pane, it
+   left a 10px frame of plain card around the wallpaper. */
+.main > .chat-view {
+  margin: 0;
+  border-radius: calc(var(--r-pane) - 1px);   /* inside .main's 1px hairline */
+}
+
+/* The < > chat-history pill: one capsule, two blue chevrons, no divider. */
+.chat-header .cv-hist {
+  display: flex; align-items: center; flex-shrink: 0;
+  height: 52px; padding: 0 4px; border-radius: 26px; gap: 0;
+}
+.cv-hist-btn {
+  width: 44px; height: 44px; border: 0; border-radius: 22px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--accent); cursor: pointer;
+  transition: background .12s ease, opacity .12s ease;
+}
+.cv-hist-btn svg { width: 26px; height: 26px; fill: currentColor; }
+.cv-hist-btn:hover:not(:disabled) { background: rgba(var(--accent-rgb), .1); }
+.cv-hist-btn:active:not(:disabled) { background: rgba(var(--accent-rgb), .18); }
+.cv-hist-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .35); }
+.cv-hist-btn:disabled { opacity: .35; cursor: default; }
+.chat-view.ma-open .cv-hist { display: none; }
+@media (max-width: 600px) {
+  .chat-header .cv-hist { height: 46px; border-radius: 23px; padding: 0 2px; }
+  .cv-hist-btn { width: 38px; height: 40px; }
+}
+
+/* Settings page changes: forward slides in from the right, Back from the left. */
+.sd-slide-fwd { animation: sd-in-fwd .3s cubic-bezier(.22, 1, .36, 1) both; }
+.sd-slide-back { animation: sd-in-back .3s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes sd-in-fwd { from { opacity: 0; transform: translateX(28px); } }
+@keyframes sd-in-back { from { opacity: 0; transform: translateX(-28px); } }
+@media (prefers-reduced-motion: reduce) {
+  .sd-slide-fwd, .sd-slide-back { animation: none; }
+}
+body.reduce-motion .sd-slide-fwd, body.reduce-motion .sd-slide-back { animation: none; }
+
+/* Attach menu rows as on Android: a 36px coloured tile, then a semibold label. */
+.attach-menu .attach-mi { gap: 14px; padding: 8px 12px 8px 8px; font-weight: 600; }
+.attach-menu .attach-tile { width: 36px; height: 36px; }
+
+/* Right-click menus: a tinted symbol (gold star for a favourite). */
+.ctx-menu .mm-ic svg { color: var(--mm-tint, var(--accent)); fill: var(--mm-tint, var(--accent)); }
+.ctx-menu .mm-item.danger .mm-ic svg { color: var(--danger); fill: var(--danger); }
+/* Favourite marker in a chat row, and the Archived section header. */
+.chat-fav { display: inline-flex; margin-left: 4px; color: #FFB300; }
+.chat-fav svg { width: 12px; height: 12px; fill: currentColor; }
+.chat-archived-head {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 12px 16px; border: 0; background: transparent; cursor: pointer;
+  color: var(--t-3); font: inherit; font-size: 14px; font-weight: 600; text-align: left;
+}
+.chat-archived-head:hover { background: var(--tint-accent); }
+.chat-archived-head:focus-visible { outline: none; box-shadow: inset 0 0 0 2px rgba(var(--accent-rgb), .4); }
+.chat-archived-head svg { width: 17px; height: 17px; fill: currentColor; flex-shrink: 0; }
+.chat-archived-head .cah-n { margin-left: auto; font-weight: 500; color: var(--t-4); }
+.chat-archived-head > svg:last-child { width: 13px; height: 13px; transition: transform .2s ease; }
+.chat-archived-head.open > svg:last-child { transform: rotate(180deg); }
+
+/* Switch row inside a confirm dialog (Delete chat → Also delete / Leave). */
+.confirm-check {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  margin: -6px 0 18px; padding: 10px 2px; border: 0; background: transparent;
+  font: inherit; font-size: 15px; color: var(--t-1); text-align: left; cursor: pointer;
+}
+.confirm-check-label { flex: 1; min-width: 0; }
+.confirm-check:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .3); border-radius: 10px; }
+
+/* ── Folder row: Inbox, Requests, Unread, Favorite, your folders, + ─────────
+   A scrolling row of pills, like Android's folder strip, instead of the
+   two-part switch (which cannot hold any number of folders). */
+.folders {
+  display: flex; gap: 6px; align-items: center;
+  margin: 0 16px 12px; padding: 0;
+  background: transparent; border-radius: 0;
+  overflow-x: auto; scrollbar-width: none;
+}
+.folders::-webkit-scrollbar { display: none; }
+.folders .folder {
+  flex: 0 0 auto; padding: 7px 14px; border-radius: 999px;
+  background: var(--s-sunken); color: var(--t-2); font-weight: 600; font-size: 14px;
+  box-shadow: none; white-space: nowrap;
+}
+.folders .folder:hover:not(.active) { background: var(--wash); }
+.folders .folder.active { background: var(--accent); color: #fff; box-shadow: none; }
+.folders .folder.active .folder-badge { background: rgba(255, 255, 255, .3); color: #fff; }
+.folders .folder:focus-visible, .folder-add:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .35); }
+.folder-add {
+  flex: 0 0 auto; width: 32px; height: 32px; border: 0; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--s-sunken); color: var(--accent); cursor: pointer;
+}
+.folder-add svg { width: 15px; height: 15px; fill: currentColor; }
+.folder-add:hover { background: rgba(var(--accent-rgb), .12); }
+
+/* Folder editor: name, search, a checklist of people. */
+.folder-editor { width: min(420px, calc(100vw - 32px)); }
+.folder-editor .fe-name, .folder-editor .fe-search {
+  width: 100%; height: 44px; padding: 0 14px; margin-bottom: 10px;
+  border-radius: 12px; border: 1px solid var(--line-2); background: var(--s-subtle);
+  color: var(--t-1); font: inherit; font-size: 15px;
+}
+.folder-editor .fe-name { font-weight: 600; }
+.folder-editor .fe-name:focus, .folder-editor .fe-search:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .2); }
+.fe-count { font-size: 12.5px; color: var(--t-4); margin: 2px 2px 6px; }
+.fe-list { max-height: 300px; overflow-y: auto; margin: 0 -6px 16px; }
+.fe-row {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 8px 10px; border: 0; border-radius: 12px; background: transparent;
+  color: var(--t-1); font: inherit; font-size: 15px; text-align: left; cursor: pointer;
+}
+.fe-row:hover { background: var(--tint-accent); }
+.fe-row .avatar { width: 36px; height: 36px; flex-shrink: 0; }
+.fe-who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fe-check {
+  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--t-5, #c7c7cc); color: #fff;
+  transition: background .14s ease, border-color .14s ease;
+}
+.fe-check svg { width: 13px; height: 13px; fill: currentColor; opacity: 0; transform: scale(.5); transition: opacity .14s ease, transform .18s cubic-bezier(.2, .9, .25, 1.2); }
+.fe-row.on .fe-check { background: var(--accent); border-color: var(--accent); }
+.fe-row.on .fe-check svg { opacity: 1; transform: none; }
+.fe-empty { padding: 18px; text-align: center; color: var(--t-4); font-size: 14px; }
+
+/* ── Requests folder: a heading per kind (join / message requests) ───── */
+.req-section { padding: 10px 18px 4px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--t-4); }
+
+/* ── Group members: the ⋯ menu, and its Role submenu ─────────────────── */
+.pp-mem-more {
+  width: 32px; height: 32px; flex-shrink: 0; border: 0; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; background: transparent; color: var(--t-3);
+}
+.pp-mem-more svg { width: 16px; height: 16px; fill: currentColor; }
+.pp-mem-more:hover { background: var(--wash, rgba(120, 120, 128, .12)); color: var(--t-1); }
+.pp-mem-more:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .35); }
+.ctx-menu .mm-chev { margin-left: auto; display: inline-flex; color: var(--t-4); }
+.ctx-menu .mm-chev svg { width: 11px; height: 11px; fill: currentColor; }
+.ctx-sub { animation: menu-in .14s cubic-bezier(.2, .9, .25, 1); }
+.ctx-menu .mm-item.disabled { opacity: .4; cursor: default; }
+/* A checkbox in a confirm dialog ("Do not ask again"). */
+.c-box {
+  width: 22px; height: 22px; flex-shrink: 0; border-radius: 7px; border: 1.5px solid var(--t-5, #c7c7cc);
+  display: grid; place-items: center; color: #fff; transition: background .14s ease, border-color .14s ease;
+}
+.c-box svg { width: 13px; height: 13px; fill: currentColor; opacity: 0; transform: scale(.5); transition: opacity .14s ease, transform .18s cubic-bezier(.2, .9, .25, 1.2); }
+.c-box.on { background: var(--accent); border-color: var(--accent); }
+.c-box.on svg { opacity: 1; transform: none; }
+
+/* ── Banned keywords editor ──────────────────────────────────────────── */
+.kw-editor { width: min(420px, calc(100vw - 32px)); }
+.kw-add { display: flex; gap: 8px; margin-bottom: 12px; }
+.kw-add input {
+  flex: 1; min-width: 0; height: 42px; padding: 0 14px; border-radius: 12px;
+  border: 1px solid var(--line-2); background: var(--s-subtle); color: var(--t-1); font: inherit; font-size: 15px;
+}
+.kw-add input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .2); }
+.kw-add-btn { border: 0; border-radius: 12px; padding: 0 16px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.kw-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 220px; overflow-y: auto; margin-bottom: 16px; }
+.kw-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 6px 6px 6px 12px; border-radius: 999px;
+  background: var(--wash, rgba(120, 120, 128, .14)); color: var(--t-1); font-size: 14px;
+}
+.kw-chip:not(:has(.kw-x)) { padding-right: 12px; }
+.kw-x { width: 22px; height: 22px; border: 0; border-radius: 50%; display: grid; place-items: center; background: transparent; color: var(--t-3); cursor: pointer; }
+.kw-x svg { width: 10px; height: 10px; fill: currentColor; }
+.kw-x:hover { background: rgba(120, 120, 128, .2); color: var(--t-1); }
+.kw-empty { color: var(--t-4); font-size: 14px; padding: 4px 2px; }
+
+/* Letter avatars match Android's LiquidAvatar: the per-name colour and sheen
+   come inline from letterAvatar(); the initial is white rounded bold (SF
+   Rounded where the system has it, as Android uses). */
+.avatar-letter {
+  color: #fff;
+  font-family: ui-rounded, "SF Pro Rounded", "Inter", system-ui, sans-serif;
+  font-weight: 700;
+}
+
+/* ── Chat aura (Default wallpaper; home.js ChatAura, Android ChatAura.kt) ──
+   The other person's three colours: drifting behind the conversation (three
+   soft discs over a blend of all three, moved by transform only), and
+   spilling a little past the pane into the page, fading out slowly. */
+@property --aura0 { syntax: "<color>"; inherits: true; initial-value: #8e8e93; }
+@property --aura1 { syntax: "<color>"; inherits: true; initial-value: #8e8e93; }
+@property --aura2 { syntax: "<color>"; inherits: true; initial-value: #8e8e93; }
+:root { transition: --aura0 0.7s ease, --aura1 0.7s ease, --aura2 0.7s ease; }
+.chat-aura { display: none; }
+html.chat-aura-on .chat-view > .chat-aura {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: color-mix(in oklab, color-mix(in oklab, var(--aura0), var(--aura1)), var(--aura2) 33%);
+}
+.chat-aura > i {
+  position: absolute;
+  width: 125%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  will-change: transform;
+}
+.chat-aura > i:nth-child(1) {
+  left: -45%; top: -60%;
+  background: radial-gradient(closest-side, var(--aura0), color-mix(in srgb, var(--aura0) 72%, transparent) 45%, transparent);
+  animation: aura-a 26s ease-in-out infinite alternate;
+}
+.chat-aura > i:nth-child(2) {
+  right: -60%; top: -5%;
+  background: radial-gradient(closest-side, var(--aura1), color-mix(in srgb, var(--aura1) 72%, transparent) 45%, transparent);
+  animation: aura-b 31s ease-in-out infinite alternate;
+}
+.chat-aura > i:nth-child(3) {
+  left: -20%; bottom: -70%;
+  background: radial-gradient(closest-side, var(--aura2), color-mix(in srgb, var(--aura2) 72%, transparent) 45%, transparent);
+  animation: aura-c 37s ease-in-out infinite alternate;
+}
+@keyframes aura-a { to { transform: translate(24%, 18%); } }
+@keyframes aura-b { to { transform: translate(-20%, 24%); } }
+@keyframes aura-c { to { transform: translate(22%, -20%); } }
+@media (prefers-reduced-motion: reduce) { .chat-aura > i { animation: none; } }
+/* The messages list is see-through over it. */
+html.chat-aura-on .chat-view > #messages { background: transparent; }
+/* The spill: the page behind the panes takes a faint wash of the colours,
+   strongest by the conversation, gone well before the far side; and the pane
+   wears a soft halo of them in the gap around it. */
+html.chat-aura-on:not(.doodle-wall) .home {
+  background:
+    radial-gradient(55% 75% at 88% 8%, color-mix(in srgb, var(--aura0) 42%, transparent), transparent 78%),
+    radial-gradient(50% 70% at 96% 92%, color-mix(in srgb, var(--aura1) 38%, transparent), transparent 78%),
+    radial-gradient(45% 60% at 55% 100%, color-mix(in srgb, var(--aura2) 32%, transparent), transparent 78%),
+    var(--s-subtle);
+}
+html.chat-aura-on:not(.doodle-wall) .main {
+  box-shadow:
+    -22px -16px 64px -14px color-mix(in srgb, var(--aura0) 60%, transparent),
+    22px -16px 64px -14px color-mix(in srgb, var(--aura1) 55%, transparent),
+    -22px 16px 64px -14px color-mix(in srgb, var(--aura2) 55%, transparent),
+    22px 16px 64px -14px color-mix(in srgb, var(--aura1) 50%, transparent);
+}
+@media (prefers-reduced-transparency: reduce) {
+  html.chat-aura-on .home { background: var(--s-subtle); }
+  html.chat-aura-on .main { box-shadow: none; }
+}
+

@@ -1,0 +1,35 @@
+name: Android debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/test-6tkelo]
+    paths:
+      - 'app/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle/**'
+      - '.github/workflows/android-debug-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      # The runner image ships the Android SDK (ANDROID_HOME); AGP fetches
+      # any missing platform/build-tools itself.
+      - name: Build debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon -Dorg.gradle.jvmargs=-Xmx5g :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alline-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14

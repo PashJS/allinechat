@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Alline Advice</title>
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body class="app">
+  <header class="topbar">
+    <div class="brand">ALLINE <span>ADVICE</span></div>
+    <nav class="tabs">
+      <a class="tab tab-link" href="/app.html">&larr; Alline 360</a>
+    </nav>
+    <div class="who">
+      <button id="compose-open" class="btn-primary" type="button">Compose</button>
+      <span id="who-name"></span><span id="who-role" class="role"></span>
+      <button id="logout" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <main class="advice">
+    <!-- ── Inbox (left) ─────────────────────────────────────── -->
+    <section class="inbox">
+      <div class="inbox-tools">
+        <input id="adv-search" class="adv-search" type="search" placeholder="Search inbox…" autocomplete="off" />
+        <div class="chips-row" id="type-chips">
+          <button class="fchip active" data-type="">All</button>
+          <button class="fchip" data-type="support">Support</button>
+          <button class="fchip" data-type="appeal">Appeals</button>
+          <button class="fchip" data-type="report">Reports</button>
+          <button class="fchip" data-type="miniapp">Mini Apps <span class="fchip-n" id="ma-queue-n"></span></button>
+          <button class="fchip" data-type="bot">Bots <span class="fchip-n" id="bot-queue-n"></span></button>
+        </div>
+        <div class="chips-row" id="status-chips">
+          <button class="schip active" data-status="">Any</button>
+          <button class="schip" data-status="open">Open</button>
+          <button class="schip" data-status="pending">Pending</button>
+          <button class="schip" data-status="resolved">Resolved</button>
+          <button class="schip" data-status="closed">Closed</button>
+        </div>
+      </div>
+      <div id="thread-list" class="thread-list"></div>
+    </section>
+
+    <!-- ── Conversation (right) ─────────────────────────────── -->
+    <section class="thread-pane">
+      <div id="pane-empty" class="pane-empty">
+        <div class="pane-empty-icon">✉️</div>
+        <div>Select a message to read and reply.</div>
+      </div>
+
+      <div id="pane-thread" class="pane-thread hidden">
+        <div class="thread-head">
+          <div class="th-main">
+            <div id="th-subject" class="th-subject"></div>
+            <div class="th-sub">
+              <span id="th-user" class="th-user"></span>
+              <span id="th-type" class="th-type"></span>
+              <span id="th-status" class="th-status"></span>
+            </div>
+          </div>
+          <select id="th-status-sel" class="th-status-sel" title="Set status">
+            <option value="open">Open</option>
+            <option value="pending">Pending</option>
+            <option value="resolved">Resolved</option>
+            <option value="closed">Closed</option>
+          </select>
+        </div>
+
+        <div id="th-meta" class="th-meta hidden"></div>
+
+        <!-- Ban User from Advice services (shown only when this visitor's IP was captured) -->
+        <div id="ban-bar" class="ban-bar hidden">
+          <div id="ban-status" class="ban-status hidden"></div>
+          <div id="ban-controls" class="ban-controls">
+            <span class="ban-ip">Visitor IP: <code id="ban-ip-val"></code></span>
+            <select id="ban-type">
+              <option value="permanent">Permanent IP ban</option>
+              <option value="temporary">Temporary ban</option>
+            </select>
+            <select id="ban-duration" class="hidden">
+              <option value="3600">1 hour</option>
+              <option value="86400" selected>24 hours</option>
+              <option value="604800">7 days</option>
+              <option value="2592000">30 days</option>
+            </select>
+            <input id="ban-reason" type="text" placeholder="Reason (optional)" maxlength="200" />
+            <button id="ban-submit" class="btn-primary danger" type="button">Ban User</button>
+          </div>
+          <button id="ban-unban" class="btn-ghost hidden" type="button">Unban visitor</button>
+        </div>
+
+        <!-- Appeal decision bar (shown only for appeal threads) -->
+        <div id="appeal-bar" class="appeal-bar hidden">
+          <span class="appeal-label">This is a ban appeal.</span>
+          <button id="appeal-approve" class="btn-primary" type="button">Approve &amp; lift ban</button>
+          <button id="appeal-reject" class="btn-ghost" type="button">Reject</button>
+        </div>
+
+        <div id="th-messages" class="th-messages"></div>
+
+        <form id="reply-form" class="reply-bar" autocomplete="off">
+          <textarea id="reply-text" rows="1" placeholder="Write a reply…"></textarea>
+          <button type="submit" class="btn-primary" id="reply-send">Send</button>
+        </form>
+      </div>
+
+      <!-- ── Mini App review ─────────────────────────────────── -->
+      <div id="pane-miniapp" class="pane-thread hidden">
+        <div class="thread-head">
+          <div class="th-main">
+            <div id="ma-name" class="th-subject"></div>
+            <div class="th-sub">
+              <span id="ma-dev" class="th-user"></span>
+              <span id="ma-ver" class="th-type"></span>
+              <span id="ma-status" class="th-status"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ma-body" id="ma-body"></div>
+
+        <div class="ma-decide" id="ma-decide">
+          <textarea id="ma-note" rows="2"
+            placeholder="Note to the developer — required when rejecting, and shown on their dashboard."></textarea>
+          <div class="ma-decide-row">
+            <button id="ma-approve" class="btn-primary" type="button">Accept</button>
+            <button id="ma-reject" class="btn-ghost danger" type="button">Reject</button>
+            <span id="ma-decide-msg" class="ma-decide-msg"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ── Compose email (support@allinechat.com via Resend) ─────────────────── -->
+  <div id="compose-overlay" class="overlay hidden">
+    <div class="modal compose-modal">
+      <div class="modal-head"><span>Compose email</span><button id="compose-x" class="modal-x" type="button">&times;</button></div>
+      <form id="compose-form" class="mod-form" autocomplete="off">
+        <label class="fl">From<input type="text" value="Alline Advice <support@allinechat.com>" disabled /></label>
+        <label class="fl">To<input id="cmp-to" type="email" required placeholder="person@example.com" /></label>
+        <label class="fl">Subject<input id="cmp-subject" type="text" required maxlength="200" placeholder="Subject" /></label>
+        <label class="fl">Message<textarea id="cmp-text" rows="8" required placeholder="Write your message…"></textarea></label>
+        <label class="fl">Attachment (optional)<input id="cmp-file" type="file" accept="image/*,.pdf,.doc,.docx,.txt" /></label>
+        <div id="cmp-preview" class="cmp-preview hidden"></div>
+        <div id="cmp-err" class="mod-note hidden"></div>
+        <div class="modal-foot">
+          <button type="button" id="compose-cancel" class="btn-ghost">Cancel</button>
+          <button type="submit" id="compose-send" class="btn-primary">Send</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/advice.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Alline 360 · Sign in</title>
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body>
+  <main class="card">
+    <div class="brand">ALLINE <span>360</span></div>
+
+    <form id="form-pw" class="stage" autocomplete="off">
+      <label>Username<input id="username" type="text" autocomplete="username" required /></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" required /></label>
+      <button type="submit">Continue</button>
+    </form>
+
+    <form id="form-otp" class="stage hidden" autocomplete="off">
+      <p class="hint">Enter the 6-digit code from your authenticator app.</p>
+      <label>Code<input id="code" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code" required /></label>
+      <button type="submit">Sign in</button>
+    </form>
+
+    <div id="err" class="err" role="alert"></div>
+  </main>
+  <script src="/login.js"></script>
+</body>
+</html>

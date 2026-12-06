@@ -1,0 +1,16 @@
+{
+  "id": "com.alline.music",
+  "name": "Alline Music",
+  "version": "1.0.0",
+  "sdk": "0.3.0",
+  "tagline": "Find songs, play previews, send them to friends",
+  "category": "Music",
+  "description": "Browse what's playing on Apple Music in your country, search for any song, and play a 30-second preview right here. Send a song to a chat, post it to the feed for everyone using Alline Music, or open it in Apple Music to hear the whole thing.\n\nCatalogue and previews from Apple Music. Full songs play in Apple Music with your own subscription.",
+  "permissions": [
+    "chat"
+  ],
+  "screenshots": [],
+  "icon": "icon.png",
+  "entry": "app.js",
+  "publish": true
+}

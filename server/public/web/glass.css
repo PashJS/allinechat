@@ -1,0 +1,190 @@
+/* Alline Liquid Glass for the web — the look of the Android `liquidglass` module.
+ *
+ * Every surface: frost (blur + saturation) over the page, a tint, a soft inner
+ * shadow and a rim of light on two opposite edges. Refraction is added by
+ * glass.js only where the browser can really do it (Chromium); everywhere else
+ * this file alone is the glass. `html.lg-flat` swaps glass for opaque surfaces:
+ * reduced transparency, weak hardware, or the person's choice.
+ *
+ * The person's tuning (Android's GlassCustomization) arrives as multipliers:
+ * --lg-blur, --lg-tint, --lg-hl, --lg-sat, all 1 by default.
+ */
+:root {
+  --lg-blur: 1;
+  --lg-tint: 1;
+  --lg-hl: 1;
+  --lg-sat: 1;
+  /* Regular glass (GlassStyles.Regular): 5 dp frost, saturation 1.5, white 48 %. */
+  --lg-tint-rgb: 255, 255, 255;
+  --lg-tint-a: 0.48;
+  --lg-ink: #1D1D1F;
+  --lg-ink-2: rgba(29, 29, 31, 0.6);
+  --lg-edge: rgba(0, 0, 0, 0.06);
+  --lg-flat-bg: rgba(247, 247, 249, 0.96);
+  --lg-accent: #0088FF;
+  --lg-green: #34C759;
+  --lg-track: rgba(120, 120, 120, 0.2);
+  --lg-pill: rgba(0, 0, 0, 0.07);
+}
+html.lg-dark {
+  /* Graphite glass, as the app's dark theme. */
+  --lg-tint-rgb: 44, 44, 46;
+  --lg-tint-a: 0.32;
+  --lg-ink: #FFFFFF;
+  --lg-ink-2: rgba(255, 255, 255, 0.62);
+  --lg-edge: rgba(255, 255, 255, 0.08);
+  --lg-flat-bg: rgba(36, 36, 39, 0.96);
+  --lg-accent: #0091FF;
+  --lg-green: #30D158;
+  --lg-track: rgba(120, 120, 128, 0.36);
+  --lg-pill: rgba(0, 0, 0, 0.2);
+}
+
+/* The refraction filter glass.js gives a surface. Not inherited: glass inside
+   glass draws its own (or none), never its parent's. */
+@property --lg-bf { syntax: "*"; inherits: false; }
+
+/* Glass changes how an element is painted, never where it sits or its text
+   colour: a fixed menu stays fixed. (glass.js gives a static element
+   position: relative, so the glass layer has a box to fill.) */
+.lg {
+  isolation: isolate;
+  /* The glass is the layer below; the element itself paints nothing (a
+     <button>'s default fill would otherwise show through the glass). */
+  background: transparent;
+  /* Nor a backdrop filter of its own (an older style may have given it one):
+     that would make it a backdrop root, and its glass layer would see nothing. */
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* The glass itself: frost, tint and inner shadow on a layer under the content.
+   Kept OFF the element on purpose: an element with a backdrop-filter becomes a
+   "backdrop root", and glass inside it (a knob in a card, a button in a sheet)
+   would see only its parent's tint, not the page. On a layer, every piece of
+   glass sees the real page behind it, as on Android. */
+.lg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: rgba(var(--lg-tint-rgb), calc(var(--lg-tint-a) * var(--lg-tint)));
+  -webkit-backdrop-filter: var(--lg-bf, blur(calc(var(--lg-b, 5px) * var(--lg-blur))) saturate(calc(var(--lg-s, 1.5) * var(--lg-sat))) brightness(1.04));
+  backdrop-filter: var(--lg-bf, blur(calc(var(--lg-b, 5px) * var(--lg-blur))) saturate(calc(var(--lg-s, 1.5) * var(--lg-sat))) brightness(1.04));
+  box-shadow: inset 0 0 var(--lg-is, 6px) rgba(0, 0, 0, var(--lg-isa, 0.07)), inset 0 0 0 0.5px var(--lg-edge);
+}
+/* The highlight: light from one angle, as the app's specular rim. A glint
+   where it catches the top-left corner and a dimmer one on the opposite,
+   bottom-right corner, each brightest on the corner's curve and fading along
+   both edges; nothing between them. Its reach follows the surface's shape
+   (--lg-hl-x along it, --lg-hl-y round the corner, set by glass.js): on a long
+   bar the light runs a long way down the edge, on a button it hugs the corner. */
+.lg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1.25px;
+  pointer-events: none;
+  background: radial-gradient(var(--lg-hl-x, 56px) var(--lg-hl-y, 56px) at 0 0,
+      rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.38) 24%, rgba(255, 255, 255, 0.12) 62%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(var(--lg-hl-x, 56px) var(--lg-hl-y, 56px) at 100% 100%,
+      rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.27) 24%, rgba(255, 255, 255, 0.08) 62%, rgba(255, 255, 255, 0) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: calc(0.85 * var(--lg-hl));
+}
+html.lg-dark .lg::after { opacity: calc(0.7 * var(--lg-hl)); }
+
+/* Styles, from GlassTokens.kt */
+.lg-clear { --lg-b: 0.5px; --lg-s: 1.15; --lg-is: 0px; --lg-tint-a: 0.06; }
+html.lg-dark .lg-clear { --lg-tint-a: 0.06; }
+.lg-bar { --lg-is: 8px; }
+.lg-thick { --lg-b: 16px; --lg-s: 1.8; --lg-tint-a: 0.62; }
+html.lg-dark .lg-thick { --lg-tint-a: 0.55; }
+.lg-tinted { color: #fff; }
+.lg-tinted::before { background: var(--lg-accent); }
+
+/* Flat: no frost, no rim — the same shapes, opaque. */
+html.lg-flat .lg::before {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: var(--lg-flat-bg);
+  box-shadow: 0 0 0 1px var(--lg-edge), 0 8px 24px -16px rgba(0, 0, 0, 0.35);
+}
+html.lg-flat .lg::after { display: none; }
+html.lg-flat .lg-tinted::before { background: var(--lg-accent); }
+
+/* ── Controls. Everything that moves per frame is a transform or an opacity, so
+   the compositor animates it without the page redrawing (see glass.js). ───── */
+
+/* The tab pill: a lens, a body and a rim stacked in one box. */
+.lg-pill > span { position: absolute; inset: 0; border-radius: inherit; }
+.lg-lens { visibility: hidden; opacity: 0; }
+.lg-rim {
+  opacity: 0; will-change: opacity;
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.15);
+}
+.lg-rim::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+  background: radial-gradient(var(--lg-hl-x, 56px) var(--lg-hl-y, 56px) at 0 0,
+      rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.38) 24%, rgba(255, 255, 255, 0.12) 62%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(var(--lg-hl-x, 56px) var(--lg-hl-y, 56px) at 100% 100%,
+      rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.27) 24%, rgba(255, 255, 255, 0.08) 62%, rgba(255, 255, 255, 0) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+
+/* ── Switch: Kyant's iOS 26 toggle, 64 x 28 with a 40 x 24 knob ───────── */
+.lg-switch {
+  position: relative; flex: none; width: 64px; height: 28px; padding: 0; margin: 0;
+  border: 0; border-radius: 14px; background: none; cursor: pointer;
+  touch-action: none; -webkit-tap-highlight-color: transparent;
+}
+.lg-switch:disabled { cursor: default; }
+.lg-switch .lg-track { position: absolute; inset: 0; border-radius: inherit; background: var(--lg-track); }
+.lg-switch .lg-on { background: var(--lg-green); opacity: 0; transition: opacity .22s ease; }
+/* A plain white knob; it glides by transition, and follows a finger exactly while dragged. */
+.lg-knob {
+  position: absolute; left: 0; top: 2px; width: 40px; height: 24px; border-radius: 12px;
+  background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  transition: transform .22s cubic-bezier(.3, .7, .2, 1); pointer-events: none;
+}
+.lg-dragging .lg-knob, .lg-dragging .lg-on, .lg-dragging .lg-fill { transition: none; }
+.lg-switch:disabled .lg-knob, .lg-slider[aria-disabled="true"] .lg-knob { opacity: 0.4; }
+
+/* ── Slider: a 6 px track filled to the value, the same knob ─────────── */
+.lg-slider {
+  position: relative; height: 36px; width: 100%; cursor: pointer;
+  touch-action: none; -webkit-tap-highlight-color: transparent;
+}
+.lg-slider .lg-rail { position: absolute; left: 0; right: 0; top: 15px; height: 6px; border-radius: 3px; background: var(--lg-track); overflow: hidden; }
+/* The whole rail's width, slid in from the left by the value. */
+.lg-slider .lg-fill { position: absolute; inset: 0; border-radius: 3px; background: var(--lg-accent); transform: translate3d(-100%, 0, 0); transition: transform .22s cubic-bezier(.3, .7, .2, 1); }
+.lg-slider .lg-knob { top: 6px; }
+
+/* ── Tab bar: 64 high, a pill 56 high moved by the Smooth jelly. The tabs sit
+   UNDER the pill, so its lens magnifies them, as the app's does. ──────── */
+.lg-tabbar { position: relative; height: 64px; border-radius: 32px; display: flex; padding: 4px; touch-action: none; }
+.lg-tabbar .lg-pill {
+  position: absolute; left: 0; top: 4px; width: 80px; height: 56px; border-radius: 28px;
+  will-change: transform; pointer-events: none; z-index: 2;
+}
+.lg-pill .lg-body { background: var(--lg-pill); will-change: opacity; }
+.lg-pill .lg-lens { background: rgba(0, 0, 0, 0.03); }
+.lg-pill .lg-rim { box-shadow: inset 0 0 9px rgba(0, 0, 0, 0.17); }
+.lg-tab {
+  position: relative; z-index: 1; flex: 1; border: 0; background: none; padding: 0; margin: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  color: var(--lg-ink); font: 600 10px/1 var(--f, system-ui); letter-spacing: 0; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lg-tabbar .lg-tab svg { width: 24px; height: 24px; }
+.lg-tab[aria-selected="true"] { color: var(--lg-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-knob, .lg-switch .lg-on, .lg-slider .lg-fill { transition: none; }
+}

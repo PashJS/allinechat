@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<title>Subscribe to Alline Plus</title>
+<!--
+  Alline Plus — checkout.
+  Paddle's default payment link points here. Paddle creates the transaction
+  server-side, appends ?_ptxn=txn_… and sends the buyer to this URL.
+
+  Left: what you're buying (plan, price, what's included), filled from the
+  server's config so it can't disagree with what Paddle charges. Right:
+  Paddle's payment form rendered INLINE inside our card. The card fields stay
+  in Paddle's iframe, under Paddle's PCI scope. Light only, like every public
+  page.
+-->
+<link rel="icon" href="/favicon.png">
+<script src="/glyphs.js?v=__V__" defer></script>
+<!-- Same type as every public page: SF Pro where the system has it (Apple
+     devices), Inter everywhere else. -->
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/inter.css?v=__V__">
+<style>
+:root {
+  --white: #FFFFFF;
+  --mist: #F5F5F7;
+  --ink: #1D1D1F;
+  --ink-2: #6E6E73;
+  --ink-3: #86868B;
+  --line: #D2D2D7;
+  --hair: rgba(0, 0, 0, .08);
+  --accent: #007AFF;
+  --link: #0066CC;
+  --danger: #D70015;
+  --brand: linear-gradient(100deg, #0062FF 0%, #4A37FF 30%, #8E2BEA 58%, #E536CF 82%, #FF49C0 100%);
+  --f: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+  --out: cubic-bezier(.2, .8, .2, 1);
+}
+* { box-sizing: border-box; }
+html { background: var(--white); }
+body {
+  margin: 0; background: var(--white); color: var(--ink); font-family: var(--f);
+  font-size: 17px; line-height: 1.47; letter-spacing: -0.022em;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+[data-ico] { display: contents; }
+[hidden] { display: none !important; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Top bar ─────────────────────────────────────────────────────────── */
+.bar { height: 52px; border-bottom: 1px solid var(--hair); }
+.bar-in { max-width: 1080px; height: 100%; margin: 0 auto; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; }
+.bar-brand { display: flex; align-items: center; gap: 9px; color: var(--ink); font-weight: 600; font-size: 17px; letter-spacing: -0.02em; }
+.bar-brand:hover { text-decoration: none; }
+.bar-brand img { width: 24px; height: auto; display: block; }
+.bar-secure { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.bar-secure svg { width: 13px; height: 13px; }
+
+/* ── Layout ──────────────────────────────────────────────────────────── */
+.wrap { max-width: 1080px; margin: 0 auto; padding: 64px 22px 80px; }
+.grid { display: grid; grid-template-columns: 1fr minmax(340px, 460px); gap: 72px; align-items: start; }
+@media (max-width: 900px) {
+  .wrap { padding-top: 36px; }
+  .grid { grid-template-columns: 1fr; gap: 40px; }
+}
+
+/* ── Offer ───────────────────────────────────────────────────────────── */
+.eyebrow { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; margin: 0; color: #8E2BEA; }
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  .eyebrow { background-image: var(--brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+@media (forced-colors: active) { .eyebrow { background-image: none; color: CanvasText; } }
+.title { font-size: clamp(36px, 5vw, 48px); line-height: 1.08; font-weight: 700; letter-spacing: -0.035em; margin: 10px 0 0; }
+.plan-line { margin: 14px 0 0; font-size: 19px; color: var(--ink-2); letter-spacing: -0.02em; }
+.price { display: flex; align-items: baseline; gap: 8px; margin: 28px 0 0; }
+.amount { font-size: 56px; font-weight: 700; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.period { font-size: 17px; color: var(--ink-2); }
+
+.feats { list-style: none; margin: 40px 0 0; padding: 0; border-top: 1px solid var(--hair); }
+.feats li { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--hair); font-size: 17px; }
+.feats .ic { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 10px; background: var(--mist); display: grid; place-items: center; color: var(--accent); }
+.feats .ic svg { width: 19px; height: 19px; }
+.feats b { font-weight: 600; }
+.feats .sub { display: block; font-size: 14px; color: var(--ink-2); letter-spacing: -0.01em; }
+
+.notes { margin: 28px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.notes li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--ink-2); letter-spacing: -0.01em; }
+.notes svg { width: 15px; height: 15px; flex: 0 0 auto; margin-top: 2px; color: var(--ink-3); }
+
+/* ── Payment card ────────────────────────────────────────────────────── */
+.pay { background: var(--white); border: 1px solid var(--hair); border-radius: 28px; padding: 28px 26px 22px; box-shadow: 0 2px 6px rgba(0,0,0,.03), 0 24px 60px rgba(0,0,0,.07); }
+@media (min-width: 901px) { .pay-col { position: sticky; top: 28px; } }
+.pay-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pay-head h2 { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
+.pay-head span { font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pay-sub { margin: 4px 0 18px; font-size: 14px; color: var(--ink-3); }
+
+/* Paddle's floor is 312px: below it the frame refuses to render. */
+.checkout-container { min-width: 312px; min-height: 470px; }
+
+.state { text-align: center; padding: 64px 12px; }
+.state h3 { margin: 0 0 6px; font-size: 17px; font-weight: 600; }
+.state p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.state .big { width: 44px; height: 44px; margin: 0 auto 16px; display: grid; place-items: center; }
+.state .big svg { width: 40px; height: 40px; }
+.err .big { color: var(--danger); }
+.spin { width: 26px; height: 26px; margin: 0 auto 18px; border: 2.5px solid var(--mist); border-top-color: var(--accent); border-radius: 50%; animation: r .8s linear infinite; }
+@keyframes r { to { transform: rotate(360deg); } }
+.btn { display: inline-flex; align-items: center; justify-content: center; margin-top: 22px; min-height: 44px; padding: 0 22px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 17px; font-weight: 400; }
+.btn:hover { text-decoration: none; background: #0071E3; }
+.btn:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.legal { margin: 18px 6px 0; font-size: 12px; line-height: 1.5; color: var(--ink-3); text-align: center; letter-spacing: -0.005em; }
+.legal a { color: var(--ink-2); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .offer, .pay-col { animation: rise .6s var(--out) both; }
+  .pay-col { animation-delay: .08s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="bar-brand" href="/plus"><img src="/alline-plus.svg" alt="" aria-hidden="true" width="24" height="25">Alline Plus</a>
+    <span class="bar-secure"><i data-ico="lockFill"></i>Secure checkout</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <!-- What you're buying -->
+    <section class="offer" aria-labelledby="co-title">
+      <p class="eyebrow" id="co-eyebrow">Alline Plus</p>
+      <h1 class="title" id="co-title">Alline at its most beautiful.</h1>
+      <p class="plan-line" id="co-plan">Plus 1 TB · Monthly</p>
+
+      <div class="price">
+        <span class="amount" id="co-amount">$6.99</span>
+        <span class="period" id="co-period">per month</span>
+      </div>
+
+      <ul class="feats" id="co-feats">
+        <li><span class="ic"><i data-ico="internaldriveFill"></i></span><span><b id="co-storage">1 TB</b> of storage<span class="sub">Room for every photo, video and voice message.</span></span></li>
+        <li><span class="ic"><i data-ico="person2Fill"></i></span><span><b id="co-accounts">100</b> accounts on one device<span class="sub">Switch between them without signing out.</span></span></li>
+        <li><span class="ic"><i data-ico="videoFill"></i></span><span>1080p video calls<span class="sub">Sharper one-to-one calls and a richer voice.</span></span></li>
+        <li><span class="ic"><i data-ico="eyeSlash"></i></span><span>Incognito texting<span class="sub">Read and type without receipts or typing indicators.</span></span></li>
+        <li><span class="ic"><i data-ico="waveform"></i></span><span>Voice message transcripts<span class="sub">Read what was said, when you can't listen.</span></span></li>
+        <li id="co-gifts"><span class="ic"><i data-ico="giftFill"></i></span><span>Gifts for friends<span class="sub">Give three friends a week of Plus every month.</span></span></li>
+        <li><span class="ic"><i data-ico="headphones"></i></span><span>Priority support<span class="sub">First in line at Alline Advice, plus the ✦ badge.</span></span></li>
+      </ul>
+
+      <ul class="notes">
+        <li><i data-ico="arrowClockwise"></i><span id="co-renew">Renews every month until you cancel. Cancel anytime in Settings.</span></li>
+        <li><i data-ico="shieldFill"></i><span>Your messages stay end-to-end encrypted. Plus never changes who can read them.</span></li>
+      </ul>
+    </section>
+
+    <!-- Payment -->
+    <div class="pay-col">
+      <div class="pay">
+        <div class="pay-head">
+          <h2>Payment</h2>
+          <span id="co-total">$6.99 / month</span>
+        </div>
+        <p class="pay-sub">Taxes are calculated at checkout.</p>
+
+        <div id="co-loading" class="state">
+          <div class="spin" role="status" aria-label="Loading"></div>
+          <h3>Preparing secure payment</h3>
+          <p>This takes a moment.</p>
+        </div>
+        <div id="co-error" class="state err" hidden>
+          <div class="big"><i data-ico="exclamationmarkTriangle"></i></div>
+          <h3 id="co-err-title">Something went wrong</h3>
+          <p id="co-err-body"></p>
+          <a class="btn" href="/">Back to Alline</a>
+        </div>
+        <div class="checkout-container" id="co-frame" hidden></div>
+      </div>
+
+      <p class="legal">
+        Payments are processed by Paddle, our authorised reseller and merchant of record.
+        By subscribing you agree to the <a href="/terms">Terms</a>. See <a href="/refund">Refunds</a> and <a href="/privacy">Privacy</a>.
+      </p>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+
+  function fail(title, body) {
+    $("co-loading").hidden = true;
+    $("co-frame").hidden = true;
+    $("co-error").hidden = false;
+    $("co-err-title").textContent = title;
+    $("co-err-body").textContent = body;
+  }
+
+
+  // Paddle appends the transaction id. Without one there is nothing to pay
+  // for — someone has opened this page directly.
+  var isDev = false; // set once the config says this is a developer plan
+  var txn = new URLSearchParams(location.search).get("_ptxn");
+  if (!txn) {
+    fail("Nothing to pay for",
+         "Open this page from Alline when subscribing, rather than directly.");
+    return;
+  }
+
+  fetch("/billing/v1/config")
+    .then(function (r) { return r.json(); })
+    .then(function (cfg) {
+      var plus = cfg && cfg.tiers && cfg.tiers.plus;
+      var p = plus && plus.providers && plus.providers.paddle;
+
+      // Price comes from the server, never hardcoded here, so the offer can
+      // not disagree with what Paddle is about to charge.
+      // The plan rides on the checkout link (?plan=256|512|1tb); without one
+      // it's the 1 TB price, as before plans existed. A yearly checkout also
+      // carries ?interval=year.
+      var planId = (location.search.match(/[?&]plan=(256|512|1tb)\b/) || [])[1] || "1tb";
+      var yearly = /[?&]interval=year\b/.test(location.search);
+      var chosen = plus && Array.isArray(plus.plans) && plus.plans.filter(function (x) { return x.id === planId; })[0];
+      var price = (chosen && (yearly ? chosen.yearPrice : chosen.price)) || (plus && plus.price);
+      if (price) {
+        var cur = price.currency === "USD" ? "$" : "";
+        $("co-amount").textContent = cur + price.amount;
+        $("co-period").textContent = "per " + price.period;
+        $("co-total").textContent = cur + price.amount + " / " + price.period;
+      }
+      // What this plan includes, from the same config.
+      if (chosen) {
+        $("co-plan").textContent = "Plus " + chosen.label + " · " + (yearly ? "Yearly" : "Monthly");
+        $("co-storage").textContent = chosen.label;
+        $("co-accounts").textContent = String(chosen.accounts);
+        $("co-gifts").hidden = !chosen.gifts;
+      }
+      $("co-renew").textContent = "Renews every " + (yearly ? "year" : "month") +
+        " until you cancel. Cancel anytime in Settings.";
+
+      // A developer plan (?devplan=plus|pro|max) is a different product: say
+      // which one, at its price, with what it really includes.
+      var devId = (location.search.match(/[?&]devplan=(plus|pro|max)/) || [])[1];
+      var devPlans = cfg && cfg.devplus && cfg.devplus.plans;
+      var dev = devId && Array.isArray(devPlans) && devPlans.filter(function (x) { return x.id === devId; })[0];
+      if (dev) {
+        isDev = true;
+        var dcur = dev.price.currency === "USD" ? "$" : "";
+        $("co-amount").textContent = dcur + dev.price.amount;
+        $("co-period").textContent = "per month";
+        $("co-total").textContent = dcur + dev.price.amount + " / month";
+        $("co-eyebrow").textContent = "Alline Developer";
+        $("co-title").textContent = devId === "plus" ? "Build without the ceiling." : "Build at full scale.";
+        $("co-plan").textContent = dev.label + " · Monthly";
+        var x = devId === "max" ? 20 : devId === "pro" ? 5 : 1;
+        var rows = [
+          ["boltFill", (x === 1 ? "50x" : (x * 50) + "x") + " the free API allowance",
+            (x === 1 ? "5 million" : x === 5 ? "25 million" : "100 million") + " requests a month, " +
+            (x === 1 ? "600" : x === 5 ? "3,000" : "12,000") + " a minute."],
+          ["internaldriveFill", (x === 1 ? "100 GB" : x === 5 ? "500 GB" : "2 TB") + " of project storage",
+            "Plus " + (x === 1 ? "20 GB" : x === 5 ? "100 GB" : "400 GB") + " of database for your apps."],
+          ["playCircleFill", "Live preview and debug builds", "Your Mini App beside your editor, and on your own phone."],
+          ["chartBar", "Analytics for every app", "Opens and installs as they happen."],
+          ["lockFill", "Private Mini Apps", "Ship to your team or your customers, not the public store."]
+        ];
+        if (x > 1) {
+          rows.unshift(["starFill", "Alline Plus " + (devId === "max" ? "1 TB" : "512 GB") + " included",
+            "Every Plus feature on your own account, for as long as you subscribe."]);
+          rows.push(["sparkles", "Priority Mini App review", "Your submissions go to the front of the queue."]);
+          rows.push(["folderFill", (x === 5 ? "100" : "400") + " projects", "Room for every app and environment you run."]);
+        }
+        var sic = window.sfIcon || function () { return ""; };
+        $("co-feats").innerHTML = rows.map(function (r) {
+          return '<li><span class="ic">' + sic(r[0]) + '</span><span>' + r[1] +
+            '<span class="sub">' + r[2] + '</span></span></li>';
+        }).join("");
+        $("co-renew").textContent = "Renews every month until you cancel. Manage it any time at developer.allinechat.com.";
+        document.title = "Subscribe to " + dev.label;
+      }
+
+      if (!p || !p.clientToken) {
+        fail("Checkout is not configured",
+             "Card payments are not switched on yet. Please try again later.");
+        return;
+      }
+
+      // Sandbox and production are separate Paddle estates; the environment
+      // must match the key that created the transaction or the id is unknown.
+      if (p.environment === "sandbox") Paddle.Environment.set("sandbox");
+
+      Paddle.Initialize({
+        token: p.clientToken,
+        eventCallback: function (ev) {
+          if (!ev) return;
+          // Swap on the event, not immediately: doing it early shows an empty
+          // container for the moment Paddle is still laying out.
+          if (ev.name === "checkout.loaded") {
+            $("co-loading").hidden = true;
+            $("co-frame").hidden = false;
+          }
+          if (ev.name === "checkout.error") {
+            fail("Payment could not start",
+                 "Paddle rejected this checkout. You have not been charged.");
+          }
+        }
+      });
+
+      Paddle.Checkout.open({
+        transactionId: txn,
+        settings: {
+          // Inline, not overlay: the form renders into .checkout-container,
+          // inside Alline's own card.
+          displayMode: "inline",
+          frameTarget: "checkout-container",
+          frameInitialHeight: 470,
+          // Transparent and border-free so Paddle's frame inherits the card it
+          // sits in instead of drawing a second box inside it.
+          frameStyle: "width:100%; min-width:312px; background-color:transparent; border:none;",
+          theme: "light",  // public pages are light only
+          showAddDiscounts: false,
+          // Entitlement is granted by the webhook, never by this redirect —
+          // the landing page only reports what happened.
+          successUrl: isDev ? "https://developer.allinechat.com/billing?success=1" : location.origin + "/?plus=success"
+        }
+      });
+    })
+    .catch(function () {
+      fail("Could not reach Alline", "Check your connection and try again.");
+    });
+})();
+</script>
+</body>
+</html>

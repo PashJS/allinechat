@@ -1,0 +1,19 @@
+<!--
+  Full-colour brand mark — the source for the Marketplace icon (media/icon.png).
+
+  Squared to 5637 and centred, with padding so the mark is not flush to the tile
+  edge, and the gradient re-aimed across the new square box so it still runs
+  corner to corner.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5637 5637" width="512" height="512" role="img" aria-label="Alline">
+  <rect width="5637" height="5637" rx="1024" fill="#0F0B1E"/>
+  <g transform="translate(563 1229) scale(0.8)">
+    <path d="M4780 1860.5L5637 4304.5H3829L3503.5 3123L4780 1860.5L2213.5 4304.5H0L1738 0H4033L4780 1860.5ZM1291.83 3526.72L4062.32 1701.5L2578.62 625.583L1291.83 3526.72Z" fill="url(#alline-grad)"/>
+  </g>
+  <defs>
+    <linearGradient id="alline-grad" x1="587" y1="0" x2="5247" y2="3856" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0900FF"/>
+      <stop offset="1" stop-color="#F700FF"/>
+    </linearGradient>
+  </defs>
+</svg>

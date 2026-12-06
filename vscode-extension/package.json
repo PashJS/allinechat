@@ -1,0 +1,102 @@
+{
+  "name": "alline-dev",
+  "displayName": "Alline Dev",
+  "description": "Build Alline Mini Apps without leaving your editor.",
+  "license": "SEE LICENSE IN LICENSE",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PashJS/allinechat.git"
+  },
+  "homepage": "https://allinechat.com",
+  "keywords": [
+    "alline",
+    "mini apps",
+    "sdk",
+    "live preview",
+    "chat",
+    "messaging",
+    "miniapp"
+  ],
+  "galleryBanner": {
+    "color": "#1C1C1E",
+    "theme": "dark"
+  },
+  "version": "0.5.0",
+  "publisher": "AllineChat",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Debuggers"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "alline",
+          "title": "Alline",
+          "icon": "media/alline.svg"
+        }
+      ]
+    },
+    "views": {
+      "alline": [
+        {
+          "type": "webview",
+          "id": "alline.panel",
+          "name": "Alline Dev"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "alline.openChat",
+        "title": "Alline: Open Alline Chat"
+      },
+      {
+        "command": "alline.addSkillFile",
+        "title": "Alline: Add ALLINE_SKILL.md to this workspace"
+      },
+      {
+        "command": "alline.openDocs",
+        "title": "Alline: Explore documentation"
+      },
+      {
+        "command": "alline.livePreview",
+        "title": "Alline: Open LIVE preview"
+      },
+      {
+        "command": "alline.addDebugApp",
+        "title": "Alline: Add my mini-app to my chatlists"
+      },
+      {
+        "command": "alline.removeDebugApp",
+        "title": "Alline: Remove Mini App from Chat List"
+      },
+      {
+        "command": "alline.signOut",
+        "title": "Alline: Disconnect account"
+      }
+    ],
+    "configuration": {
+      "title": "Alline",
+      "properties": {
+        "alline.server": {
+          "type": "string",
+          "default": "https://allinechat.com",
+          "description": "Alline server the extension talks to. Change this only to point at a self-hosted instance."
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "esbuild-wasm": "^0.28.2"
+  },
+  "bugs": {
+    "url": "https://github.com/PashJS/allinechat/issues"
+  }
+}

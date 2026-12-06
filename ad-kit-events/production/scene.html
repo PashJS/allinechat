@@ -1,0 +1,672 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Inter; src: url('%%FONT%%') format('woff2'); font-weight: 300 800; }
+  html, body { margin: 0; background: #05060B; overflow: hidden; }
+  * { box-sizing: border-box; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: Inter, 'Noto Color Emoji', sans-serif;
+           color: #F0F2F6; -webkit-font-smoothing: antialiased; font-feature-settings: 'cv11' 1; }
+  #bg { position: absolute; inset: 0; background: linear-gradient(180deg, #0B1022 0%, #070910 60%, #05060B 100%); }
+  .glow { position: absolute; border-radius: 50%; pointer-events: none; }
+  #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.5) 100%); }
+  #world { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+
+  /* Headlines: centred, Inter, tight */
+  .hl { position: absolute; left: 0; width: 100%; text-align: center; white-space: nowrap; }
+  .hl .w { display: inline-block; white-space: pre; }
+
+  /* ---- The app viewport: the phone's screen at 2.28x, no bezel, no status bar ---- */
+  #vp { position: absolute; overflow: hidden; background: #000; border-radius: 56px;
+        box-shadow: 0 70px 140px -40px rgba(0,0,0,.9), 0 0 0 1.5px rgba(255,255,255,.09), inset 0 1px 0 rgba(255,255,255,.06); }
+  #vpSheen { position: absolute; inset: 0; border-radius: 56px; pointer-events: none;
+             background: linear-gradient(118deg, rgba(255,255,255,.045) 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,0) 72%, rgba(255,255,255,.02) 100%); }
+  /* app layer: 1 unit = 1 dp; zoomed to fit */
+  #app { position: absolute; left: 0; top: 0; width: 385.7px; color: #fff; font-size: 16px; }
+  .scr { position: absolute; left: 0; top: 0; width: 385.7px; background: #000; overflow: hidden; }
+
+  .glass { background: rgba(255,255,255,.085); box-shadow: inset 0 0 0 1px rgba(255,255,255,.13), inset 0 1px 0 rgba(255,255,255,.12); }
+  .circ { position: absolute; width: 42px; height: 42px; border-radius: 21px; display: flex; align-items: center; justify-content: center; }
+  .pill { position: absolute; height: 42px; border-radius: 21px; display: flex; align-items: center; }
+
+  /* chat */
+  .nm .t { font-size: 17px; font-weight: 700; letter-spacing: -.02em; line-height: 20px; white-space: nowrap; }
+  .nm .s { font-size: 12.5px; color: rgba(255,255,255,.55); line-height: 15px; font-weight: 500; }
+  .gav { width: 34px; height: 34px; border-radius: 17px; flex: none; display: flex; align-items: center; justify-content: center;
+         font-size: 17px; background: linear-gradient(135deg, #FF9F0A, #FF2D55); margin: 0 9px 0 4px; }
+  #thread { position: absolute; left: 0; width: 385.7px; overflow: hidden; }
+  .item { position: absolute; left: 0; width: 385.7px; }
+  .msg { padding-left: 50px; }
+  .msg .who { font-size: 12.5px; font-weight: 600; margin: 0 0 4px 3px; letter-spacing: -.005em; }
+  .msg .row { display: flex; align-items: flex-end; }
+  .bub { position: relative; max-width: 290px; border-radius: 20px; padding: 9.5px 15px; font-size: 16.5px; line-height: 21px;
+         letter-spacing: -.012em; background: #26262B; color: #fff; white-space: nowrap; }
+  .bub .tail { position: absolute; bottom: 0; width: 14px; height: 16px; }
+  .msg .av { position: absolute; left: 12px; bottom: 0; width: 30px; height: 30px; border-radius: 15px; display: flex;
+             align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; }
+  .field { position: absolute; height: 42px; border-radius: 21px; padding: 0 16px; display: flex; align-items: center;
+           font-size: 16.5px; color: rgba(255,255,255,.35); }
+  .scrim { position: absolute; inset: 0; background: #000; }
+
+  /* attach menu */
+  #menu { position: absolute; width: 232px; border-radius: 30px; padding: 8px 0; transform-origin: 10% 100%;
+          background: rgba(44,44,50,.9); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 20px 60px rgba(0,0,0,.6); }
+  .arow { position: relative; display: flex; align-items: center; padding: 10px 16px; }
+  .arow .tile { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .arow .lb { margin-left: 14px; font-size: 16px; font-weight: 600; color: rgba(255,255,255,.85); }
+  .arow .hi { position: absolute; left: 6px; right: 6px; top: 2px; bottom: 2px; border-radius: 16px; background: rgba(255,255,255,.12); }
+
+  /* new event */
+  .tbar .ttl { position: absolute; left: 0; right: 0; top: 18px; text-align: center; font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+  .tbar .act { position: absolute; right: 18px; top: 18px; font-size: 16px; font-weight: 600; color: #3A97FF; }
+  .lbl { position: absolute; left: 20px; font-size: 12px; font-weight: 700; letter-spacing: .6px; color: rgba(255,255,255,.45); }
+  .card { position: absolute; left: 16px; right: 16px; border-radius: 14px; background: #1C1C1E; }
+  .fld { height: 50px; padding: 0 16px; display: flex; align-items: center; font-size: 16px; white-space: nowrap; }
+  .fld .ph { color: rgba(255,255,255,.35); }
+  .caret { display: inline-block; width: 2px; height: 20px; background: #3A97FF; margin-left: 1px; border-radius: 1px; }
+  .wrow { height: 46px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-size: 16px; }
+  .wrow + .wrow { box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
+  .wrow .v { color: rgba(255,255,255,.45); }
+  .tiles { position: absolute; left: 16px; right: 16px; display: flex; justify-content: space-between; }
+  .tile4 { width: 76px; text-align: center; }
+  .tile4 .sw { width: 64px; height: 64px; border-radius: 18px; margin: 0 auto; position: relative; }
+  .tile4 .ring { position: absolute; inset: -5px; border-radius: 22px; box-shadow: 0 0 0 2.5px #fff; }
+  .tile4 .tl { font-size: 11px; color: rgba(255,255,255,.6); margin-top: 7px; font-weight: 500; }
+
+  /* event card (Events.kt EventCard) */
+  .ecard { position: relative; margin: 4px 8px; border-radius: 22px; padding: 18px; color: #fff; overflow: hidden; }
+  .badge { display: inline-flex; align-items: center; height: 18px; border-radius: 9px; padding: 0 9px; background: rgba(255,255,255,.16);
+           font-size: 10px; font-weight: 700; letter-spacing: .7px; white-space: nowrap; overflow: hidden; }
+  .badge .dot { width: 6px; height: 6px; border-radius: 3px; background: #30D158; margin-right: 5px; flex: none; }
+  .ecard .et { margin-top: 12px; font-size: 24px; font-weight: 700; line-height: 28px; letter-spacing: -.02em; }
+  .ecard .ed { margin-top: 6px; font-size: 13.5px; font-weight: 500; color: rgba(255,255,255,.86); }
+  .ecard .el { margin-top: 4px; font-size: 13px; color: rgba(255,255,255,.86); display: flex; align-items: center; gap: 5px; }
+  .ecard .ec { margin-top: 16px; font-size: 30px; font-weight: 700; line-height: 36px; height: 36px; letter-spacing: -.02em; position: relative; overflow: hidden; }
+  .ecard .ef { margin-top: 16px; display: flex; align-items: center; }
+  .ecard .rs { flex: 1; font-size: 12.5px; font-weight: 500; color: rgba(255,255,255,.86); height: 16px; line-height: 16px; position: relative; overflow: hidden; }
+  .ecard .open { border-radius: 99px; background: rgba(255,255,255,.18); padding: 7px 14px; font-size: 12.5px; font-weight: 600; }
+  .odo { position: absolute; left: 0; top: 0; white-space: nowrap; }
+
+  /* event screen */
+  .ehdr { position: absolute; left: 0; top: 0; width: 385.7px; padding: 12px 20px 26px; }
+  .ehdr .x { width: 34px; height: 34px; border-radius: 17px; background: rgba(255,255,255,.16); display: flex; align-items: center; justify-content: center; }
+  .ehdr .edit { position: absolute; right: 20px; top: 15px; border-radius: 99px; background: rgba(255,255,255,.16); padding: 7px 14px; font-size: 13px; font-weight: 600; }
+  .ehdr .et { margin-top: 14px; font-size: 32px; font-weight: 700; line-height: 37px; letter-spacing: -.025em; }
+  .ehdr .ec { margin-top: 18px; font-size: 38px; font-weight: 700; line-height: 46px; height: 46px; letter-spacing: -.025em; position: relative; overflow: hidden; }
+  .irow { position: absolute; left: 18px; right: 18px; display: flex; align-items: center; }
+  .irow .ic { width: 36px; height: 36px; border-radius: 10px; background: #1C1C1E; display: flex; align-items: center; justify-content: center; flex: none; }
+  .irow .a { font-size: 15px; font-weight: 500; }
+  .irow .b { font-size: 13px; color: rgba(255,255,255,.55); margin-top: 2px; }
+  .chips { position: absolute; left: 18px; right: 18px; display: flex; gap: 8px; }
+  .chip { position: relative; flex: 1; border-radius: 14px; padding: 13px 0; text-align: center; font-size: 14px; font-weight: 600; background: #1C1C1E; overflow: hidden; }
+  .chip .fillc { position: absolute; inset: 0; background: #007AFF; opacity: 0; }
+  .chip span { position: relative; }
+  .sum { position: absolute; left: 18px; right: 18px; display: flex; align-items: center; font-size: 14.5px; font-weight: 500; height: 20px; }
+
+  .press { position: absolute; border-radius: 50%; background: #fff; pointer-events: none; }
+
+  /* lockup + end card */
+  #lockIcon { position: absolute; display: flex; align-items: center; justify-content: center; background: #FF9F0A; }
+  #lockText { position: absolute; white-space: nowrap; font-weight: 700; letter-spacing: -.04em; }
+  #endcard { position: absolute; inset: 0; }
+  #logo, #logoSweep { position: absolute; }
+  #logoSweep { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+  #tagline { position: absolute; left: 0; width: 100%; text-align: center; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="glowCool" class="glow"></div>
+  <div id="glowWarm" class="glow"></div>
+  <div id="world"><div id="vp"><div id="app"></div><div id="vpSheen"></div></div></div>
+  <div id="fx"></div>
+  <div id="endcard"></div>
+  <div id="vignette"></div>
+</div>
+<script>
+const ICONS = %%ICONS%%;
+const LOGO = '%%LOGO%%';
+
+// ------------------------------------------------------------------ easing
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const P = (t, a, d) => clamp((t - a) / d);
+const eOut = u => 1 - Math.pow(1 - u, 3);
+const eOut5 = u => 1 - Math.pow(1 - u, 5);
+const eIn = u => u * u * u;
+const eIO = u => (u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+const spring = u => (u <= 0 ? 0 : u >= 1 ? 1 : 1 - Math.exp(-6.5 * u) * Math.cos(8.8 * u));
+const mix = (a, b, u) => a + (b - a) * u;
+const BEAT = 0.6, BAR = 2.4;                       // 100 BPM
+
+// ------------------------------------------------------------------ layout (px on the 1080x1920 stage)
+const W = 1080, H = 1920;
+const VP = { x: 100, y: 560, w: 880, h: 940 };
+const DPW = 385.7;
+const K0 = VP.w / DPW;                             // 2.2816 px per dp
+const HL = { y1: 330, y2: 438, mid: 384, size: 80 };
+
+// ------------------------------------------------------------------ timeline (s), from 03-STORYBOARD.md
+const T = {
+  hl1: 0.15, hl2: 1.35, hlOut1: 4.2,
+  freeze: 4.8, unfreeze: 5.1,
+  plus: 5.1, menuIn: 5.15, hlEvent: 5.4, eventTap: 6.0, createIn: 6.25,
+  typeName: [6.75, 7.8], when: 7.8, typePlace: [8.1, 8.55], scrollAppear: 8.3, appear: 8.7, create: 9.15, createOut: 9.2,
+  land: 9.6, rsvp: [10.2, 10.5, 10.8, 11.1, 11.4], hlOut3: 11.75,
+  open: 11.85, detailIn: 12.0, going: 12.3, cd: [12.6, 12.9, 13.2, 13.5, 13.8, 14.1], live: 14.4,
+  vpOut: 16.3, lockIcon: 16.8, lockup: 17.1, lockSub: 17.7, lockOut: 18.9,
+  end: 19.2, sweep: 19.6, tagline: 20.4, DUR: 24.0,
+};
+const CAST = {   // display name, avatar colour (avatarColorFor on the handle: mia.o, leo, sam.r, noor.n, ava.k, kai.r)
+  Mia: '#FF9500', Leo: '#4CD964', Sam: '#5AC8FA', Noor: '#AF52DE', Ava: '#FF2D55', Kai: '#5856D6',
+};
+const CHAOS = [
+  [-5.0, 'Mia', 'pizza this weekend? 🍕'],
+  [-4.0, 'Noor', 'yesss'],
+  [-3.0, 'Kai', 'i’m in'],
+  [-0.08, 'Leo', 'so are we doing saturday or not'],
+  [0.60, 'Noor', 'what time'],
+  [1.05, 'Sam', '7?'],
+  [1.50, 'Ava', '8 is better for me'],
+  [1.95, 'Leo', 'wait THIS saturday??'],
+  [2.25, 'Mia', 'my roof is free btw'],
+  [2.55, 'Kai', 'who’s even coming'],
+  [2.85, 'Sam', 'i said maybe'],
+  [3.15, 'Noor', 'i thought it was sunday'],
+  [3.45, 'Ava', 'can someone just decide 😭'],
+  [3.75, 'Leo', '7:30??'],
+  [3.90, 'Kai', 'guys'],
+  [4.05, 'Ava', 'GUYS'],
+  [4.20, 'Sam', 'wait what did we decide'],
+  [4.35, 'Noor', '???'],
+  [4.50, 'Mia', 'hello??'],
+  [4.65, 'Leo', 'ok so 8?'],
+];
+const RSVP_TXT = ['No responses yet', '1 going', '2 going', '3 going · 1 maybe', '4 going · 1 maybe', '4 going · 1 maybe · 1 can’t go'];
+const CD_TXT = ['4 days · 4 hours', '3 days · 2 hours', '2 days · 6 hours', 'Tomorrow · 5 hours', '7 hours · 12 min', 'Starts in 45 minutes', 'Starts in 5 minutes', 'Happening now'];
+const LOOKS = {
+  night: ['Night sky', ['#0B1026', '#1B2A5B', '#2E1F4F']],
+  celebration: ['Celebration', ['#FF2D55', '#FF9F0A', '#FFD60A']],
+  minimal: ['Minimal', ['#F2F2F7', '#E5E5EA']],
+  gradient: ['Gradient', ['#5E5CE6', '#BF5AF2', '#FF6482']],
+};
+const grad = (c) => `linear-gradient(135deg, ${c.join(', ')})`;
+
+// ------------------------------------------------------------------ helpers
+const $ = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
+function style(el, o) { for (const k in o) el.style[k] = o[k]; }
+const icon = (name, size, color) => {
+  const ic = ICONS[name];
+  return `<svg width="${size}" height="${size}" viewBox="${ic.viewBox}">${ic.paths.map(p => `<path d="${p.d}" fill="${color}" fill-rule="${p.rule}"/>`).join('')}</svg>`;
+};
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+function typing(text, t0, t1, seed) {
+  const r = rng(seed), w = [...text].map(ch => 0.6 + r() * 0.8 + (ch === ' ' ? 0.5 : 0));
+  const sum = w.reduce((a, b) => a + b, 0); let acc = t0; const out = [];
+  for (const x of w) { out.push(acc); acc += (t1 - t0) * x / sum; }
+  return out;
+}
+const typed = (text, times, t) => [...text].slice(0, times.filter(x => x <= t).length).join('');
+// the one freeze: chat motion stops dead at 4.8 and resumes where it was at 5.1
+const chatTime = t => (t < T.freeze ? t : t < T.unfreeze ? T.freeze : t - (T.unfreeze - T.freeze));
+// tap feedback: scale dip and back with a spring
+const tapScale = (t, at) => { const u = P(t, at - 0.05, 0.35); return u <= 0 || u >= 1 ? 1 : 1 - 0.1 * Math.sin(Math.PI * Math.min(1, u * 2.2)) * (1 - u * 0.3); };
+
+// ------------------------------------------------------------------ headlines
+const HLS = [];
+function headline(text, tin, tout, y, size, opts = {}) {
+  const el = $('div', 'hl', document.getElementById('stage'));
+  style(el, { top: (y - size * 0.62) + 'px', fontSize: size + 'px', fontWeight: opts.weight || 700, lineHeight: '1.24',
+    letterSpacing: opts.weight === 600 ? '-0.02em' : '-0.04em', color: opts.color || '#F0F2F6' });
+  const words = text.split(' ').map((w, i, a) => $('span', 'w', el, w + (i < a.length - 1 ? ' ' : '')));
+  if (opts.colors) opts.colors.forEach((c, i) => c && (words[i].style.color = c));
+  HLS.push({ el, words, tin, tout, times: opts.times, stagger: opts.stagger ?? 0.06 });
+  return el;
+}
+function drawHeadlines(t) {
+  for (const h of HLS) {
+    if (t < h.tin - 0.01 || t > h.tout + 0.5) { h.el.style.visibility = 'hidden'; continue; }
+    h.el.style.visibility = 'visible';
+    const vOut = eIO(P(t, h.tout, 0.38));
+    h.words.forEach((w, i) => {
+      const u = eOut5(P(t, h.times ? h.times[i] : h.tin + i * h.stagger, 0.62));
+      const blur = (1 - u) * 16 + vOut * 12;
+      w.style.opacity = (u * (1 - vOut)).toFixed(3);
+      w.style.transform = `translateY(${((1 - u) * 0.32 - vOut * 0.18).toFixed(3)}em) scale(${((0.96 + 0.04 * u) * (1 - 0.04 * vOut)).toFixed(4)})`;
+      w.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : 'none';
+    });
+  }
+}
+
+// ------------------------------------------------------------------ odometer text (roll up, 0.18 s)
+function odo(parent, strings, times) {
+  const a = $('span', 'odo', parent), b = $('span', 'odo', parent);
+  return { a, b, strings, times };
+}
+function drawOdo(o, t, dur = 0.18) {
+  let i = 0; while (i < o.times.length && t >= o.times[i]) i++;
+  // i = number of changes that have started; current string index = i
+  const tc = i > 0 ? o.times[i - 1] : -99;
+  const u = eOut(P(t, tc, dur));
+  o.a.textContent = o.strings[Math.max(0, i - 1)];
+  o.b.textContent = o.strings[i];
+  if (i === 0) { style(o.a, { opacity: 0 }); style(o.b, { opacity: 1, transform: 'none' }); return; }
+  style(o.a, { opacity: (1 - u).toFixed(3), transform: `translateY(${(-1.15 * u).toFixed(3)}em)` });
+  style(o.b, { opacity: clamp(u * 1.5).toFixed(3), transform: `translateY(${(1.15 * (1 - u)).toFixed(3)}em)` });
+}
+
+// ------------------------------------------------------------------ build
+let app, vp, K = K0, VPH_DP;
+let chat, thread, items = [], composer, plusBtn, scrim, menu, menuRows = [], evRowHi;
+let ne, neBody, neName, neNameTimes, nePlace, nePlaceTimes, neWhen, neCreate, neTiles = {}, neSelRing = {};
+let card, cardRs, cardCd, cardBadge, cardMine;
+let ds, dsHdr, dsBadge, dsCd, dsChips = {}, dsSum;
+let lockIcon, lockText, lockSub, logo, logoSweep, tagline, glowCool, glowWarm;
+const PRESSES = [];
+window.CUES = [];
+
+function pressFx(parent, x, y, r, at) { const e = $('div', 'press', parent); PRESSES.push({ e, x, y, r, at }); }
+function drawPresses(t) {
+  for (const p of PRESSES) {
+    const u = P(t, p.at - 0.04, 0.45);
+    const on = u > 0 && u < 1;
+    style(p.e, { visibility: on ? 'visible' : 'hidden', left: (p.x - p.r) + 'px', top: (p.y - p.r) + 'px', width: 2 * p.r + 'px', height: 2 * p.r + 'px',
+      opacity: (0.16 * Math.sin(Math.PI * Math.min(1, u * 1.6)) * (1 - u)).toFixed(3), transform: `scale(${0.5 + 0.7 * eOut(u)})` });
+  }
+}
+
+function buildChat() {
+  chat = $('div', 'scr', app); chat.style.height = VPH_DP + 'px';
+  // header (measured from 06-conversation-dark.png)
+  const back = $('div', 'circ glass', chat, icon('ChevronLeft', 18, 'rgba(255,255,255,.9)')); style(back, { left: '12px', top: '12px' });
+  const pill = $('div', 'pill glass', chat); style(pill, { left: '62px', top: '12px', width: '214px' });
+  $('div', 'gav', pill, '🍕');
+  $('div', 'nm', pill, '<div class="t">Weekend 🍕</div><div class="s">7 members</div>');
+  const call = $('div', 'pill glass', chat); style(call, { left: '285px', top: '12px', width: '88px', justifyContent: 'space-around', padding: '0 6px' });
+  call.innerHTML = icon('PhoneFill', 19, '#fff') + '<i style="width:1px;height:20px;background:rgba(255,255,255,.14)"></i>' + icon('VideoFill', 21, '#fff');
+
+  // thread: items absolutely placed from the bottom up each frame
+  thread = $('div', '', chat); thread.id = 'thread';
+  const top = 58, bottom = VPH_DP - 62;
+  style(thread, { top: top + 'px', height: (bottom - top) + 'px',
+    webkitMaskImage: 'linear-gradient(180deg, transparent 0px, #000 34px)', maskImage: 'linear-gradient(180deg, transparent 0px, #000 34px)' });
+  thread.dataset.h = bottom - top;
+  for (const [at, who, text] of CHAOS) {
+    const it = $('div', 'item msg', thread);
+    $('div', 'who', it, who).style.color = CAST[who];
+    const row = $('div', 'row', it);
+    const bub = $('div', 'bub', row, text);
+    bub.innerHTML += `<svg class="tail" viewBox="0 0 14 16" style="left:-5px"><path d="M14 0 C14 8 9 14 0 16 C6 12 7 6 7 0 Z" fill="#26262B"/></svg>`;
+    const av = $('div', 'av', it, who[0]); av.style.background = CAST[who];
+    items.push({ el: it, pop: bub, at, kind: 'msg', gap: 12 });
+  }
+  // the event card (EventCard, Celebration)
+  const wrap = $('div', 'item', thread);
+  card = $('div', 'ecard', wrap); card.style.background = grad(LOOKS.celebration[1]);
+  cardBadge = $('div', 'badge', card, '<span>UPCOMING</span>');
+  $('div', 'et', card, 'Pizza on the roof');
+  $('div', 'ed', card, 'Saturday, October 3 · 19:00 – 22:00');
+  $('div', 'el', card, icon('Location', 13, 'rgba(255,255,255,.86)') + '<span>Mia’s rooftop</span>');
+  cardCd = $('div', 'ec', card, '4 days · 4 hours');
+  const ef = $('div', 'ef', card);
+  const rs = $('div', 'rs', ef); cardRs = odo(rs, RSVP_TXT, T.rsvp);
+  const openB = $('div', 'open', ef, 'Open'); card.openB = openB;
+  items.push({ el: wrap, pop: card, at: T.land, kind: 'card', gap: 10 });
+
+  // composer
+  plusBtn = $('div', 'circ glass', chat, icon('Plus', 19, 'rgba(255,255,255,.9)')); style(plusBtn, { left: '12px', top: (VPH_DP - 54) + 'px' });
+  composer = $('div', 'field glass', chat, 'Message'); style(composer, { left: '62px', width: '262px', top: (VPH_DP - 54) + 'px' });
+  const mic = $('div', 'circ glass', chat, icon('Mic', 19, 'rgba(255,255,255,.9)')); style(mic, { left: '331px', top: (VPH_DP - 54) + 'px' });
+  pressFx(chat, 33, VPH_DP - 33, 34, T.plus);
+
+  scrim = $('div', 'scrim', chat);
+  // attach menu (FileAttach.kt AttachmentMenu, group order)
+  menu = $('div', '', chat); menu.id = 'menu';
+  const rows = [['Clock', 'Event', '#FF9F0A'], ['Camera', 'Gallery', '#34C759'], ['Doc', 'Files', '#007AFF'],
+    ['SpeakerWave', 'Music', '#FF2D55'], ['Flag', 'Location', '#30B0C7'], ['PersonFill', 'Contacts', '#FF9500']];
+  rows.forEach(([ic, lb, c], i) => {
+    const r = $('div', 'arow', menu);
+    if (i === 0) { evRowHi = $('div', 'hi', r); }
+    $('div', 'tile', r, icon(ic, 19, '#fff')).style.background = c;
+    $('div', 'lb', r, lb);
+    menuRows.push(r);
+  });
+  style(menu, { left: '12px', bottom: '62px' });
+}
+
+function buildNewEvent() {
+  ne = $('div', 'scr', app); ne.style.height = VPH_DP + 'px';
+  const tb = $('div', 'tbar', ne); style(tb, { position: 'absolute', left: 0, right: 0, top: 0, height: '56px', background: '#000', zIndex: 2 });
+  const x = $('div', 'circ glass', tb, icon('Xmark', 15, 'rgba(255,255,255,.9)')); style(x, { left: '12px', top: '10px', width: '36px', height: '36px' });
+  $('div', 'ttl', tb, 'New event');
+  neCreate = $('div', 'act', tb, 'Create');
+  pressFx(tb, 350, 28, 30, T.create);
+  neBody = $('div', '', ne); style(neBody, { position: 'absolute', left: 0, top: 0, width: DPW + 'px', height: '520px' });
+  const nameCard = $('div', 'card', neBody); nameCard.style.top = '66px';
+  const nf = $('div', 'fld', nameCard); neName = nf;
+  $('div', 'lbl', neBody, 'WHEN').style.top = '132px';
+  neWhen = $('div', 'card', neBody); neWhen.style.top = '152px';
+  neWhen.innerHTML = '<div class="wrow"><span class="d">Starts</span><span class="v">Not set</span></div><div class="wrow"><span>Ends</span><span class="v">Not set</span></div>';
+  $('div', 'lbl', neBody, 'WHERE').style.top = '262px';
+  const placeCard = $('div', 'card', neBody); placeCard.style.top = '282px';
+  nePlace = $('div', 'fld', placeCard);
+  $('div', 'lbl', neBody, 'APPEARANCE').style.top = '350px';
+  const tiles = $('div', 'tiles', neBody); tiles.style.top = '372px';
+  for (const k of ['night', 'celebration', 'minimal', 'gradient']) {
+    const tl = $('div', 'tile4', tiles);
+    const sw = $('div', 'sw', tl); sw.style.background = grad(LOOKS[k][1]);
+    neSelRing[k] = $('div', 'ring', sw);
+    $('div', 'tl', tl, LOOKS[k][0]);
+    neTiles[k] = sw;
+  }
+  neNameTimes = typing('Pizza on the roof', T.typeName[0], T.typeName[1], 5);
+  nePlaceTimes = typing('Mia’s rooftop', T.typePlace[0], T.typePlace[1], 9);
+}
+
+function buildDetail() {
+  ds = $('div', 'scr', app); ds.style.height = '520px';
+  dsHdr = $('div', 'ehdr', ds); dsHdr.style.background = grad(LOOKS.celebration[1]);
+  $('div', 'x', dsHdr, icon('Xmark', 14, '#fff'));
+  $('div', 'edit', dsHdr, 'Edit');
+  const bw = $('div', '', dsHdr); bw.style.marginTop = '20px';
+  dsBadge = $('div', 'badge', bw, '<span class="dot"></span><span class="bl">UPCOMING</span>');
+  $('div', 'et', dsHdr, 'Pizza on the roof');
+  const cd = $('div', 'ec', dsHdr); dsCd = odo(cd, CD_TXT, T.cd.concat([T.live]));
+  const y0 = 241;
+  const r1 = $('div', 'irow', ds); r1.style.top = y0 + 'px';
+  r1.innerHTML = `<div class="ic">${icon('Clock', 18, 'rgba(255,255,255,.85)')}</div><div style="margin-left:12px"><div class="a">Saturday, October 3</div><div class="b">19:00 – 22:00</div></div>`;
+  $('div', 'lbl', ds, 'ARE YOU GOING?').style.top = (y0 + 56) + 'px';
+  const chips = $('div', 'chips', ds); chips.style.top = (y0 + 76) + 'px';
+  for (const [k, lb] of [['go', 'Going'], ['maybe', 'Maybe'], ['cant', 'Can’t go']]) {
+    const c = $('div', 'chip', chips); const f = $('div', 'fillc', c); $('span', '', c, lb); dsChips[k] = { c, f };
+  }
+  pressFx(ds, 18 + 55, y0 + 76 + 22, 40, T.going);
+  $('div', 'lbl', ds, 'WHO’S COMING').style.top = (y0 + 138) + 'px';
+  const sum = $('div', 'sum', ds); sum.style.top = (y0 + 158) + 'px';
+  const st = $('span', '', sum); st.style.cssText = 'position:relative;flex:1;height:20px;line-height:20px;overflow:hidden';
+  dsSum = odo(st, ['4 going · 1 maybe · 1 can’t go', '5 going · 1 maybe · 1 can’t go'], [T.going + 0.08]);
+  sum.innerHTML += icon('ChevronRight', 14, 'rgba(255,255,255,.5)');
+  dsSum.a = sum.querySelectorAll('.odo')[0]; dsSum.b = sum.querySelectorAll('.odo')[1];
+}
+
+async function setup(opts = {}) {
+  if (opts.tt) {
+    document.getElementById('bg').style.background = 'linear-gradient(180deg, #131B34 0%, #0C1122 58%, #090C17 100%)';
+    document.getElementById('vignette').style.background = 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 60%, rgba(0,0,0,.3) 100%)';
+  }
+  vp = document.getElementById('vp'); app = document.getElementById('app');
+  style(vp, { left: VP.x + 'px', top: VP.y + 'px', width: VP.w + 'px', height: VP.h + 'px' });
+  VPH_DP = VP.h / K0;
+  app.style.zoom = K0;
+  glowCool = document.getElementById('glowCool'); glowWarm = document.getElementById('glowWarm');
+  const g = 2100;
+  style(glowCool, { width: g + 'px', height: g + 'px', background: 'radial-gradient(circle, rgba(0,122,255,.30) 0%, rgba(0,122,255,.10) 30%, rgba(0,122,255,0) 62%)' });
+  style(glowWarm, { width: g + 'px', height: g + 'px', background: 'radial-gradient(circle, rgba(255,120,40,.34) 0%, rgba(255,45,85,.16) 26%, rgba(255,214,10,.05) 44%, rgba(255,120,40,0) 62%)' });
+
+  buildChat(); buildNewEvent(); buildDetail();
+
+  headline('Every group chat', T.hl1, T.hlOut1, HL.y1, HL.size);
+  headline('trying to make a plan.', T.hl2, T.hlOut1, HL.y2, HL.size);
+  headline('Make it an event.', T.hlEvent, T.create + 0.1, HL.mid, HL.size);
+  headline('Going. Maybe. Can’t go.', T.rsvp[0], T.hlOut3, HL.mid, HL.size, { times: [T.rsvp[0], T.rsvp[2], T.rsvp[4], T.rsvp[4] + 0.06], colors: [null, null, null, null] });
+  headline('Counts down', T.going, T.live - 0.2, HL.y1, HL.size);
+  headline('for everyone.', T.going + 2 * 0.15, T.live - 0.2, HL.y2, HL.size);
+  headline('It’s happening.', T.live, T.vpOut - 0.1, HL.mid, HL.size * 1.1);
+
+  // lockup: the Event row's icon, big
+  const fx = document.getElementById('fx');
+  lockIcon = $('div', '', fx, icon('Clock', 96, '#fff')); lockIcon.id = 'lockIcon';
+  lockText = $('div', '', fx, 'Events'); lockText.id = 'lockText'; lockText.style.fontSize = '120px';
+  fx.appendChild(lockIcon);   // the word slides out from under the icon
+  lockSub = headline('In your Alline group chats.', T.lockSub, T.lockOut, 1085, 44, { weight: 600, color: 'rgba(240,242,246,.62)', stagger: 0.05 });
+
+  // end card
+  const ec = document.getElementById('endcard');
+  const lw = W * 0.62, lh = lw * 168 / 405, ly = H * 0.44;
+  logo = $('img', '', ec); logo.id = 'logo'; logo.src = LOGO;
+  style(logo, { width: lw + 'px', height: lh + 'px', left: (W - lw) / 2 + 'px', top: (ly - lh / 2) + 'px' });
+  logoSweep = $('div', '', ec); logoSweep.id = 'logoSweep';
+  style(logoSweep, { width: lw + 'px', height: lh + 'px', left: (W - lw) / 2 + 'px', top: (ly - lh / 2) + 'px', webkitMaskImage: `url("${LOGO}")`, maskImage: `url("${LOGO}")` });
+  tagline = $('div', '', ec, 'Plans that actually happen.'); tagline.id = 'tagline';
+  style(tagline, { top: (ly + lh / 2 + 56) + 'px', fontSize: '50px', fontWeight: 600, letterSpacing: '-0.025em' });
+
+  await document.fonts.load('700 20px Inter'); await document.fonts.load('600 20px Inter'); await document.fonts.load('500 20px Inter');
+  await document.fonts.load('400 20px Inter'); await document.fonts.load('20px "Noto Color Emoji"');
+  await document.fonts.ready;
+  await new Promise(r => logo.complete ? r() : (logo.onload = r));
+  for (const it of items) it.h = it.el.offsetHeight + it.gap;   // measured once, after layout
+  buildCues();
+}
+
+// ------------------------------------------------------------------ sound cues (read by soundtrack.py)
+function buildCues() {
+  const c = window.CUES;
+  const r = rng(17);
+  c.push({ t: 0, k: 'tension', dur: T.freeze });
+  CHAOS.forEach(([at], i) => { if (at >= -0.1) c.push({ t: Math.max(0, at), k: 'pop', semi: Math.round((r() - 0.5) * 6), gain: -16 + 8 * clamp(at / 4.6), pan: -0.25 }); });
+  c.push({ t: T.plus, k: 'tap', pan: -0.3 });
+  c.push({ t: T.menuIn, k: 'whoosh', dur: 0.4, up: true, from: -0.3, to: -0.2, gain: -18 });
+  c.push({ t: T.eventTap, k: 'tap', pan: -0.2 });
+  c.push({ t: T.createIn, k: 'whoosh', dur: 0.55, up: true, from: 0, to: 0, gain: -15 });
+  neNameTimes.forEach(t => c.push({ t, k: 'key', pan: -0.1 }));
+  c.push({ t: T.when, k: 'tick', pitch: 2600, gain: -12 });
+  nePlaceTimes.forEach(t => c.push({ t, k: 'key', pan: -0.1 }));
+  c.push({ t: T.appear, k: 'tick', pitch: 3000, gain: -10 });
+  c.push({ t: T.create, k: 'tap', pan: 0.3 });
+  c.push({ t: T.createOut, k: 'whoosh', dur: 0.4, from: 0, to: 0, gain: -16 });
+  c.push({ t: T.land, k: 'hit', gain: -1 });
+  const notes = ['D5', 'E5', 'F#5', 'A5', 'B5'];
+  T.rsvp.forEach((t, i) => c.push({ t, k: 'pop', note: notes[i], gain: -9, pan: 0.15 * (i - 2) }));
+  c.push({ t: T.open, k: 'tap', pan: 0.3 });
+  c.push({ t: T.detailIn, k: 'whoosh', dur: 0.45, from: 0.4, to: -0.2, gain: -16 });
+  c.push({ t: T.going, k: 'tap', pan: -0.2 });
+  T.cd.forEach((t, i) => c.push({ t, k: 'tick', pitch: 2600 + (i >= 4 ? 500 * (i - 3) : 0), gain: -9 }));
+  c.push({ t: T.cd[0], k: 'riser', dur: T.live - T.cd[0] });
+  c.push({ t: T.live, k: 'chord' });
+  c.push({ t: T.live + 0.05, k: 'shimmer', dur: 1.6, gain: -4 });
+  c.push({ t: T.vpOut, k: 'whoosh', dur: 0.55, from: 0, to: 0, gain: -14 });
+  c.push({ t: T.lockIcon, k: 'tick', pitch: 2200, gain: -10 });
+  c.push({ t: T.lockup - 0.12, k: 'whoosh', dur: 0.45, from: -0.2, to: 0.2, gain: -13 });
+  c.push({ t: T.lockup, k: 'hit', gain: -5 });
+  c.push({ t: T.sweep, k: 'shimmer', dur: 1.3, gain: 0 });
+}
+
+// ------------------------------------------------------------------ per-frame
+function drawThread(t) {
+  const tc = chatTime(t);
+  // bottom-anchored stack: each arrival pushes the column up by its height
+  let y = +thread.dataset.h;
+  for (let i = items.length - 1; i >= 0; i--) {
+    const it = items[i];
+    const ti = it.kind === 'card' ? t : tc;          // the freeze belongs to the chaos only
+    const grow = it.at < -0.5 ? 1 : eOut(P(ti, it.at, it.kind === 'card' ? 0.45 : 0.3));
+    if (grow <= 0) { it.el.style.visibility = 'hidden'; continue; }
+    y -= it.h * grow;
+    it.el.style.visibility = y + it.h < -40 ? 'hidden' : 'visible';
+    it.el.style.top = y + 'px';
+    const s = it.at < -0.5 ? 1 : spring(P(ti, it.at, it.kind === 'card' ? 0.7 : 0.5));
+    if (it.kind === 'msg') {
+      style(it.pop, { transformOrigin: '0% 100%', transform: `scale(${(0.6 + 0.4 * s).toFixed(4)})`, opacity: clamp(s * 4).toFixed(3) });
+      it.el.querySelector('.who').style.opacity = clamp(s * 3).toFixed(3);
+      it.el.querySelector('.av').style.transform = `scale(${clamp(s * 1.2, 0, 1.05).toFixed(3)})`;
+    } else {
+      style(it.pop, { transformOrigin: '50% 100%', transform: `translateY(${((1 - s) * 26).toFixed(2)}px) scale(${(0.92 + 0.08 * s).toFixed(4)})`, opacity: clamp(s * 3).toFixed(3) });
+    }
+  }
+  drawOdo(cardRs, t);
+  card.openB.style.transform = `scale(${tapScale(t, T.open)})`;
+}
+
+function drawChatChrome(t) {
+  plusBtn.style.transform = `scale(${tapScale(t, T.plus)})`;
+  // attach menu: blooms at 5.15, gone when the event screen covers it
+  const m = spring(P(t, T.menuIn, 0.55));
+  const mOut = P(t, T.createIn + 0.3, 0.2);
+  const mv = m > 0 && t < T.createIn + 0.5;
+  style(menu, { visibility: mv ? 'visible' : 'hidden', opacity: (clamp(m * 3) * (1 - mOut)).toFixed(3),
+    transform: `scale(${(0.7 + 0.3 * m).toFixed(4)}) translateY(${((1 - m) * 20).toFixed(2)}px)` });
+  menuRows.forEach((r, i) => { const u = eOut(P(t, T.menuIn + 0.05 + i * 0.04, 0.3)); style(r, { opacity: u.toFixed(3), transform: `translateY(${((1 - u) * 10).toFixed(2)}px)` }); });
+  const hi = P(t, T.eventTap - 0.06, 0.12) * (1 - P(t, T.eventTap + 0.35, 0.25));
+  evRowHi.style.opacity = hi.toFixed(3);
+  menuRows[0].style.transform += ` scale(${(1 - 0.03 * Math.sin(Math.PI * P(t, T.eventTap - 0.04, 0.3))).toFixed(4)})`;
+  const sc = 0.45 * eOut(P(t, T.menuIn, 0.3)) * (1 - eOut(P(t, T.createOut + 0.1, 0.35)));
+  scrim.style.opacity = sc.toFixed(3);
+  scrim.style.visibility = sc > 0.001 ? 'visible' : 'hidden';
+}
+
+function drawNewEvent(t) {
+  const inU = eOut5(P(t, T.createIn, 0.6));
+  const outU = eIn(P(t, T.createOut, 0.38));
+  const y = (1 - inU) * VPH_DP + outU * VPH_DP;
+  ne.style.visibility = inU > 0 && outU < 1 ? 'visible' : 'hidden';
+  ne.style.transform = `translateY(${y.toFixed(2)}px)`;
+  const name = typed('Pizza on the roof', neNameTimes, t);
+  const focusName = t > T.typeName[0] - 0.4 && t < T.typeName[1] + 0.35;
+  const caretOn = (tt, times) => { const ks = times.filter(x => x <= tt); const last = ks.length ? ks[ks.length - 1] : -9; return tt - last < 0.5 || Math.floor(tt / 0.53) % 2 === 0; };
+  neName.innerHTML = (name ? `<span>${name}</span>` : '<span class="ph">Event name</span>') + (focusName && caretOn(t, neNameTimes) ? '<i class="caret"></i>' : '');
+  const place = typed('Mia’s rooftop', nePlaceTimes, t);
+  const focusPlace = t > T.typePlace[0] - 0.25 && t < T.appear;
+  nePlace.innerHTML = (place ? `<span>${place}</span>` : '<span class="ph">Place name</span>') + (focusPlace && caretOn(t, nePlaceTimes) ? '<i class="caret"></i>' : '');
+  const wu = eOut(P(t, T.when, 0.25));
+  const rows = neWhen.querySelectorAll('.wrow');
+  if (t >= T.when) {
+    rows[0].innerHTML = `<span style="opacity:${wu}">Saturday, October 3</span><span style="color:#3A97FF;opacity:${wu}">19:00</span>`;
+    rows[1].innerHTML = `<span>Ends</span><span style="color:#3A97FF;opacity:${wu}">22:00</span>`;
+  } else {
+    rows[0].innerHTML = '<span>Starts</span><span class="v">Not set</span>';
+    rows[1].innerHTML = '<span>Ends</span><span class="v">Not set</span>';
+  }
+  const sel = t >= T.appear ? 'celebration' : 'gradient';
+  for (const k in neSelRing) {
+    const on = k === sel ? (k === 'celebration' ? spring(P(t, T.appear, 0.45)) : 1 - P(t, T.appear, 0.12)) : 0;
+    style(neSelRing[k], { opacity: clamp(on).toFixed(3), transform: `scale(${(0.85 + 0.15 * on).toFixed(4)})` });
+  }
+  neTiles.celebration.style.transform = `scale(${tapScale(t, T.appear)})`;
+  neBody.style.transform = `translateY(${(-62 * eIO(P(t, T.scrollAppear, 0.4))).toFixed(2)}px)`;
+  neCreate.style.opacity = name.length ? 1 : 0.4;
+  neCreate.style.transform = `scale(${tapScale(t, T.create)})`;
+}
+
+function drawDetail(t) {
+  const u = eOut5(P(t, T.detailIn, 0.5));
+  ds.style.visibility = u > 0 ? 'visible' : 'hidden';
+  ds.style.transform = `translateX(${((1 - u) * DPW).toFixed(2)}px)`;
+  chat.style.transform = `translateX(${(-0.28 * DPW * u).toFixed(2)}px)`;
+  chat.style.filter = u > 0 ? `brightness(${(1 - 0.5 * u).toFixed(3)})` : 'none';
+  drawOdo(dsCd, t);
+  // badge: UPCOMING -> STARTING SOON -> HAPPENING NOW (with the live dot)
+  const label = t >= T.live ? 'HAPPENING NOW' : t >= T.cd[4] ? 'STARTING SOON' : 'UPCOMING';
+  dsBadge.querySelector('.bl').textContent = label;
+  const dot = dsBadge.querySelector('.dot');
+  const ds_ = spring(P(t, T.live, 0.5));
+  style(dot, { display: t >= T.live ? 'block' : 'none', transform: `scale(${ds_.toFixed(3)})` });
+  const bump = t >= T.cd[4] ? Math.sin(Math.PI * P(t, t >= T.live ? T.live : T.cd[4], 0.35)) * 0.12 : 0;
+  dsBadge.style.transform = `scale(${(1 + bump).toFixed(4)})`;
+  dsBadge.style.transformOrigin = '0% 50%';
+  const g = P(t, T.going, 0.2);
+  dsChips.go.f.style.opacity = g.toFixed(3);
+  dsChips.go.c.style.transform = `scale(${tapScale(t, T.going)})`;
+  drawOdo(dsSum, t);
+}
+
+function drawLockup(t) {
+  const vis = t >= T.lockIcon - 0.01 && t < T.lockOut + 0.5;
+  lockIcon.style.visibility = lockText.style.visibility = vis ? 'visible' : 'hidden';
+  if (!vis) return;
+  const out = eIO(P(t, T.lockOut, 0.4));
+  const pop = spring(P(t, T.lockIcon, 0.7));
+  const m = eIO(P(t, T.lockup, 0.6));
+  const sz = 176, gap = 36, cy = 900;
+  const tw = lockText.offsetWidth;
+  const total = sz + gap + tw;
+  const cx = mix(W / 2, W / 2 - total / 2 + sz / 2, m);
+  style(lockIcon, { width: sz + 'px', height: sz + 'px', borderRadius: (sz * 0.2941) + 'px', left: (cx - sz / 2) + 'px', top: (cy - sz / 2) + 'px',
+    opacity: (clamp(pop * 3) * (1 - out)).toFixed(3), transform: `scale(${((0.6 + 0.4 * pop) * (1 - 0.08 * out)).toFixed(4)})`,
+    filter: out > 0 ? `blur(${(out * 12).toFixed(1)}px)` : 'none', boxShadow: '0 30px 80px -20px rgba(255,159,10,.55)' });
+  const tu = eOut5(P(t, T.lockup + 0.12, 0.7));
+  const tx = W / 2 - total / 2 + sz + gap;
+  // the word slides out from under the icon: anything left of the icon's
+  // right edge stays hidden until the icon has moved clear
+  const shift = (1 - tu) * -60;
+  const iconRight = cx + sz / 2 * (0.6 + 0.4 * pop);
+  const hideL = clamp((iconRight + 6 - (tx + shift)) / tw, 0, 1) * 100;
+  style(lockText, { left: tx + 'px', top: (cy - 120 * 0.62) + 'px', opacity: (clamp(tu * 1.6) * (1 - out)).toFixed(3),
+    clipPath: `inset(-20% -2% -20% ${hideL.toFixed(2)}%)`, transform: `translateX(${shift.toFixed(2)}px)`,
+    filter: (1 - tu) * 10 + out * 12 > 0.3 ? `blur(${((1 - tu) * 10 + out * 12).toFixed(1)}px)` : 'none' });
+}
+
+function drawEnd(t) {
+  const ec = document.getElementById('endcard');
+  const te = t - T.end;
+  ec.style.visibility = te < -0.01 ? 'hidden' : 'visible';
+  if (te < 0) return;
+  logo.style.opacity = eOut(P(te, 0, 0.5)).toFixed(3);
+  const sw = eIO(P(t, T.sweep, 1.2));
+  const pos = -18 + sw * 136;
+  logoSweep.style.background = `linear-gradient(90deg, rgba(255,255,255,0) ${pos - 9}%, rgba(255,255,255,.35) ${pos}%, rgba(255,255,255,0) ${pos + 9}%)`;
+  logoSweep.style.opacity = t >= T.sweep && t <= T.sweep + 1.2 ? 1 : 0;
+  const tg = eOut5(P(t, T.tagline, 0.7));
+  style(tagline, { opacity: tg.toFixed(3), transform: `translateY(${((1 - tg) * 16).toFixed(2)}px)`, filter: tg < 1 ? `blur(${((1 - tg) * 8).toFixed(1)}px)` : 'none' });
+}
+
+function cameraAt(t) {
+  // [t, scale, cx, cy] eased in-out between keys; (540, 960) is the frame centre
+  const cz = [VP.x + 200, VP.y + VP.h - 60];
+  const Kf = [
+    [0, 1, 540, 960], [T.freeze, 1, 540, 960], [T.freeze + 0.6, 1.06, cz[0], cz[1]], [T.createOut, 1.06, cz[0], cz[1]],
+    [T.land, 1, 540, 960], [T.live, 1, 540, 960], [T.vpOut, 0.965, 540, 960], [99, 0.965, 540, 960],
+  ];
+  let i = 0; while (i < Kf.length - 2 && t >= Kf[i + 1][0]) i++;
+  const [t0, s0, x0, y0] = Kf[i], [t1, s1, x1, y1] = Kf[i + 1];
+  const u = eIO(P(t, t0, Math.max(t1 - t0, 1e-3)));
+  const s = mix(s0, s1, u);
+  // keep the scaled viewport's top edge from climbing into the headline band
+  return [s, mix(x0, x1, u), mix(y0, y1, u)];
+}
+
+function drawWorld(t) {
+  const [s, cx, cy] = cameraAt(t);
+  const drift = (1 - eOut(P(t, -0.2, 1.4))) * 22;                  // the viewport settles up as the film opens
+  const out = eIn(P(t, T.vpOut, 0.5));
+  const world = document.getElementById('world');
+  // scale about the focus point, which stays fixed on screen
+  world.style.transform = `translate(${cx}px, ${cy}px) scale(${s.toFixed(5)}) translate(${-cx}px, ${-cy}px) translateY(${(drift + out * 260).toFixed(2)}px)`;
+  world.style.opacity = (1 - out).toFixed(3);
+  world.style.filter = out > 0.01 ? `blur(${(out * 14).toFixed(1)}px)` : 'none';
+  world.style.visibility = out >= 1 ? 'hidden' : 'visible';
+  // the viewport grows 50 px for the event screen, so its RSVP summary fits
+  vp.style.height = (VP.h + 50 * eIO(P(t, T.detailIn, 0.5))) + 'px';
+}
+
+function drawGlow(t) {
+  const g = 2100;
+  const cool = (0.55 + 0.25 * clamp(t / 4.8)) * (1 - eOut(P(t, T.land, 0.8)) * 0.6) * (1 - P(t, T.lockIcon, 0.6));
+  style(glowCool, { left: (540 - g / 2) + 'px', top: (VP.y + VP.h * 0.55 - g / 2) + 'px', opacity: cool.toFixed(3) });
+  let warm = eOut(P(t, T.land, 0.8)) * 0.8;
+  warm += Math.exp(-Math.max(0, t - T.live) * 1.6) * (t >= T.live ? 0.5 : 0);
+  warm += (t >= T.land ? Math.exp(-(t - T.land) * 3) * 0.35 : 0);
+  warm *= 1 - eIO(P(t, T.lockOut, 0.6));
+  if (t >= T.lockIcon) warm = Math.max(warm, 0.55 * (1 - eIO(P(t, T.lockOut, 0.6))));
+  const wy = t < T.lockIcon ? VP.y + VP.h * 0.42 : 900;
+  style(glowWarm, { left: (540 - g / 2) + 'px', top: (wy - g / 2) + 'px', opacity: clamp(warm, 0, 1).toFixed(3),
+    transform: `scale(${(1 + 0.08 * Math.sin(t * 0.7)).toFixed(4)})` });
+}
+
+window.seek = function (t) {
+  drawWorld(t);
+  drawThread(t);
+  drawChatChrome(t);
+  drawNewEvent(t);
+  drawDetail(t);
+  drawPresses(t);
+  drawHeadlines(t);
+  drawLockup(t);
+  drawEnd(t);
+  drawGlow(t);
+};
+window.setup = setup;
+window.TIMES = T;
+</script>
+</body>
+</html>

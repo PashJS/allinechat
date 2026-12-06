@@ -1,0 +1,9 @@
+{
+  "name": "alline-vendor-build",
+  "private": true,
+  "description": "Pinned third-party code that is bundled into vendored files. Not a runtime dependency.",
+  "devDependencies": {
+    "@noble/post-quantum": "0.7.1",
+    "esbuild": "0.25.10"
+  }
+}

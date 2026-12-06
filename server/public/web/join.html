@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>__OG_TITLE__</title>
+  <meta name="description" content="__OG_DESC__" />
+  <meta name="theme-color" content="#007aff" />
+  <link rel="icon" href="/favicon.ico" />
+
+  <!-- Open Graph / Twitter (server-injected for rich link unfurls) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Alline Chat" />
+  <meta property="og:title" content="__OG_TITLE__" />
+  <meta property="og:description" content="__OG_DESC__" />
+  <meta property="og:image" content="__OG_IMAGE__" />
+  <meta property="og:url" content="__OG_URL__" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="__OG_TITLE__" />
+  <meta name="twitter:description" content="__OG_DESC__" />
+  <meta name="twitter:image" content="__OG_IMAGE__" />
+
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/fonts/inter.css?v=__V__" />
+  <link rel="stylesheet" href="/join.css?v=__V__" />
+</head>
+<body>
+  <div class="bg-base"></div>
+  <div class="bg-doodle"></div>
+
+  <!-- Loading -->
+  <div class="state" id="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Invalid / expired -->
+  <div class="state hidden" id="notfound">
+    <div class="card">
+      <div class="nf-ico">
+        <i data-ico="link"></i>
+      </div>
+      <h1>Invite not found</h1>
+      <p>This invite link is invalid or has expired. Ask whoever shared it for a fresh one.</p>
+      <a class="btn primary" href="https://allinechat.com">Go to Alline Chat</a>
+    </div>
+  </div>
+
+  <!-- Invite -->
+  <main class="state hidden" id="content">
+    <div class="card">
+      <div class="av-wrap"><div class="avatar" id="j-avatar"></div></div>
+      <div class="kind" id="j-kind"></div>
+      <h1 class="name" id="j-name"></h1>
+      <div class="meta" id="j-meta"></div>
+      <p class="desc hidden" id="j-desc"></p>
+
+      <button class="btn primary" id="j-join" type="button">
+        <span id="j-join-label">Join group</span>
+      </button>
+      <a class="btn ghost" id="j-open" href="https://allinechat.com">Open Alline</a>
+
+      <div class="enc-note" id="j-enc"></div>
+    </div>
+    <div class="foot"><a href="https://allinechat.com">Powered by <strong>Alline Chat</strong></a></div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/glyphs.js?v=__V__"></script>
+  <script src="/join.js?v=__V__"></script>
+</body>
+</html>

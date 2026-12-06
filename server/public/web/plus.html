@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>Alline Plus — all of Alline, turned up</title>
+  <meta name="description" content="Alline Plus: up to 1 TB of storage, 1080p calls, incognito texting, voice message transcripts, up to 100 accounts, priority support and gifts. From $3.99 a month. The same privacy for everyone." />
+  <link rel="canonical" href="https://allinechat.com/plus" />
+  <meta property="og:title" content="Alline Plus" />
+  <meta property="og:description" content="All of Alline, turned up. The same privacy for everyone." />
+  <meta property="og:url" content="https://allinechat.com/plus" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Alline Chat" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/fonts/inter.css" />
+  <script src="/glyphs.js?v=__V__" defer></script>
+<style>
+/* ══ Tokens ═══════════════════════════════════════════════════════════════
+   A marketing page in the manner of the best product pages: one typeface
+   (SF Pro on Apple devices, Inter elsewhere), a strict type scale, light grey
+   and black sections, generous space. Light only, like the other public
+   pages. Colour comes from Alline's own accent and brand ramp. */
+:root {
+  --white: #FFFFFF;
+  --mist: #F5F5F7;
+  --ink: #1D1D1F;
+  --ink-2: #6E6E73;
+  --ink-3: #86868B;
+  --line: #D2D2D7;
+  --hair: rgba(0, 0, 0, .08);
+  --night: #000000;
+  --night-2: #161617;
+  --night-ink: #F5F5F7;
+  --night-ink-2: #A1A1A6;
+  --accent: #007AFF;
+  --link: #0066CC;
+  --link-night: #2997FF;
+  --brand: linear-gradient(100deg, #0062FF 0%, #4A37FF 30%, #8E2BEA 58%, #E536CF 82%, #FF49C0 100%);
+  --f: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+  --ease: cubic-bezier(.25, .1, .25, 1);
+  --out: cubic-bezier(.2, .8, .2, 1);
+  --col: 980px;
+  --wide: 1260px;
+  --gnav: 44px;
+  --lnav: 52px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(var(--lnav) + 8px); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body {
+  margin: 0; background: var(--white); color: var(--ink); font-family: var(--f);
+  font-size: 17px; line-height: 1.47; letter-spacing: -0.022em;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden;
+}
+h1, h2, h3, h4, p { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+[data-ico] { display: contents; }
+svg:not([width]) { width: 1em; height: 1em; flex: none; fill: currentColor; }
+svg.fwd { transform: scaleX(-1); }
+sup { font-size: .55em; line-height: 0; vertical-align: super; letter-spacing: 0; }
+sup a { color: inherit; opacity: .7; }
+.wrap { width: min(100% - 44px, var(--col)); margin-inline: auto; }
+.wide { width: min(100% - 44px, var(--wide)); margin-inline: auto; }
+.center { text-align: center; }
+.grad { background: var(--brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ══ Type scale ═════════════════════════════════════════════════════════ */
+.t-hero { font-size: clamp(56px, 10vw, 112px); font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
+.t-head { font-size: clamp(40px, 5.6vw, 64px); font-weight: 600; letter-spacing: -0.035em; line-height: 1.06; }
+.t-sub { font-size: clamp(26px, 3.2vw, 40px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+.t-intro { font-size: clamp(19px, 2vw, 24px); font-weight: 500; letter-spacing: -0.024em; line-height: 1.33; color: var(--ink-2); }
+.t-intro strong { color: var(--ink); font-weight: 600; }
+.t-body { font-size: 17px; line-height: 1.47; color: var(--ink-2); }
+.t-eyebrow { font-size: clamp(19px, 2vw, 24px); font-weight: 600; letter-spacing: -0.02em; }
+
+/* ══ Buttons ═══════════════════════════════════════════════════════════ */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; padding: 12px 22px; border-radius: 980px; background: var(--accent); color: #fff; font-size: 17px; font-weight: 400; letter-spacing: -0.022em; line-height: 1.18; transition: background .2s var(--ease), transform .2s var(--ease); }
+.btn:hover { text-decoration: none; background: #0077ED; }
+.btn:active { transform: scale(.98); }
+.btn.sm { padding: 4px 11px; font-size: 12px; letter-spacing: -0.01em; }
+.btn.light { background: #fff; color: var(--ink); }
+.btn.light:hover { background: #F0F0F2; }
+.more { display: inline-flex; align-items: center; gap: 4px; font-size: 17px; }
+.more svg { width: 10px; height: 10px; }
+.cta { display: flex; gap: 28px; align-items: center; justify-content: center; flex-wrap: wrap; }
+
+/* ══ Global nav (Alline's own) ═════════════════════════════════════════ */
+.gnav { height: var(--gnav); background: rgba(250, 250, 252, .8); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); position: relative; z-index: 60; }
+.gnav-in { height: 100%; display: flex; align-items: center; gap: 30px; font-size: 12px; }
+.gnav-in img { display: block; height: 20px; }
+.gnav-in .links { display: flex; gap: 30px; margin-left: auto; }
+.gnav-in a { color: rgba(0, 0, 0, .8); }
+.gnav-in a:hover { color: #000; text-decoration: none; }
+@media (max-width: 734px) { .gnav-in .links a:not(.keep) { display: none; } }
+
+/* ══ Local nav: the product's own bar, sticky ════════════════════════════
+   Product name left, sections right, one small primary button. On phones
+   the sections fold into a chevron menu. */
+.lnav { position: sticky; top: 0; z-index: 50; height: var(--lnav); background: rgba(255, 255, 255, .72); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--hair); }
+.lnav-in { height: 100%; display: flex; align-items: center; gap: 24px; }
+.lnav-name { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
+.lnav-name:hover { text-decoration: none; }
+.lnav-links { display: flex; gap: 24px; margin-left: auto; font-size: 12px; }
+.lnav-links a { color: var(--ink); opacity: .8; }
+.lnav-links a:hover { opacity: 1; text-decoration: none; }
+.lnav-links a.on { opacity: 1; color: var(--ink-3); cursor: default; }
+/* Over a black section the bar goes dark with it, rather than greying out. */
+.lnav { transition: background-color .3s var(--ease), border-color .3s var(--ease); }
+.lnav.dark { background: rgba(22, 22, 23, .8); border-bottom-color: rgba(255, 255, 255, .1); }
+.lnav.dark .lnav-name, .lnav.dark .lnav-links a, .lnav.dark .lnav-more { color: #F5F5F7; }
+.lnav.dark .lnav-links a.on { color: #86868B; }
+.lnav-more { display: none; margin-left: auto; width: 34px; height: 34px; border: 0; background: none; color: var(--ink); align-items: center; justify-content: center; cursor: pointer; border-radius: 50%; }
+.lnav-more svg { width: 13px; height: 13px; transition: transform .3s var(--out); }
+.lnav.open .lnav-more svg { transform: rotate(180deg); }
+@media (max-width: 734px) {
+  .lnav-name { font-size: 19px; }
+  .lnav-more { display: inline-flex; }
+  .lnav.dark .lnav-links { background: rgba(22,22,23,.97); }
+  .lnav.dark .lnav-links a { border-bottom-color: rgba(255,255,255,.1); }
+  .lnav-links { position: absolute; top: var(--lnav); left: 0; right: 0; margin: 0; flex-direction: column; gap: 0; padding: 8px 22px 18px; background: rgba(255,255,255,.96); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--hair); font-size: 17px; visibility: hidden; opacity: 0; transform: translateY(-6px); transition: opacity .25s var(--out), transform .25s var(--out), visibility 0s .25s; }
+  .lnav-links a { padding: 12px 0; border-bottom: 1px solid var(--hair); opacity: 1; }
+  .lnav-links a:last-child { border-bottom: 0; }
+  .lnav.open .lnav-links { visibility: visible; opacity: 1; transform: none; transition: opacity .25s var(--out), transform .25s var(--out); }
+}
+
+/* ══ Ribbon ══ */
+.ribbon { background: var(--mist); padding: 14px 22px; text-align: center; font-size: 14px; color: var(--ink); }
+.ribbon a { margin-left: 4px; }
+
+/* ══ Hero ═══════════════════════════════════════════════════════════════
+   The product's name is the headline. Under it, an emblem made of the
+   brand's light, which settles back as the page scrolls. */
+.hero { padding: 72px 0 0; text-align: center; overflow: hidden; }
+.hero .t-intro { margin: 22px auto 0; max-width: 30ch; color: var(--ink); font-weight: 600; font-size: clamp(24px, 3vw, 34px); letter-spacing: -0.03em; line-height: 1.15; }
+.hero .price { margin-top: 18px; font-size: 17px; color: var(--ink-2); }
+.hero .cta { margin-top: 26px; }
+.stage { position: relative; height: min(64vw, 620px); margin-top: 40px; display: grid; place-items: center; }
+.emblem { position: relative; width: min(46vw, 380px); aspect-ratio: 1; will-change: transform; }
+.emblem .halo { position: absolute; inset: -38%; border-radius: 50%; background: radial-gradient(closest-side, rgba(110, 72, 255, .38), rgba(229, 54, 207, .18) 55%, rgba(255, 255, 255, 0) 72%); filter: blur(30px); }
+.emblem .tile { position: absolute; inset: 0; border-radius: 23%; background: var(--brand); box-shadow: 0 60px 120px -50px rgba(74, 55, 255, .65), inset 0 2px 0 rgba(255, 255, 255, .35), inset 0 -18px 40px rgba(60, 0, 120, .25); overflow: hidden; }
+.emblem .tile::before { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 80% at 20% 0%, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 55%); }
+.emblem .tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .28); }
+.emblem .star { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: min(22vw, 190px); font-weight: 300; line-height: 1; text-shadow: 0 10px 40px rgba(50, 0, 120, .35); }
+.stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 140px; background: linear-gradient(rgba(255,255,255,0), #fff); pointer-events: none; }
+
+/* ══ Sections ══ */
+.sec { padding: 130px 0; }
+.sec.mist { background: var(--mist); }
+.sec.night { background: var(--night); color: var(--night-ink); }
+.sec.night .t-intro, .sec.night .t-body { color: var(--night-ink-2); }
+.sec.night .t-intro strong { color: var(--night-ink); }
+.sec.night a { color: var(--link-night); }
+.sec-head { max-width: 820px; }
+.sec-head.center { margin-inline: auto; }
+.sec-head .t-intro { margin-top: 22px; }
+@media (max-width: 734px) { .sec { padding: 90px 0; } }
+
+/* ══ Storage: a pinned, scroll-driven moment ═════════════════════════════
+   The section holds still while you scroll through it; the number climbs
+   from nothing to a terabyte, and the ring fills to match.
+   Driven by scroll position, so it moves only as fast as the reader. */
+.pin { position: relative; height: 260vh; background: var(--night); color: var(--night-ink); }
+.pin-in { position: sticky; top: var(--lnav); height: calc(100vh - var(--lnav)); display: grid; place-items: center; overflow: hidden; }
+.pin-stack { display: grid; place-items: center; text-align: center; gap: 30px; }
+.ring { position: relative; width: min(70vw, 440px); aspect-ratio: 1; display: grid; place-items: center; }
+.ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .track { fill: none; stroke: #1D1D1F; stroke-width: 14; }
+.ring .fill { fill: none; stroke: url(#ringGrad); stroke-width: 14; stroke-linecap: round; }
+.ring .num { font-size: clamp(64px, 11vw, 132px); font-weight: 700; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.ring .unit { display: block; margin-top: 6px; font-size: clamp(17px, 2vw, 22px); font-weight: 600; color: var(--night-ink-2); letter-spacing: -0.02em; }
+.pin-copy { position: relative; height: 3.2em; width: min(92vw, 640px); font-size: clamp(20px, 2.4vw, 28px); font-weight: 600; letter-spacing: -0.026em; line-height: 1.2; }
+.pin-copy p { position: absolute; inset: 0; will-change: opacity, transform; }
+.pin-copy p span { color: var(--night-ink-2); font-weight: 500; }
+.pin-copy .b { opacity: 0; }
+
+/* ══ Highlights: a gallery you swipe through ══ */
+.gallery { margin-top: 56px; }
+.track-x { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(22px, calc((100vw - var(--wide)) / 2)); padding: 6px max(22px, calc((100vw - var(--wide)) / 2)) 30px; scrollbar-width: none; }
+.track-x::-webkit-scrollbar { display: none; }
+.card { flex: none; scroll-snap-align: start; position: relative; width: min(82vw, 400px); height: min(118vw, 620px); border-radius: 28px; overflow: hidden; padding: 38px 34px; display: flex; flex-direction: column; color: #fff; isolation: isolate; }
+.card .k { font-size: 17px; font-weight: 600; opacity: .85; letter-spacing: -0.02em; }
+.card h3 { margin-top: 8px; font-size: clamp(26px, 2.6vw, 32px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; }
+.card .glyph { margin: auto auto 0; font-size: min(46vw, 210px); line-height: 1; opacity: .95; filter: drop-shadow(0 20px 40px rgba(0,0,0,.28)); }
+.card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(90% 60% at 50% 100%, rgba(255,255,255,.18), transparent 70%); }
+.g1 { background: linear-gradient(170deg, #1E5BFF 0%, #0039C7 100%); }
+.g2 { background: linear-gradient(170deg, #26262B 0%, #050507 100%); }
+.g3 { background: linear-gradient(170deg, #6A4DFF 0%, #3A1FCC 100%); }
+.g4 { background: linear-gradient(170deg, #B04BFF 0%, #6E1FC9 100%); }
+.g5 { background: linear-gradient(170deg, #F25ACD 0%, #B9239A 100%); }
+.g6 { background: linear-gradient(170deg, #FF6BB5 0%, #E0337F 100%); }
+.paddles { display: flex; justify-content: flex-end; gap: 14px; width: min(100% - 44px, var(--wide)); margin: 0 auto; }
+.paddle { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(210, 210, 215, .64); color: rgba(0,0,0,.56); display: grid; place-items: center; cursor: pointer; transition: background .2s, opacity .2s; }
+.paddle:hover { background: rgba(223, 223, 227, .9); color: rgba(0,0,0,.8); }
+.paddle:disabled { opacity: .36; cursor: default; }
+.paddle svg { width: 13px; height: 13px; }
+
+/* ══ Feature rows: copy with an illustration ════════════════════════════
+   Illustrations are drawn here in HTML and labelled as such: they show the
+   idea of a feature, not a screenshot of the app. */
+.rows { display: grid; gap: 30px; margin-top: 70px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 60px; background: var(--white); border-radius: 32px; padding: 64px; }
+.row .t-sub { margin-top: 10px; }
+.row .t-body { margin-top: 18px; font-size: 19px; line-height: 1.42; max-width: 36ch; }
+.row .k { font-size: 17px; font-weight: 600; color: var(--accent); letter-spacing: -0.02em; }
+.row .art { aspect-ratio: 5 / 4; border-radius: 24px; background: var(--mist); display: grid; place-items: center; overflow: hidden; position: relative; }
+.row.flip .art { order: -1; }
+@media (max-width: 860px) { .row { grid-template-columns: 1fr; padding: 36px 26px; gap: 34px; } .row.flip .art { order: 0; } }
+
+/* ══ The big gallery: one feature per card, art over copy ══ */
+.fx { flex: none; scroll-snap-align: start; width: min(86vw, 640px); display: flex; flex-direction: column; border-radius: 30px; overflow: hidden; background: var(--white); }
+.fx-art { position: relative; aspect-ratio: 16 / 10; display: grid; place-items: center; overflow: hidden; background: linear-gradient(160deg, #F5F5F7, #ECECF0); }
+.fx-art.call { display: block; background: #1D1D1F; }
+.fx-art.call .main { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fx-copy { padding: 34px 38px 38px; display: flex; flex-direction: column; flex: 1; }
+.fx-copy .k { font-size: 15px; font-weight: 600; color: var(--accent); letter-spacing: -0.015em; }
+.fx-copy h3 { margin-top: 8px; font-size: clamp(26px, 2.6vw, 34px); font-weight: 600; letter-spacing: -0.032em; line-height: 1.1; }
+.fx-copy .d { margin-top: 14px; font-size: 17px; line-height: 1.5; color: var(--ink-2); }
+.fx-facts { margin: auto 0 0; padding: 24px 0 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.fx-facts li { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px 0 11px; border-radius: 999px; background: var(--mist); font-size: 14px; color: var(--ink); letter-spacing: -0.01em; }
+.fx-facts svg { width: 15px; height: 15px; color: var(--accent); }
+@media (max-width: 600px) { .fx-copy { padding: 26px 24px 28px; } .fx-art { aspect-ratio: 4 / 3; } }
+/* On a phone the illustrations tighten up so they fit their frame. */
+@media (max-width: 600px) {
+  .accs { width: 84%; padding: 12px; gap: 2px; }
+  .accs-top { padding-bottom: 4px; font-size: 14px; }
+  .accs-top span { display: none; }
+  .acc { padding: 5px 8px; font-size: 14px; gap: 10px; }
+  .acc .av { width: 28px; height: 28px; font-size: 12px; }
+  .acc:nth-child(4), .acc:nth-child(5) { display: none; }
+  .upl, .adv { width: 86%; padding: 16px; }
+  .badge-demo b { font-size: 19px; }
+}
+
+/* Accounts illustration */
+.accs { width: 74%; padding: 18px; border-radius: 22px; background: #fff; box-shadow: 0 24px 50px -30px rgba(20, 20, 50, .35); display: grid; gap: 6px; }
+.accs-top { display: flex; justify-content: space-between; padding: 2px 6px 8px; font-size: 15px; font-weight: 600; }
+.accs-top span { color: var(--ink-3); font-weight: 500; }
+.acc { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 14px; font-size: 15px; }
+.acc.on { background: var(--mist); }
+.acc b { font-weight: 600; letter-spacing: -0.015em; }
+.acc .tick { margin-left: auto; color: var(--accent); font-size: 15px; }
+.acc.add { color: var(--accent); }
+.av { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-style: normal; font-weight: 600; font-size: 14px; }
+.av.a1 { background: linear-gradient(150deg, #3B82FF, #0062FF); }
+.av.a2 { background: linear-gradient(150deg, #34C759, #1E9E46); }
+.av.a3 { background: linear-gradient(150deg, #FF9F0A, #F26B00); }
+.av.a4 { background: linear-gradient(150deg, #BF5AF2, #8E2BEA); }
+.av.plus { background: rgba(0, 122, 255, .12); color: var(--accent); }
+.av.big { width: 56px; height: 56px; font-size: 22px; background: var(--brand); }
+
+/* Turbo illustration */
+.upl { width: 76%; padding: 22px; border-radius: 22px; background: #fff; box-shadow: 0 24px 50px -30px rgba(20, 20, 50, .35); }
+.upl-file { display: flex; align-items: center; gap: 14px; }
+.upl-ico { flex: none; width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; font-style: normal; font-size: 22px; color: #fff; background: linear-gradient(160deg, #A65BFF, #8E2BEA); }
+.upl-file b { display: block; font-size: 16px; font-weight: 600; }
+.upl-file span { font-size: 13px; color: var(--ink-3); }
+.lanes { margin-top: 18px; display: grid; gap: 8px; }
+.lanes i { display: block; height: 8px; border-radius: 99px; background: rgba(0,0,0,.06); position: relative; overflow: hidden; }
+.lanes i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: inherit; background: var(--brand); }
+
+/* Badge illustration */
+.badge-demo .who { display: flex; align-items: center; gap: 16px; padding: 16px 26px 16px 16px; border-radius: 999px; background: #fff; box-shadow: 0 24px 50px -30px rgba(20, 20, 50, .35); }
+.badge-demo b { display: block; font-size: 22px; font-weight: 600; letter-spacing: -0.025em; }
+.badge-demo .star { background: var(--brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.badge-demo span:not(.star) { font-size: 14px; color: var(--ink-3); }
+
+/* Support illustration */
+.adv { width: 78%; padding: 18px; border-radius: 22px; background: #fff; box-shadow: 0 24px 50px -30px rgba(20, 20, 50, .35); display: grid; gap: 12px; }
+.adv-top { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+.adv-top svg { width: 18px; height: 18px; color: var(--accent); }
+.adv-top .prio { margin-left: auto; height: 24px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 999px; background: rgba(0, 122, 255, .12); color: var(--accent); font-size: 12px; }
+.adv .bub.me { justify-self: end; }
+.adv-typing { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-3); }
+
+/* Incognito illustration */
+.chat { width: 78%; display: grid; gap: 10px; }
+.bub { max-width: 78%; padding: 11px 16px; border-radius: 20px; font-size: 16px; line-height: 1.3; letter-spacing: -0.015em; }
+.bub.them { background: #E9E9EB; color: var(--ink); justify-self: start; border-bottom-left-radius: 6px; }
+.bub.me { background: var(--accent); color: #fff; justify-self: end; border-bottom-right-radius: 6px; }
+.meta { justify-self: end; font-size: 12px; color: var(--ink-3); }
+.typing { justify-self: start; display: inline-flex; gap: 4px; padding: 13px 15px; border-radius: 18px; background: #E9E9EB; }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: #A1A1A6; }
+.veil { position: absolute; right: 18px; bottom: 18px; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px 7px 10px; border-radius: 999px; background: #1D1D1F; color: #fff; font-size: 13px; font-weight: 600; }
+.veil svg { width: 15px; height: 15px; }
+
+/* HD illustration */
+.res { position: relative; width: 76%; aspect-ratio: 16 / 9; border-radius: 16px; background: linear-gradient(135deg, #2D3A8C, #7A3CC9 55%, #E05BB4); overflow: hidden; box-shadow: 0 30px 60px -30px rgba(50, 30, 140, .55); }
+.res::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 1px, transparent 1px 12px), repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 1px, transparent 1px 12px); }
+.res .q { position: absolute; left: 14px; top: 12px; display: grid; gap: 6px; }
+.res .q span { display: inline-flex; align-items: center; justify-content: center; height: 24px; padding: 0 10px; border-radius: 7px; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+.res .q .hd { background: #fff; color: #1D1D1F; }
+.res .q .sd { background: rgba(255,255,255,.22); color: #fff; }
+.res .big { position: absolute; right: 18px; bottom: 10px; font-size: 64px; font-weight: 700; letter-spacing: -0.05em; color: #fff; text-shadow: 0 6px 24px rgba(0,0,0,.25); }
+
+/* HD call illustration: the other person full frame, you in the round window. */
+.art.call { display: block; background: #1D1D1F; }
+.art.call .main { width: 100%; height: 100%; object-fit: cover; display: block; }
+.art.call .pip { position: absolute; right: 4.5%; top: 5.5%; width: 21%; height: auto; aspect-ratio: 3 / 4; border-radius: 16px; object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, .35), 0 14px 34px -10px rgba(0, 0, 0, .5); }
+/* The call bar, as in Alline: Mute, Camera, Flip and a red End, each a round glass button over its label. */
+.art.call::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 42%; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.38)); pointer-events: none; }
+.call-bar { position: absolute; left: 0; right: 0; bottom: 5%; z-index: 1; display: flex; justify-content: space-evenly; padding: 0 8%; }
+.call-bar .cb { display: flex; flex-direction: column; align-items: center; gap: 6px; color: #fff; font-size: 11px; font-weight: 500; letter-spacing: 0; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+.call-bar .cb-b { width: clamp(38px, 4.4vw, 54px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: clamp(16px, 1.8vw, 22px); background: rgba(255, 255, 255, .2); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 1px rgba(255,255,255,.18); backdrop-filter: blur(14px) saturate(170%); -webkit-backdrop-filter: blur(14px) saturate(170%); }
+.call-bar .end .cb-b { background: #FF3B30; box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
+@media (max-width: 480px) { .call-bar { padding: 0 3%; } .call-bar .cb { font-size: 10px; gap: 4px; } }
+.art.call .hd-chip { position: absolute; left: 16px; top: 16px; display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 999px; background: rgba(0, 0, 0, .45); color: #fff; font-size: 13px; font-weight: 600; letter-spacing: .01em; backdrop-filter: blur(10px) saturate(160%); -webkit-backdrop-filter: blur(10px) saturate(160%); }
+
+/* Transcript illustration */
+.voice { width: 80%; display: grid; gap: 12px; }
+.wave { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 22px; background: var(--accent); color: #fff; justify-self: end; }
+.wave .play { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.22); display: grid; place-items: center; font-size: 13px; }
+.wave .bars { display: flex; align-items: center; gap: 3px; height: 26px; }
+.wave .bars i { width: 3px; border-radius: 2px; background: rgba(255,255,255,.85); }
+.wave .t { font-size: 13px; opacity: .85; }
+.trans { justify-self: end; max-width: 92%; padding: 12px 16px; border-radius: 18px; background: #fff; border: 1px solid var(--hair); color: var(--ink); font-size: 15px; line-height: 1.38; }
+.trans b { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; color: var(--ink-3); letter-spacing: 0; text-transform: uppercase; }
+
+/* ══ Bento tiles ══ */
+.bento { margin-top: 70px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+.tile { grid-column: span 6; position: relative; overflow: hidden; border-radius: 28px; background: var(--mist); padding: 44px 40px; min-height: 320px; display: flex; flex-direction: column; }
+.tile.s4 { grid-column: span 4; }
+.tile.s8 { grid-column: span 8; }
+.tile .ico { font-size: 40px; color: var(--accent); }
+.tile h3 { margin-top: auto; padding-top: 40px; font-size: 28px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; }
+.tile p { margin-top: 10px; font-size: 17px; color: var(--ink-2); line-height: 1.45; max-width: 40ch; }
+.tile.dark { background: var(--night-2); color: var(--night-ink); }
+.tile.dark p { color: var(--night-ink-2); }
+.tile .stat { font-size: clamp(64px, 7vw, 96px); font-weight: 700; letter-spacing: -0.05em; line-height: 1; }
+@media (max-width: 900px) { .bento { grid-template-columns: 1fr; } .tile, .tile.s4, .tile.s8 { grid-column: auto; min-height: 0; } }
+
+/* ══ Privacy band ══ */
+.lock { width: 118px; height: 118px; margin: 0 auto 34px; border-radius: 30px; display: grid; place-items: center; font-size: 56px; color: #fff; background: linear-gradient(160deg, #2F2F35, #0B0B0D); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 30px 60px -30px rgba(80, 80, 255, .45); }
+.pledges { margin: 54px auto 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: var(--col); text-align: left; }
+.pledge { padding: 30px; border-radius: 24px; background: var(--night-2); }
+.pledge h3 { font-size: 21px; font-weight: 600; letter-spacing: -0.024em; }
+.pledge p { margin-top: 8px; font-size: 16px; color: var(--night-ink-2); line-height: 1.45; }
+@media (max-width: 860px) { .pledges { grid-template-columns: 1fr; } }
+
+/* ══ Gift ══ */
+.gift { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; }
+.ticket { position: relative; border-radius: 28px; padding: 40px; color: #fff; background: var(--brand); overflow: hidden; box-shadow: 0 50px 100px -50px rgba(110, 60, 240, .6); aspect-ratio: 1.6; display: flex; flex-direction: column; }
+.ticket::before { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 70% at 85% 0%, rgba(255,255,255,.38), transparent 60%); }
+.ticket > * { position: relative; }
+.ticket .top { display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; opacity: .92; }
+.ticket .what { margin-top: auto; font-size: clamp(36px, 4.4vw, 54px); font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
+.ticket .who { margin-top: 8px; font-size: 17px; opacity: .9; }
+.ticket .code { margin-top: 22px; align-self: flex-start; padding: 9px 14px; border-radius: 11px; background: rgba(255,255,255,.2); font: 600 15px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .06em; }
+.ticks { margin-top: 30px; padding: 0; list-style: none; display: grid; gap: 14px; }
+.ticks li { display: flex; gap: 12px; font-size: 17px; color: var(--ink); }
+.ticks svg { width: 20px; height: 20px; margin-top: 2px; color: var(--accent); }
+@media (max-width: 860px) { .gift { grid-template-columns: 1fr; gap: 40px; } }
+
+/* ══ Compare ══ */
+.compare { margin-top: 64px; border-radius: 28px; background: var(--white); overflow: hidden; }
+.compare table { width: 100%; border-collapse: collapse; }
+.compare th, .compare td { padding: 18px 26px; text-align: left; font-size: 17px; border-top: 1px solid var(--hair); }
+.compare thead th { border-top: 0; padding-top: 34px; padding-bottom: 22px; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; vertical-align: bottom; }
+.compare thead .price { display: block; margin-top: 4px; font-size: 14px; font-weight: 400; color: var(--ink-2); }
+.compare td:first-child { color: var(--ink); }
+.compare td:not(:first-child), .compare th:not(:first-child) { width: 20%; text-align: center; }
+.sec.mist .plan:not(.plus) { background: var(--white); }
+.compare .y { color: var(--accent); }
+.compare .y svg { width: 20px; height: 20px; }
+.compare .n { color: var(--ink-3); }
+.compare .val { font-weight: 600; }
+.compare .plus-col { background: linear-gradient(rgba(0,122,255,.045), rgba(0,122,255,.045)); }
+/* On a phone all five columns stay in view: a narrower label column and tighter cells. */
+@media (max-width: 640px) {
+  .compare th, .compare td { padding: 13px 4px; font-size: 13px; letter-spacing: -0.01em; }
+  .compare td:first-child { padding-left: 14px; width: 34%; line-height: 1.3; }
+  .compare thead th { padding-top: 22px; padding-bottom: 16px; font-size: 14px; }
+  .compare thead .price { font-size: 11px; }
+  .compare .y svg { width: 16px; height: 16px; }
+}
+
+/* ══ Buy ══ */
+.cycle { margin: 56px auto 0; display: flex; justify-content: center; }
+.cycle[hidden] { display: none; }
+.cycle .seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border-radius: 999px; background: var(--white); box-shadow: inset 0 0 0 1px var(--hair); }
+.cycle button { appearance: none; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 500; letter-spacing: -0.016em; color: var(--ink-2); min-height: 40px; padding: 0 22px; border-radius: 999px; cursor: pointer; transition: background-color .2s var(--ease), color .2s var(--ease); white-space: nowrap; }
+.cycle button[aria-checked="true"] { background: var(--ink); color: var(--white); }
+.cycle button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cycle button small { font-size: 12px; font-weight: 600; margin-left: 6px; color: var(--accent); }
+.cycle button[aria-checked="true"] small { color: #64B5FF; }
+.cycle:not([hidden]) + .buy { margin-top: 28px; }
+@media (prefers-reduced-motion: reduce) { .cycle button { transition: none; } }
+.buy { margin-top: 64px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: var(--wide); margin-inline: auto; }
+.plan .name { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.plan .pick { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: rgba(0, 122, 255, .1); font-size: 12px; font-weight: 600; color: var(--accent); letter-spacing: -0.01em; }
+.plan { border-radius: 28px; padding: 46px 40px; background: var(--mist); display: flex; flex-direction: column; text-align: left; }
+.plan.plus { background: var(--night); color: var(--night-ink); position: relative; overflow: hidden; isolation: isolate; }
+.plan.plus::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(80% 60% at 100% 0%, rgba(74,55,255,.55), transparent 60%), radial-gradient(70% 60% at 0% 100%, rgba(229,54,207,.32), transparent 60%); }
+.plan .name { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
+.plan .cost { margin-top: 14px; font-size: 48px; font-weight: 700; letter-spacing: -0.05em; line-height: 1; }
+.plan .cost span { font-size: 17px; font-weight: 400; letter-spacing: -0.022em; color: var(--ink-2); }
+.plan.plus .cost span { color: var(--night-ink-2); }
+.plan .line { margin-top: 12px; font-size: 17px; color: var(--ink-2); }
+.plan.plus .line { color: var(--night-ink-2); }
+/* The button sits at the foot of every card, so the three line up whatever the copy. */
+.plan .go { margin-top: auto; padding-top: 30px; }
+@media (max-width: 900px) { .buy { grid-template-columns: 1fr; max-width: 520px; } }
+
+/* ══ Coming ══ */
+.wt { margin-top: 56px; border-radius: 28px; background: var(--night); color: var(--night-ink); padding: 48px; display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; }
+.wt-tag { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,.12); font-size: 13px; font-weight: 600; color: var(--night-ink); }
+.wt h3 { margin: 16px 0 0; font-size: clamp(32px, 4vw, 44px); line-height: 1.06; font-weight: 700; letter-spacing: -0.035em; }
+.wt .wt-price { margin: 14px 0 0; font-size: 17px; color: var(--night-ink-2); }
+.wt .wt-price b { color: var(--night-ink); font-weight: 600; }
+.wt ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; background: rgba(255,255,255,.1); border-radius: 18px; overflow: hidden; }
+.wt li { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; background: var(--night-2); }
+.wt li svg { width: 22px; height: 22px; flex: 0 0 auto; color: var(--link-night); margin-top: 1px; }
+.wt li b { display: block; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+.wt li span { font-size: 14px; color: var(--night-ink-2); }
+@media (max-width: 860px) { .wt { grid-template-columns: 1fr; padding: 32px 24px; gap: 28px; } }
+.soon { margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--hair); border-radius: 24px; overflow: hidden; }
+.soon div { background: var(--white); padding: 26px 28px; display: flex; gap: 16px; align-items: flex-start; }
+.soon svg { width: 24px; height: 24px; color: var(--ink-3); margin-top: 2px; }
+.soon b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+.soon span { font-size: 15px; color: var(--ink-2); }
+@media (max-width: 860px) { .soon { grid-template-columns: 1fr; } }
+
+/* ══ Questions ══ */
+.faq { margin: 56px auto 0; max-width: var(--col); border-top: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 0; font-size: 21px; font-weight: 600; letter-spacing: -0.024em; cursor: pointer; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary .pm { flex: none; width: 22px; height: 22px; position: relative; }
+.faq summary .pm::before, .faq summary .pm::after { content: ""; position: absolute; left: 3px; right: 3px; top: 10px; height: 2px; border-radius: 1px; background: var(--ink); transition: transform .3s var(--out); }
+.faq summary .pm::after { transform: rotate(90deg); }
+.faq details[open] summary .pm::after { transform: rotate(0deg); }
+.faq .a { padding: 0 0 26px; max-width: 70ch; font-size: 17px; color: var(--ink-2); line-height: 1.5; }
+
+/* ══ Close ══ */
+.close { padding: 150px 0 140px; text-align: center; }
+.close .t-hero { font-size: clamp(48px, 8vw, 96px); }
+.close .cta { margin-top: 34px; }
+.close .fine { margin-top: 18px; font-size: 14px; color: var(--ink-2); }
+
+/* ══ Footnotes and footer ══ */
+.notes { background: var(--mist); padding: 40px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink-2); letter-spacing: -0.01em; }
+.notes ol { margin: 0; padding-left: 18px; display: grid; gap: 10px; }
+.notes li:target { color: var(--ink); }
+.foot { background: var(--mist); padding: 26px 0 46px; font-size: 12px; color: var(--ink-2); line-height: 1.5; }
+.foot-top { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; padding: 24px 0 22px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.foot-top img { display: block; height: 20px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-left: auto; }
+.foot-links a { color: var(--ink-2); }
+.foot-links a:hover { color: var(--ink); }
+.legal { max-width: 80ch; padding-top: 20px; }
+@media (max-width: 640px) { .foot-links { margin-left: 0; } }
+
+/* ══ Motion ══════════════════════════════════════════════════════════════
+   Content rises a little as it arrives, once. Nothing loops; nothing moves
+   unless the reader scrolls. With reduced motion there is no .anim class,
+   and everything simply sits in place. */
+.anim .rv { opacity: 0; transform: translateY(34px); transition: opacity 1s var(--out), transform 1s var(--out); }
+.anim .rv.on { opacity: 1; transform: none; }
+.anim .rv.d1 { transition-delay: .1s; }
+.anim .rv.d2 { transition-delay: .2s; }
+.anim .rv.d3 { transition-delay: .3s; }
+</style>
+</head>
+<body>
+
+<header class="gnav">
+  <div class="wide gnav-in">
+    <a href="/welcome" aria-label="Alline Chat home"><img src="/alline.svg?v=__V__" alt="Alline Chat" /></a>
+    <nav class="links" aria-label="Site">
+      <a href="/welcome">Overview</a>
+      <a href="/security">Security</a>
+      <a href="/download">Download</a>
+      <a class="keep" href="/login">Sign in</a>
+    </nav>
+  </div>
+</header>
+
+<nav class="lnav" id="lnav" aria-label="Alline Plus">
+  <div class="wide lnav-in">
+    <a class="lnav-name" href="#top">Alline Plus</a>
+    <button class="lnav-more" id="lnav-more" type="button" aria-expanded="false" aria-controls="lnav-links" aria-label="Sections"><i data-ico="chevronDown"></i></button>
+    <div class="lnav-links" id="lnav-links">
+      <a href="#top" class="on" aria-current="page">Overview</a>
+      <a href="#features">Features</a>
+      <a href="#gift">Gift</a>
+      <a href="#compare">Compare</a>
+      <a href="#faq">Questions</a>
+    </div>
+    <a class="btn sm" href="/login">Get Plus</a>
+  </div>
+</nav>
+
+<div class="ribbon">Give a friend a week of Alline Plus.<sup><a href="#fn-5">5</a></sup> <a href="#gift">See how <i data-ico="chevronLeft" data-ico-class="fwd"></i></a></div>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <h1 class="t-hero rv"><span class="grad">Alline Plus</span></h1>
+      <p class="t-intro rv d1">All of Alline, turned up.</p>
+      <p class="price rv d2">From $3.99 a month. Cancel anytime.<sup><a href="#fn-7">7</a></sup></p>
+      <div class="cta rv d2">
+        <a class="btn" href="/login">Get Alline Plus</a>
+        <a class="more" href="#compare">Compare plans <i data-ico="chevronLeft" data-ico-class="fwd"></i></a>
+      </div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="emblem" id="emblem"><div class="halo"></div><div class="tile"></div><div class="star">✦</div></div>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:40px">
+    <div class="wrap sec-head center">
+      <p class="t-intro rv">Your conversations deserve more. <strong>More room for every memory, more detail in every face, more control over every moment you share.</strong> Alline Plus is Alline at its most beautiful.</p>
+    </div>
+  </section>
+
+  <section class="pin" id="pin" aria-label="Storage">
+    <div class="pin-in">
+      <div class="pin-stack">
+        <div class="ring">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0062FF" /><stop offset=".55" stop-color="#8E2BEA" /><stop offset="1" stop-color="#FF49C0" /></linearGradient></defs>
+            <circle class="track" cx="100" cy="100" r="88" />
+            <circle class="fill" id="ring-fill" cx="100" cy="100" r="88" stroke-dasharray="552.92" stroke-dashoffset="552.92" />
+          </svg>
+          <div><span class="num" id="pin-num">0</span><span class="unit" id="pin-unit">GB of storage</span></div>
+        </div>
+        <div class="pin-copy">
+          <p class="a">Photos. Videos. Voice messages. <span>A life in conversation adds up.</span></p>
+          <p class="b">Alline Plus holds up to a terabyte of it.<sup><a href="#fn-1">1</a></sup> <span>Room for every moment, and years more.</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="features">
+    <div class="wrap sec-head">
+      <h2 class="t-head rv">Get the highlights.</h2>
+    </div>
+    <div class="gallery rv">
+      <div class="track-x">
+        <article class="card g1"><p class="k">HD calls</p><h3>1080p. Every expression.</h3><div class="glyph"><i data-ico="videoFill"></i></div></article>
+        <article class="card g2"><p class="k">Incognito texting</p><h3>Read without being seen.</h3><div class="glyph"><i data-ico="eyeSlash"></i></div></article>
+        <article class="card g3"><p class="k">Transcripts</p><h3>Hear it, or read it.</h3><div class="glyph"><i data-ico="waveform"></i></div></article>
+        <article class="card g4"><p class="k">Accounts</p><h3>Up to a hundred, one tap apart.</h3><div class="glyph"><i data-ico="person2Fill"></i></div></article>
+        <article class="card g5"><p class="k">Priority support</p><h3>First in line, always.</h3><div class="glyph"><i data-ico="questionmarkCircleFill"></i></div></article>
+        <article class="card g6"><p class="k">Gifts</p><h3>A week of Plus, for a friend.<sup><a href="#fn-5" style="color:inherit">5</a></sup></h3><div class="glyph"><i data-ico="giftFill"></i></div></article>
+      </div>
+      <div class="paddles">
+        <button class="paddle prev" type="button" aria-label="Previous"><i data-ico="chevronLeft"></i></button>
+        <button class="paddle next" type="button" aria-label="Next"><i data-ico="chevronLeft" data-ico-class="fwd"></i></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec mist">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="t-head rv">Every conversation.<br /><span style="color:var(--ink-3)">Beautifully yours.</span></h2>
+      </div>
+    </div>
+    <div class="gallery rv" style="margin-top:56px">
+      <div class="track-x">
+        <article class="fx">
+          <div class="fx-art" aria-hidden="true">
+            <div class="chat">
+              <div class="bub them">Did you get a chance to look at it?</div>
+              <div class="bub me">Not yet, tonight for sure</div>
+              <div class="meta">Read 9:41</div>
+              <div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>
+            </div>
+            <div class="veil"><i data-ico="eyeSlash"></i>Incognito</div>
+          </div>
+          <div class="fx-copy">
+            <p class="k">Incognito texting</p>
+            <h3>Read freely. Reply when you're ready.</h3>
+            <p class="d">Open every message the moment it lands, without a read receipt or typing indicator giving you away. Their receipts still come through, so you always know where things stand. Protected on our servers, not just hidden in the app.<sup><a href="#fn-3">3</a></sup></p>
+            <ul class="fx-facts"><li><i data-ico="checkmarkCircleFill"></i>No read receipts sent</li><li><i data-ico="checkmarkCircleFill"></i>No typing indicator</li><li><i data-ico="checkmarkCircleFill"></i>You still see theirs</li></ul>
+          </div>
+        </article>
+        <article class="fx">
+          <div class="fx-art call" aria-hidden="true">
+            <img class="main" src="/landing/call-main.webp" alt="A woman talking to the camera on a video call" width="1440" height="1080" loading="lazy" decoding="async" />
+            <img class="pip" src="/landing/call-pip.webp" alt="" width="450" height="600" loading="lazy" decoding="async" />
+            <span class="hd-chip">1080p</span>
+            <div class="call-bar" aria-hidden="true">
+              <span class="cb"><i class="cb-b"><i data-ico="micFill"></i></i>Mute</span>
+              <span class="cb"><i class="cb-b"><i data-ico="videoFill"></i></i>Camera</span>
+              <span class="cb"><i class="cb-b"><i data-ico="cameraRotate"></i></i>Flip</span>
+              <span class="cb end"><i class="cb-b"><i data-ico="phoneDownFill"></i></i>End</span>
+            </div>
+          </div>
+          <div class="fx-copy">
+            <p class="k">HD calls</p>
+            <h3>Every smile, in sharp detail.</h3>
+            <p class="d">One-to-one video calls in 1080p, with more bitrate for crisper detail and a richer, clearer voice. Faces look like faces, rooms look like rooms, and it feels closer to being there.<sup><a href="#fn-2">2</a></sup></p>
+            <ul class="fx-facts"><li><i data-ico="checkmarkCircleFill"></i>1080p, one-to-one</li><li><i data-ico="checkmarkCircleFill"></i>Higher video bitrate</li><li><i data-ico="checkmarkCircleFill"></i>Richer, clearer voice</li></ul>
+          </div>
+        </article>
+        <article class="fx">
+          <div class="fx-art" aria-hidden="true">
+            <div class="voice">
+              <div class="wave"><span class="play">▶</span><span class="bars" id="bars"></span><span class="t">0:14</span></div>
+              <div class="trans"><b>Transcript</b>Running ten minutes late, save me a seat near the window.</div>
+            </div>
+          </div>
+          <div class="fx-copy">
+            <p class="k">Voice message transcripts</p>
+            <h3>Every voice message, at a glance.</h3>
+            <p class="d">Turn any voice message into text, right beneath it. In a meeting, on a train, in a quiet room: read what was said in seconds and reply without missing a beat. Audio is sent for transcription only when you ask.<sup><a href="#fn-4">4</a></sup></p>
+            <ul class="fx-facts"><li><i data-ico="checkmarkCircleFill"></i>Text right under the message</li><li><i data-ico="checkmarkCircleFill"></i>Only when you ask</li><li><i data-ico="checkmarkCircleFill"></i>Read in seconds</li></ul>
+          </div>
+        </article>
+        <article class="fx">
+          <div class="fx-art" aria-hidden="true">
+            <div class="accs">
+              <p class="accs-top">Accounts <span>4 of 100</span></p>
+              <div class="acc on"><i class="av a1">P</i><b>Personal</b><span class="tick"><i data-ico="checkmark"></i></span></div>
+              <div class="acc"><i class="av a2">W</i><b>Work</b></div>
+              <div class="acc"><i class="av a3">S</i><b>Studio</b></div>
+              <div class="acc"><i class="av a4">W</i><b>Weekend project</b></div>
+              <div class="acc add"><i class="av plus"><i data-ico="plus"></i></i><b>Add account</b></div>
+            </div>
+          </div>
+          <div class="fx-copy">
+            <p class="k">Accounts</p>
+            <h3>Every side of you, a tap apart.</h3>
+            <p class="d">Work, personal, every project and every team, each one fully separate and ready the moment you switch. Up to 100 accounts on one device, without ever signing out and back in.<sup><a href="#fn-6">6</a></sup></p>
+            <ul class="fx-facts"><li><i data-ico="checkmarkCircleFill"></i>Up to 100 accounts</li><li><i data-ico="checkmarkCircleFill"></i>Switch without signing out</li><li><i data-ico="checkmarkCircleFill"></i>Each one fully separate</li></ul>
+          </div>
+        </article>
+        <article class="fx">
+          <div class="fx-art" aria-hidden="true">
+            <div class="upl">
+              <div class="upl-file"><i class="upl-ico"><i data-ico="film"></i></i><p><b>Summer trip.mp4</b><span>Uploading in parallel</span></p></div>
+              <div class="lanes"><i style="--w:94%"></i><i style="--w:81%"></i><i style="--w:88%"></i><i style="--w:72%"></i></div>
+            </div>
+          </div>
+          <div class="fx-copy">
+            <p class="k">Turbo uploads</p>
+            <h3>Big files fly.</h3>
+            <p class="d">Large videos and files go up in parallel streams instead of one long line, so a dropped signal costs you a moment, not the whole upload. Your files, sent faster, even on a shaky connection.</p>
+            <ul class="fx-facts"><li><i data-ico="checkmarkCircleFill"></i>Parallel streams</li><li><i data-ico="checkmarkCircleFill"></i>Resilient on weak signal</li><li><i data-ico="checkmarkCircleFill"></i>Same files, sent faster</li></ul>
+          </div>
+        </article>
+        <article class="fx">
+          <div class="fx-art" aria-hidden="true">
+            <div class="badge-demo">
+              <div class="who"><i class="av big">Y</i><p><b>Your name <span class="star">✦</span></b><span>online</span></p></div>
+            </div>
+          </div>
+          <div class="fx-copy">
+            <p class="k">The ✦ badge</p>
+            <h3>A quiet mark of distinction.</h3>
+            <p class="d">A small ✦ beside your name, wherever people see you: in chats, in groups, in their contacts. Understated, unmistakable, and yours to switch off whenever you like.</p>
+            <ul class="fx-facts"><li><i data-ico="checkmarkCircleFill"></i>Beside your name everywhere</li><li><i data-ico="checkmarkCircleFill"></i>Off with one switch</li></ul>
+          </div>
+        </article>
+        <article class="fx">
+          <div class="fx-art" aria-hidden="true">
+            <div class="adv">
+              <p class="adv-top"><i data-ico="questionmarkCircleFill"></i>Alline Advice <span class="prio">Priority</span></p>
+              <div class="bub me">My photos won't upload on mobile data.</div>
+              <div class="adv-typing"><span class="typing"><i></i><i></i><i></i></span>Alline Advice is replying</div>
+            </div>
+          </div>
+          <div class="fx-copy">
+            <p class="k">Priority support</p>
+            <h3>First in line, always.</h3>
+            <p class="d">When you need help, your request goes straight to the top of the Alline Advice queue, so a real person on our team sees it first.</p>
+            <ul class="fx-facts"><li><i data-ico="checkmarkCircleFill"></i>Top of the Alline Advice queue</li><li><i data-ico="checkmarkCircleFill"></i>A real person, not a bot</li></ul>
+          </div>
+        </article>
+      </div>
+      <div class="paddles">
+        <button class="paddle prev" type="button" aria-label="Previous"><i data-ico="chevronLeft"></i></button>
+        <button class="paddle next" type="button" aria-label="Next"><i data-ico="chevronLeft" data-ico-class="fwd"></i></button>
+      </div>
+    </div>
+    <p class="t-body center" style="margin-top:18px;font-size:13px;color:var(--ink-3)">Illustrations, not screenshots. Call photos by Vitaly Gariev on Unsplash.</p>
+  </section>
+
+  <section class="sec night">
+    <div class="wrap center">
+      <div class="lock rv"><i data-ico="lockFill"></i></div>
+      <h2 class="t-head rv d1">More of everything.<br />Except who can listen.</h2>
+      <p class="t-intro rv d2" style="margin:24px auto 0;max-width:40ch">Every message is sealed on your device with Alline Lockstep before it leaves. <strong>Plus adds more of everything else, and never touches that.</strong></p>
+      <div class="pledges">
+        <div class="pledge rv"><h3>Sealed on your device.</h3><p>Only the people in the chat can open what you send. Not us, not anyone in between.</p></div>
+        <div class="pledge rv d1"><h3>No ads. Ever.</h3><p>Your attention isn't for sale. Plus is what keeps it that way.</p></div>
+        <div class="pledge rv d2"><h3>No trackers.</h3><p>No advertising SDKs and no selling your data. <a href="/security">How Alline protects you</a></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="gift">
+    <div class="wrap gift">
+      <div class="rv">
+        <div class="ticket" aria-hidden="true">
+          <div class="top"><span>✦ Alline Plus</span><span>Gift</span></div>
+          <div class="what">One week.</div>
+          <div class="who">Of Alline Plus, from a friend.</div>
+          <div class="code">GIFT-4F2A9C71BE</div>
+        </div>
+      </div>
+      <div>
+        <h2 class="t-head rv">Better shared.</h2>
+        <p class="t-intro rv d1" style="margin-top:20px">On the 512 GB and 1 TB plans you can give friends a full week of Alline Plus. They enter the code in Settings, and it's theirs.</p>
+        <ul class="ticks rv d2">
+          <li><i data-ico="checkmarkCircleFill"></i>Three gifts every 30 days.<sup><a href="#fn-5">5</a></sup></li>
+          <li><i data-ico="checkmarkCircleFill"></i>Each code works once, for seven days.</li>
+          <li><i data-ico="checkmarkCircleFill"></i>One gift per account, so a gift stays a gift.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec mist" id="compare">
+    <div class="wrap">
+      <div class="sec-head center"><h2 class="t-head rv">Choose your Plus.</h2></div>
+      <div class="compare rv">
+        <div class="compare-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Feature</span></th><th scope="col">256 GB<span class="price">$3.99 / mo</span></th><th scope="col">512 GB<span class="price">$5.49 / mo</span></th><th scope="col" class="plus-col"><span class="grad">1 TB</span><span class="price">$6.99 / mo</span></th></tr>
+          </thead>
+          <tbody>
+            <tr><td>End-to-end encrypted chats and calls</td><td class="y"><i data-ico="checkmark"></i></td><td class="y"><i data-ico="checkmark"></i></td><td class="y plus-col"><i data-ico="checkmark"></i></td></tr>
+            <tr><td>Groups, channels and stories</td><td class="y"><i data-ico="checkmark"></i></td><td class="y"><i data-ico="checkmark"></i></td><td class="y plus-col"><i data-ico="checkmark"></i></td></tr>
+            <tr><td>Storage</td><td class="val">256 GB</td><td class="val">512 GB</td><td class="val plus-col">1 TB</td></tr>
+            <tr><td>Accounts on one device</td><td class="val">10</td><td class="val">50</td><td class="val plus-col">100</td></tr>
+            <tr><td>One-to-one video calls</td><td class="val">1080p</td><td class="val">1080p</td><td class="val plus-col">1080p</td></tr>
+            <tr><td>Incognito texting</td><td class="y"><i data-ico="checkmark"></i></td><td class="y"><i data-ico="checkmark"></i></td><td class="y plus-col"><i data-ico="checkmark"></i></td></tr>
+            <tr><td>Voice message transcripts</td><td class="y"><i data-ico="checkmark"></i></td><td class="y"><i data-ico="checkmark"></i></td><td class="y plus-col"><i data-ico="checkmark"></i></td></tr>
+            <tr><td>Turbo uploads</td><td class="y"><i data-ico="checkmark"></i></td><td class="y"><i data-ico="checkmark"></i></td><td class="y plus-col"><i data-ico="checkmark"></i></td></tr>
+            <tr><td>The ✦ badge</td><td class="y"><i data-ico="checkmark"></i></td><td class="y"><i data-ico="checkmark"></i></td><td class="y plus-col"><i data-ico="checkmark"></i></td></tr>
+            <tr><td>Priority support</td><td class="y"><i data-ico="checkmark"></i></td><td class="y"><i data-ico="checkmark"></i></td><td class="y plus-col"><i data-ico="checkmark"></i></td></tr>
+            <tr><td>WatchTogether+ and Clips+ <span style="color:var(--ink-3)">(coming soon)</span></td><td class="n">—</td><td class="val">Included</td><td class="val plus-col">Included</td></tr>
+            <tr><td>Gifts for friends</td><td class="n">—</td><td class="val">3 a month</td><td class="val plus-col">3 a month</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+      <div class="cycle" id="cycle" hidden>
+        <div class="seg" role="radiogroup" aria-label="Billing">
+          <button type="button" role="radio" aria-checked="true" data-cycle="month">Monthly</button>
+          <button type="button" role="radio" aria-checked="false" data-cycle="year">Yearly<small>2 months free</small></button>
+        </div>
+      </div>
+      <div class="buy">
+        <div class="plan rv">
+          <p class="name">Plus 256 GB</p>
+          <p class="cost" data-month="$3.99" data-year="$39.99">$3.99 <span>/ month</span></p>
+          <p class="line">The Plus experience, with 256 GB and 10 accounts. Gifts not included.</p>
+          <div class="go"><a class="btn" href="/login">Choose 256 GB</a></div>
+        </div>
+        <div class="plan rv d1">
+          <p class="name">Plus 512 GB</p>
+          <p class="cost" data-month="$5.49" data-year="$54.99">$5.49 <span>/ month</span></p>
+          <p class="line">Every Plus feature, 512 GB, 50 accounts and gifts for friends.</p>
+          <div class="go"><a class="btn" href="/login">Choose 512 GB</a></div>
+        </div>
+        <div class="plan rv d2">
+          <p class="name">Plus 1 TB <span class="pick">The most room</span></p>
+          <p class="cost" data-month="$6.99" data-year="$69.99">$6.99 <span>/ month</span></p>
+          <p class="line">Everything Plus can do: a full terabyte, 100 accounts and gifts.</p>
+          <div class="go"><a class="btn" href="/login">Choose 1 TB</a></div>
+        </div>
+      </div>
+      
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-head center">
+        <h2 class="t-head rv">And there's more on the way.</h2>
+        <p class="t-intro rv d1">Already in the works for Plus. They aren't included yet, and they'll be yours the day they arrive.</p>
+      </div>
+      <div class="wt rv">
+        <div>
+          <span class="wt-tag">Coming soon</span>
+          <h3>WatchTogether+</h3>
+          <p class="wt-price"><b>Included with Alline Plus 512 GB and 1 TB.</b> Or $2.99 a month on its own.<sup><a href="#fn-9">9</a></sup></p>
+        </div>
+        <ul>
+          <li><i data-ico="film"></i><p><b>4K video hosting</b><span>Watch together in full 4K.</span></p></li>
+          <li><i data-ico="person2Fill"></i><p><b>Rooms for up to a million people</b><span>One room, a whole audience.</span></p></li>
+          <li><i data-ico="gearshapeFill"></i><p><b>More controls for your rooms</b><span>Run the room the way you want.</span></p></li>
+          <li><i data-ico="globe"></i><p><b>Public rooms</b><span>Anyone can hop in from Discover.</span></p></li>
+          <li><i data-ico="playCircleFill"></i><p><b>Clips+ included</b><span>Upload 4K videos to the feed, with content analytics and custom thumbnails.</span></p></li>
+        </ul>
+      </div>
+      <div class="soon rv">
+        <div><i data-ico="paintpaletteFill"></i><p><b>Themes and app icons</b><span>Make Alline look like yours.</span></p></div>
+        <div><i data-ico="film"></i><p><b>Larger files</b><span>Bigger videos, full quality.</span></p></div>
+        <div><i data-ico="faceSmiling"></i><p><b>Animated emoji</b><span>Emoji that move.</span></p></div>
+        <div><i data-ico="globe"></i><p><b>1,000 channels and groups</b><span>Room for bigger communities.</span></p></div>
+        <div><i data-ico="dollarsign"></i><p><b>Paid messages</b><span>A fee for message requests.</span></p></div>
+        <div><i data-ico="sparkles"></i><p><b>Early access</b><span>New features, first.</span></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec mist" id="faq">
+    <div class="wrap">
+      <div class="sec-head center"><h2 class="t-head rv">Questions, answered.</h2></div>
+      <div class="faq rv">
+        <details><summary>How do I subscribe?<span class="pm" aria-hidden="true"></span></summary><div class="a">Open Alline and go to Settings, then Alline Plus. Card payments are handled by Paddle, our authorised reseller and merchant of record, so your card details never reach Alline's servers.</div></details>
+        <details><summary>Can I cancel?<span class="pm" aria-hidden="true"></span></summary><div class="a">Any time, from Settings, then Alline Plus. Plus stays on until the end of the period you've already paid for, and you won't be charged again. Read the <a href="/refund">refund and cancellation policy</a>.</div></details>
+        <details><summary>Does Plus change my privacy?<span class="pm" aria-hidden="true"></span></summary><div class="a">No. Messages are end-to-end encrypted in exactly the same way for every account. Plus pays for the service; it doesn't buy anyone access to anything. See <a href="/security">how Alline protects you</a>.</div></details>
+        <details><summary>What happens if I cancel?<span class="pm" aria-hidden="true"></span></summary><div class="a">Your messages stay yours, always. Plus features switch off at the end of the period you've paid for. Nothing you've stored is deleted; if it's more than your account then includes, you'll just need to make room before uploading more.</div></details>
+        <details><summary>Can I change plans?<span class="pm" aria-hidden="true"></span></summary><div class="a">Yes. For now, switching means cancelling your current plan and choosing the new one when it ends. If you move to a smaller plan while using more than it includes, nothing is deleted, but you'll need to make room before uploading more.</div></details>
+        <details><summary>Which devices get the features?<span class="pm" aria-hidden="true"></span></summary><div class="a">Your plan follows your account everywhere you sign in. Some features arrive on Android first and come to the web, iPhone and Windows after.<sup><a href="#fn-6">6</a></sup></div></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="close">
+    <div class="wrap">
+      <h2 class="t-hero rv">Turn it <span class="grad">all the way up.</span></h2>
+      <div class="cta rv d1">
+        <a class="btn" href="/login">Get Alline Plus</a>
+        <a class="more" href="/download">Download for Android <i data-ico="chevronLeft" data-ico-class="fwd"></i></a>
+      </div>
+      <p class="fine rv d2">From $3.99 a month. Cancel anytime.</p>
+    </div>
+  </section>
+</main>
+
+<section class="notes" aria-label="Footnotes">
+  <div class="wrap">
+    <ol>
+      <li id="fn-1">Storage covers the photos, videos, voice messages and files you upload to Alline, counted per account. Free accounts include 10 GB. Alline Plus includes 256 GB, 512 GB or 1 TB, depending on the plan.</li>
+      <li id="fn-2">1080p applies to one-to-one video calls in the Android app, when both the camera and the connection can carry it; the call steps down otherwise. Group calls are not included. Free accounts use up to 720p.</li>
+      <li id="fn-3">Incognito texting is set in the Android app under Chat Settings. While it's on, your read receipts and typing indicator are not sent, including in groups. It applies only while your account has Alline Plus.</li>
+      <li id="fn-4">Transcription is performed by a third-party speech-to-text provider when you request a transcript. You're asked to agree before your first transcript. Accuracy varies with audio quality and language.</li>
+      <li id="fn-5">Gifts are available on the paid 512 GB and 1 TB plans, not on 256 GB or on a gifted or promotional week. Up to three gift codes every 30 days; each code gives seven days of Alline Plus, works once, and expires after 30 days unused. Each account can redeem one gift, and you can't redeem your own.</li>
+      <li id="fn-6">Features arrive on Android first. On other platforms some features aren't available yet, and some, like multiple accounts, are available on Android and the web. Accounts per device: 10 on 256 GB, 50 on 512 GB, 100 on 1 TB, and 3 without Plus.</li>
+      <li id="fn-7">Alline Plus is $3.99 a month for 256 GB, $5.49 for 512 GB and $6.99 for 1 TB. Prices in US dollars. Taxes are calculated at checkout and prices may vary by region. Billed monthly until you cancel.</li>
+      <li id="fn-9">WatchTogether+ and Clips+ are not available yet. When they launch, they will be included with Alline Plus 512 GB and 1 TB, and WatchTogether+ will also be offered on its own at US$2.99 a month. Features, limits and the price may change before launch.</li>
+      <li id="fn-8" hidden>Yearly plans are $39.99 for 256 GB, $54.99 for 512 GB and $69.99 for 1 TB, billed once a year until you cancel. That is the price of ten months.</li>
+    </ol>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <img src="/alline.svg?v=__V__" alt="Alline Chat" />
+      <div class="foot-links">
+        <a href="/welcome">Home</a>
+        <a href="/plus">Plus</a>
+        <a href="/security">Security</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/terms">Terms &amp; Conditions</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/refund">Refunds</a>
+        <a href="/login">Sign in</a>
+      </div>
+    </div>
+    <div class="legal">
+      Alline Chat is built and operated by the Alline Chat Team.<br />
+      Alline Plus is sold by Alisa Pashayan, sole trader — Nor Aresh 35th Street, Yerevan, Armenia —
+      acting as the legal seller of record.<br />
+      Contact: <a href="mailto:support@allinechat.com">support@allinechat.com</a><br />
+      Orders are fulfilled by Paddle.com Market Ltd, our authorised reseller and merchant of record.
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var root = document.documentElement;
+
+  // Monthly / Yearly. Shown only when the server has a yearly price for every
+  // size, so the page never offers a price that can't be bought.
+  (function () {
+    var cycle = document.getElementById("cycle");
+    if (!cycle || !window.fetch) return;
+    var costs = document.querySelectorAll(".plan .cost[data-year]");
+    function pick(which) {
+      cycle.querySelectorAll("button").forEach(function (b) {
+        b.setAttribute("aria-checked", String(b.getAttribute("data-cycle") === which));
+      });
+      costs.forEach(function (c) {
+        c.firstChild.nodeValue = c.getAttribute("data-" + which) + " ";
+        c.querySelector("span").textContent = which === "year" ? "/ year" : "/ month";
+      });
+    }
+    cycle.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-cycle]");
+      if (b) pick(b.getAttribute("data-cycle"));
+    });
+    fetch("/billing/v1/config").then(function (r) { return r.json(); }).then(function (cfg) {
+      var plans = cfg && cfg.tiers && cfg.tiers.plus && cfg.tiers.plus.plans;
+      if (!Array.isArray(plans) || !plans.length || !plans.every(function (x) { return x.yearAvailable; })) return;
+      cycle.hidden = false;
+      var fn = document.getElementById("fn-8");
+      if (fn) fn.hidden = false;
+    }).catch(function () {});
+  })();
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+  // Voice illustration: a fixed waveform (no randomness, so it never jumps).
+  var bars = document.getElementById("bars");
+  [8, 14, 22, 12, 26, 18, 10, 24, 16, 9, 20, 13, 7, 18, 11].forEach(function (h) {
+    var i = document.createElement("i"); i.style.height = h + "px"; bars.appendChild(i);
+  });
+
+  // Phone: the local nav's sections fold into a menu.
+  var lnav = document.getElementById("lnav");
+  var more = document.getElementById("lnav-more");
+  more.addEventListener("click", function () {
+    var open = !lnav.classList.contains("open");
+    lnav.classList.toggle("open", open);
+    more.setAttribute("aria-expanded", String(open));
+  });
+  document.querySelectorAll(".lnav-links a").forEach(function (a) {
+    a.addEventListener("click", function () { lnav.classList.remove("open"); more.setAttribute("aria-expanded", "false"); });
+  });
+
+  // Galleries: paddles page each one by a card and grey out at its ends.
+  document.querySelectorAll(".gallery").forEach(function (g) {
+    var track = g.querySelector(".track-x");
+    var prev = g.querySelector(".paddle.prev");
+    var next = g.querySelector(".paddle.next");
+    function step() { var c = track.firstElementChild; return c ? c.getBoundingClientRect().width + 20 : 400; }
+    function paddles() {
+      prev.disabled = track.scrollLeft < 4;
+      next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 4;
+    }
+    prev.addEventListener("click", function () { track.scrollBy({ left: -step(), behavior: reduce ? "auto" : "smooth" }); });
+    next.addEventListener("click", function () { track.scrollBy({ left: step(), behavior: reduce ? "auto" : "smooth" }); });
+    track.addEventListener("scroll", paddles, { passive: true });
+    window.addEventListener("resize", paddles);
+    paddles();
+  });
+
+  // Scroll-driven parts, one frame at a time: the emblem settles back, and the
+  // storage section counts from 10 GB to 1 TB as you scroll through it.
+  var emblem = document.getElementById("emblem");
+  var pin = document.getElementById("pin");
+  var num = document.getElementById("pin-num");
+  var unit = document.getElementById("pin-unit");
+  var ring = document.getElementById("ring-fill");
+  var copyA = pin.querySelector(".pin-copy .a");
+  var copyB = pin.querySelector(".pin-copy .b");
+  var darks = Array.prototype.slice.call(document.querySelectorAll(".pin, .sec.night"));
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  var C = 552.92;
+  var ticking = false;
+  function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function frame() {
+    ticking = false;
+    var y = window.scrollY, vh = window.innerHeight;
+    if (!reduce && y < vh * 1.5) {
+      var k = Math.min(y / vh, 1);
+      emblem.style.transform = "translate3d(0," + (k * 60).toFixed(1) + "px,0) scale(" + (1 - k * 0.12).toFixed(4) + ")";
+    }
+    var r = pin.getBoundingClientRect();
+    var span = pin.offsetHeight - vh;
+    var p = reduce ? 1 : Math.min(Math.max(-r.top / span, 0), 1);
+    var e = ease(p);
+    var gb = 1000 * e;
+    if (gb >= 999.5) { num.textContent = "1"; unit.textContent = "TB of storage"; }
+    else { num.textContent = String(Math.round(gb)); unit.textContent = "GB of storage"; }
+    // The ring is drawn to scale: 10 GB is a sliver of 1 TB.
+    ring.setAttribute("stroke-dashoffset", (C * (1 - e)).toFixed(2));
+    // The two captions hand over without overlapping: one leaves, then the other arrives.
+    var a = clamp01(1 - (p - 0.4) / 0.08), b = clamp01((p - 0.52) / 0.08);
+    copyA.style.opacity = a; copyA.style.transform = "translate3d(0," + (-(1 - a) * 14).toFixed(1) + "px,0)";
+    copyB.style.opacity = b; copyB.style.transform = "translate3d(0," + ((1 - b) * 14).toFixed(1) + "px,0)";
+    // The local nav goes dark while a black section sits under it.
+    var edge = lnav.getBoundingClientRect().bottom;
+    lnav.classList.toggle("dark", darks.some(function (d) { var q = d.getBoundingClientRect(); return q.top < edge && q.bottom > edge; }));
+  }
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
+  window.addEventListener("resize", frame);
+  frame();
+
+  // Local nav: the current section's link reads as current.
+  var links = Array.prototype.slice.call(document.querySelectorAll(".lnav-links a"));
+  var marks = links.map(function (a) { return document.querySelector(a.getAttribute("href")); });
+  var spy = new IntersectionObserver(function () {
+    var best = 0;
+    marks.forEach(function (m, i) { if (m && m.getBoundingClientRect().top < window.innerHeight * 0.35) best = i; });
+    links.forEach(function (a, i) {
+      a.classList.toggle("on", i === best);
+      if (i === best) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }, { threshold: [0, 0.25, 0.5, 1] });
+  marks.forEach(function (m) { if (m) spy.observe(m); });
+
+  if (reduce || !("IntersectionObserver" in window)) return;
+  root.classList.add("anim");
+  var seen = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("on");
+      seen.unobserve(e.target);
+    });
+  }, { rootMargin: "0px 0px -10% 0px", threshold: 0.1 });
+  document.querySelectorAll(".rv").forEach(function (n) { seen.observe(n); });
+})();
+</script>
+</body>
+</html>

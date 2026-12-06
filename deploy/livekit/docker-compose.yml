@@ -1,0 +1,33 @@
+# LiveKit SFU (self-hosted) — powers Alline Chat GROUP calls.
+# Run on the VPS from this folder:
+#     docker compose --env-file .env up -d
+#
+# `network_mode: host` is REQUIRED: WebRTC media uses a wide UDP port range +
+# TURN; Docker's userland NAT would break ICE. Host networking exposes those
+# ports directly on the VPS public IP (which is what ICE needs).
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --save 60 1 --appendonly no
+    ports:
+      - "127.0.0.1:6379:6379"   # localhost-only; LiveKit (host net) reaches it here
+
+  livekit:
+    # PIN a specific release for production — see github.com/livekit/livekit/releases
+    image: livekit/livekit-server:latest
+    restart: unless-stopped
+    network_mode: host
+    command: --config /etc/livekit.yaml
+    environment:
+      # key:secret pair (one line). Generate with:
+      #   docker run --rm livekit/livekit-server generate-keys
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}"
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+      # TLS cert for the embedded TURN (TLS) + optional direct wss. Point these
+      # at your certbot live dir for livekit.allinechat.com.
+      - /etc/letsencrypt/live/livekit.allinechat.com:/etc/livekit/certs:ro
+      - /etc/letsencrypt/archive/livekit.allinechat.com:/etc/letsencrypt/archive/livekit.allinechat.com:ro
+    depends_on:
+      - redis

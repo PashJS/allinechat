@@ -1,0 +1,17 @@
+{
+  "id": "com.alline.absurdcalculator",
+  "name": "Absurd Calculator",
+  "version": "1.0.0",
+  "sdk": "0.1.0",
+  "tagline": "A calculator that tests everything",
+  "category": "Utilities",
+  "description": "A calculator that touches every component, every API and every guardrail in the Alline SDK. It adds numbers, divides by the length of your username, multiplies by how many contacts you have, and notifies you about all of it. The Diagnostics card runs every Alline API on your device and reports what passed.\n\nDeliberately excessive. It exists to prove the runtime works, not to add numbers.",
+  "permissions": [
+    "storage",
+    "notifications",
+    "contacts"
+  ],
+  "screenshots": [],
+  "entry": "app.js",
+  "publish": true
+}

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Alline Advice — Help &amp; Support</title>
+  <meta name="description" content="Get help with Alline Chat. Browse FAQs, read our Terms and Privacy Policy, or start a live chat with the Alline Advice team." />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="color-scheme" content="light" />
+  <link rel="icon" href="/favicon.png" />
+  <!-- SF Pro is the system face on Apple devices and is reached through the
+       -apple-system stack in advice.css. Inter is only the stand-in for
+       Windows/Android/Linux; a browser that resolves SF first never fetches it. -->
+  <link rel="stylesheet" href="/fonts/inter.css?v=__V__" />
+  <link rel="stylesheet" href="/advice.css?v=__V__" />
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+  <!-- ── Navigation ──────────────────────────────────────────────── -->
+  <header class="nav">
+    <div class="nav-in">
+      <a class="brand" href="/" aria-label="Alline Advice home">
+        <img src="/alline.svg?v=__V__" alt="Alline" width="58" height="24" />
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="brand-name">Advice</span>
+      </a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#contact">Get help</a>
+        <a href="#faq">FAQ</a>
+        <a href="#terms">Terms</a>
+        <a href="#privacy">Privacy</a>
+      </nav>
+      <button class="btn btn-primary btn-sm" type="button" data-open-chat>
+        <i data-ico="bubbleLeftFill"></i>
+        <span>Contact</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ── Hero ──────────────────────────────────────────────────── -->
+    <section class="hero">
+      <div class="hero-in">
+        <p class="eyebrow">Alline Advice</p>
+        <h1>How can we help?</h1>
+        <p class="lede">Answers to common questions, our policies, and a direct line to the people who build Alline.</p>
+
+        <div class="search" role="search">
+          <i data-ico="magnifyingglass" data-ico-class="search-ic"></i>
+          <label class="sr-only" for="faq-search">Search help articles</label>
+          <input type="search" id="faq-search" placeholder="Search help articles" autocomplete="off" spellcheck="false" />
+          <button class="search-clear" id="faq-search-clear" type="button" aria-label="Clear search" hidden>
+            <i data-ico="xmark"></i>
+          </button>
+        </div>
+
+        <ul class="topics" aria-label="Browse by topic">
+          <li><a class="topic" href="#faq" data-topic="privacy">
+            <span class="topic-ic t-blue"><i data-ico="lockFill"></i></span>
+            <span class="topic-t">Privacy</span>
+          </a></li>
+          <li><a class="topic" href="#faq" data-topic="account">
+            <span class="topic-ic t-indigo"><i data-ico="personCropCircleFill"></i></span>
+            <span class="topic-t">Account</span>
+          </a></li>
+          <li><a class="topic" href="#faq" data-topic="devices">
+            <span class="topic-ic t-teal"><i data-ico="display"></i></span>
+            <span class="topic-t">Devices</span>
+          </a></li>
+          <li><a class="topic" href="#faq" data-topic="calls">
+            <span class="topic-ic t-green"><i data-ico="phoneFill"></i></span>
+            <span class="topic-t">Calls</span>
+          </a></li>
+          <li><a class="topic" href="#faq" data-topic="safety">
+            <span class="topic-ic t-orange"><i data-ico="shieldFill"></i></span>
+            <span class="topic-t">Safety</span>
+          </a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ── Contact ───────────────────────────────────────────────── -->
+    <section class="band band-soft" id="contact">
+      <div class="wrap">
+        <header class="sec-head">
+          <h2>Talk to a real person.</h2>
+          <p>The Alline Advice team reads every message. We reply as fast as we can — usually within a day.</p>
+        </header>
+
+        <div class="contact">
+          <article class="feature">
+            <div class="feature-top">
+              <span class="tile tile-lg t-grad"><i data-ico="bubbleLeftFill"></i></span>
+              <span class="live-pill"><span class="live-dot"></span>Live chat</span>
+            </div>
+            <h3>Chat with us</h3>
+            <p>Start a private conversation and a member of our team will answer right here, in real time. No account needed.</p>
+            <button class="btn btn-primary btn-lg" type="button" data-open-chat>
+              Start a chat
+              <i data-ico="chevronRight"></i>
+            </button>
+          </article>
+
+          <div class="list">
+            <button class="row" type="button" data-form="question">
+              <span class="tile t-indigo"><i data-ico="questionmarkCircleFill"></i></span>
+              <span class="row-txt">
+                <span class="row-t">Have a question?</span>
+                <span class="row-d">Ask us anything and we'll email you back.</span>
+              </span>
+              <i data-ico="chevronRight" data-ico-class="row-chev"></i>
+            </button>
+            <button class="row" type="button" data-form="report">
+              <span class="tile t-orange"><i data-ico="exclamationmarkTriangle"></i></span>
+              <span class="row-txt">
+                <span class="row-t">Report a problem</span>
+                <span class="row-d">Flag a bug, an account issue, or abuse.</span>
+              </span>
+              <i data-ico="chevronRight" data-ico-class="row-chev"></i>
+            </button>
+            <button class="row" type="button" data-form="feedback">
+              <span class="tile t-purple"><i data-ico="sparkles"></i></span>
+              <span class="row-txt">
+                <span class="row-t">Send feedback</span>
+                <span class="row-d">Tell us what to build or improve next.</span>
+              </span>
+              <i data-ico="chevronRight" data-ico-class="row-chev"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── FAQ ───────────────────────────────────────────────────── -->
+    <section class="band" id="faq">
+      <div class="wrap wrap-narrow">
+        <header class="sec-head">
+          <h2>Frequently asked questions.</h2>
+          <p id="faq-count">Quick answers to the things people ask us most.</p>
+        </header>
+
+        <div class="chips" role="group" aria-label="Filter by topic">
+          <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-filter="privacy" aria-pressed="false">Privacy</button>
+          <button type="button" class="chip" data-filter="account" aria-pressed="false">Account</button>
+          <button type="button" class="chip" data-filter="devices" aria-pressed="false">Devices</button>
+          <button type="button" class="chip" data-filter="calls" aria-pressed="false">Calls</button>
+          <button type="button" class="chip" data-filter="safety" aria-pressed="false">Safety</button>
+        </div>
+
+        <div class="faq" id="faq-list">
+          <details class="faq-item" data-topic="privacy">
+            <summary><span class="faq-q">Are my messages private?</span><i data-ico="chevronDown" data-ico-class="faq-chev"></i></summary>
+            <div class="faq-a"><p>Yes. Direct messages are end-to-end encrypted — only you and the person you're chatting with can read them, not even Alline. Group messages in private groups are encrypted the same way.</p></div>
+          </details>
+          <details class="faq-item" data-topic="account">
+            <summary><span class="faq-q">I forgot my password — what do I do?</span><i data-ico="chevronDown" data-ico-class="faq-chev"></i></summary>
+            <div class="faq-a"><p>Open the app and choose <b>Log in → Forgot password</b> to reset it by email. If you no longer have access to your email, start a live chat and our team can help verify your identity.</p></div>
+          </details>
+          <details class="faq-item" data-topic="devices privacy">
+            <summary><span class="faq-q">Why does a new device need approval?</span><i data-ico="chevronDown" data-ico-class="faq-chev"></i></summary>
+            <div class="faq-a"><p>Your encryption keys live only on your trusted devices. When you sign in somewhere new, an existing trusted device must approve it before it can read past chats. Approve devices under <b>Settings → Devices</b>.</p></div>
+          </details>
+          <details class="faq-item" data-topic="calls">
+            <summary><span class="faq-q">How do voice and video calls work?</span><i data-ico="chevronDown" data-ico-class="faq-chev"></i></summary>
+            <div class="faq-a"><p>Tap the phone or camera icon in any chat. Group calls open a full-screen stage with a video grid, screen sharing, and the ability to add people mid-call. Calls run over Alline's own media servers.</p></div>
+          </details>
+          <details class="faq-item" data-topic="safety">
+            <summary><span class="faq-q">How do I report someone or something?</span><i data-ico="chevronDown" data-ico-class="faq-chev"></i></summary>
+            <div class="faq-a"><p>Use <a href="#contact" data-form="report">Report a problem</a>, or report a specific user or message from inside the app (open their profile or long-press a message → Report). Reports go straight to our review team.</p></div>
+          </details>
+          <details class="faq-item" data-topic="safety account">
+            <summary><span class="faq-q">I was banned — can I appeal?</span><i data-ico="chevronDown" data-ico-class="faq-chev"></i></summary>
+            <div class="faq-a"><p>Yes. The banned screen in the app has an appeal form that reaches our moderation team directly. You can also describe your situation in a live chat and we'll point you to the right place.</p></div>
+          </details>
+          <details class="faq-item" data-topic="account privacy">
+            <summary><span class="faq-q">How do I delete my account?</span><i data-ico="chevronDown" data-ico-class="faq-chev"></i></summary>
+            <div class="faq-a"><p>Go to <b>Settings → Account → Delete account</b>. Deletion is permanent and removes your profile and messages from our servers. If you can't reach that screen, contact us and we'll process it for you.</p></div>
+          </details>
+        </div>
+
+        <div class="faq-empty" id="faq-empty" hidden>
+          <span class="tile tile-lg t-gray"><i data-ico="magnifyingglass"></i></span>
+          <p class="faq-empty-t">No answers match “<span id="faq-empty-q"></span>”.</p>
+          <p class="faq-empty-d">Ask us directly — a person will reply.</p>
+          <div class="faq-empty-actions">
+            <button class="btn btn-primary" type="button" data-open-chat>Start a chat</button>
+            <button class="btn btn-secondary" type="button" data-form="question">Send a question</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Policies ──────────────────────────────────────────────── -->
+    <section class="band band-soft" id="policies">
+      <div class="wrap">
+        <header class="sec-head">
+          <h2>Our policies.</h2>
+          <p>Short, plain-language summaries. The full documents live on allinechat.com.</p>
+        </header>
+
+        <div class="policies">
+          <article class="policy" id="terms">
+            <header class="policy-head">
+              <span class="tile t-blue"><i data-ico="docFill"></i></span>
+              <div>
+                <h3>Terms of Service</h3>
+                <p class="updated">Last updated 2026</p>
+              </div>
+            </header>
+            <dl class="clauses">
+              <dt>Acceptance of terms</dt>
+              <dd>By using Alline Chat you agree to these Terms of Service. If you do not agree, please do not use the app. We may update these terms from time to time and will notify you of material changes.</dd>
+              <dt>Your account</dt>
+              <dd>You are responsible for safeguarding your account and for any activity that happens under it. Keep your credentials private and notify us promptly of any unauthorized use.</dd>
+              <dt>Acceptable use</dt>
+              <dd>Don't use Alline to break the law, harass others, distribute malware, or infringe anyone's rights. We may suspend or terminate accounts that violate these rules or our community standards.</dd>
+              <dt>Content</dt>
+              <dd>You retain ownership of the content you send. Direct and private-group messages are end-to-end encrypted; we cannot read them and we do not sell your data or use message content for advertising.</dd>
+              <dt>Service availability</dt>
+              <dd>We work to keep Alline reliable but provide the service "as is" without warranties. We are not liable for indirect or incidental damages arising from use of the service to the fullest extent permitted by law.</dd>
+            </dl>
+            <a class="more" href="https://allinechat.com/terms">Read the full Terms <i data-ico="chevronRight"></i></a>
+          </article>
+
+          <article class="policy" id="privacy">
+            <header class="policy-head">
+              <span class="tile t-green"><i data-ico="handRaisedFill"></i></span>
+              <div>
+                <h3>Privacy Policy</h3>
+                <p class="updated">Last updated 2026</p>
+              </div>
+            </header>
+            <dl class="clauses">
+              <dt>What we collect</dt>
+              <dd>We collect the minimum needed to run the service: your account identifier, device tokens for notifications, and basic diagnostics. Message content is end-to-end encrypted and is never readable by us.</dd>
+              <dt>How we use it</dt>
+              <dd>Data is used to deliver messages and calls, secure your account, and improve reliability. We do not sell personal data, and we do not use the content of your messages for advertising or profiling.</dd>
+              <dt>Media &amp; moderation</dt>
+              <dd>Images you send are encrypted at rest on our servers and delivered only to authorized clients. Where required for safety, images may be scanned for illegal or age-restricted content at upload; message text is never scanned.</dd>
+              <dt>Your choices</dt>
+              <dd>You can review devices, manage notifications, and delete your account from within the app. Deleting your account permanently removes your profile and messages from our servers.</dd>
+              <dt>Contact</dt>
+              <dd>Questions about privacy? Start a live chat or use <a href="#contact" data-form="question">Have a question?</a> and we'll route it to the right team.</dd>
+            </dl>
+            <a class="more" href="https://allinechat.com/privacy">Read the full Privacy Policy <i data-ico="chevronRight"></i></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Closing call to action ────────────────────────────────── -->
+    <section class="band cta">
+      <div class="wrap">
+        <span class="tile tile-xl t-grad"><i data-ico="headphones"></i></span>
+        <h2>Still need help?</h2>
+        <p>Our team is a message away.</p>
+        <div class="cta-actions">
+          <button class="btn btn-primary btn-lg" type="button" data-open-chat>Start a chat</button>
+          <button class="btn btn-secondary btn-lg" type="button" data-form="question">Send a question</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <a class="footer-brand" href="/" aria-label="Alline Advice home">
+          <img src="/alline.svg?v=__V__" alt="Alline" width="48" height="20" />
+          <span>Advice</span>
+        </a>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="#faq">FAQ</a>
+          <a href="https://allinechat.com/">Alline Chat</a>
+          <a href="https://allinechat.com/plus">Alline Plus</a>
+          <a href="https://allinechat.com/security">Security</a>
+          <a href="https://allinechat.com/terms">Terms &amp; Conditions</a>
+          <a href="https://allinechat.com/privacy">Privacy</a>
+          <a href="https://allinechat.com/refund">Refunds</a>
+          <a href="https://developer.allinechat.com/">Developers</a>
+        </nav>
+      </div>
+      <div class="footer-legal">
+        Alline Advice is the support center for Alline Chat, built and operated by the Alline Chat Team.<br />
+        Alline Plus and Alline Developer plans are sold by Alisa Pashayan, sole trader &mdash; Nor Aresh 35th Street, Yerevan, Armenia &mdash;
+        acting as the legal seller of record.<br />
+        Contact: <a href="mailto:support@allinechat.com">support@allinechat.com</a><br />
+        Orders are fulfilled by Paddle.com Market Ltd, our authorised reseller and merchant of record.<br />
+        Copyright &copy; 2026 Alline. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ── One-shot form sheet (question / report / feedback) ──────── -->
+  <div class="scrim" id="form-scrim" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="form-title">
+      <header class="sheet-head">
+        <span class="tile" id="form-tile" aria-hidden="true"><i data-ico="questionmarkCircleFill"></i></span>
+        <div class="sheet-titles">
+          <h3 id="form-title">Have a question?</h3>
+          <p class="sheet-sub" id="form-sub">We'll get back to you by email.</p>
+        </div>
+        <button class="icon-btn" id="form-close" type="button" aria-label="Close"><i data-ico="xmark"></i></button>
+      </header>
+
+      <div class="seg" id="form-seg" role="tablist" aria-label="Message type">
+        <button type="button" role="tab" data-kind="question" aria-selected="true">Question</button>
+        <button type="button" role="tab" data-kind="report" aria-selected="false">Report</button>
+        <button type="button" role="tab" data-kind="feedback" aria-selected="false">Feedback</button>
+      </div>
+
+      <form id="oneshot-form" novalidate>
+        <div class="row2">
+          <label class="field">
+            <span>Your name</span>
+            <input type="text" id="f-name" maxlength="60" placeholder="Optional" autocomplete="name" />
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input type="email" id="f-email" maxlength="120" placeholder="you@example.com" autocomplete="email" />
+          </label>
+        </div>
+        <label class="field" id="f-subject-wrap">
+          <span>Subject</span>
+          <input type="text" id="f-subject" maxlength="200" placeholder="Short summary" />
+        </label>
+        <label class="field">
+          <span>Message</span>
+          <textarea id="f-text" maxlength="5000" rows="5" placeholder="How can we help?" required></textarea>
+        </label>
+        <div class="form-err" id="f-err" role="alert" hidden></div>
+        <div class="sheet-actions">
+          <button type="button" class="btn btn-secondary" id="form-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="form-submit">Send</button>
+        </div>
+      </form>
+
+      <div class="form-done" id="form-done" hidden>
+        <span class="done-ic"><i data-ico="checkmarkCircleFill"></i></span>
+        <h4>Message sent</h4>
+        <p>Thanks — your message reached the Alline Advice team. We'll be in touch.</p>
+        <button class="btn btn-primary" id="form-done-close" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Live chat ───────────────────────────────────────────────── -->
+  <button class="launcher" id="chat-launcher" type="button" aria-label="Open live chat" hidden>
+    <i data-ico="bubbleLeftFill"></i>
+    <span class="launcher-t">Chat with us</span>
+  </button>
+
+  <section class="chat" id="chat-panel" hidden aria-label="Live chat with Alline Advice">
+    <header class="chat-head">
+      <span class="chat-avatar t-grad" aria-hidden="true"><i data-ico="headphones"></i></span>
+      <div class="chat-id">
+        <div class="chat-title">Alline Advice</div>
+        <div class="chat-status" id="chat-status"><span class="dot"></span> Connecting…</div>
+      </div>
+      <button class="icon-btn" id="chat-min" type="button" aria-label="Minimize chat"><i data-ico="chevronDown"></i></button>
+    </header>
+    <div class="chat-body" id="chat-body" aria-live="polite"></div>
+    <form class="chat-input" id="chat-form">
+      <label class="sr-only" for="chat-text">Message</label>
+      <input type="text" id="chat-text" placeholder="Message" maxlength="5000" autocomplete="off" />
+      <button type="submit" id="chat-send" aria-label="Send"><i data-ico="arrowUp"></i></button>
+    </form>
+  </section>
+
+  <script src="/glyphs.js?v=__V__"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/advice-site.js?v=__V__"></script>
+</body>
+</html>

@@ -1,0 +1,509 @@
+/* Alline APIs console section. Loaded last; consumes tokens.css only, so it
+   inherits the same ramps, spacing and motion as the rest of the console. */
+
+.pl-load { color: var(--ink-3); padding: var(--sp-6) 0; }
+.pl-col { display: grid; gap: var(--sp-4); align-content: start; }
+
+/* ── Page header with the Create action ───────────────────────────────── */
+.pl-top { display: flex; align-items: flex-start; gap: var(--sp-5); }
+.pl-top .view-head { flex: 1; min-width: 0; }
+.console .btn.pl-create {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--sp-2);
+  margin-top: 4px;                       /* optical align to the heading cap */
+}
+.btn.pl-create svg { width: 14px; height: 14px; }
+
+.pl-sect { display: flex; align-items: center; gap: var(--sp-4); margin-top: var(--sp-2); }
+.pl-sect h2 { flex: 1; margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -.01em; color: var(--ink-1); }
+.pl-sect .btn { margin: 0; }
+
+/* ── My APIs ──────────────────────────────────────────────────────────── */
+.pl-apis { display: grid; gap: var(--sp-3); }
+.pl-api {
+  border-radius: var(--r-lg); border: 1px solid var(--border);
+  background: var(--surface-1); box-shadow: var(--el-1); overflow: hidden;
+}
+.pl-api.off { opacity: .6; }
+.pl-api-head { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-4) var(--sp-5); }
+.pl-api-ic {
+  width: 34px; height: 34px; flex: 0 0 auto; border-radius: var(--r-sm);
+  /* inline-flex + a blockified svg + line-height 0. An <svg> is inline by
+     default and sits on the text baseline, which leaves descender space under
+     it and lifts the glyph off centre — the kind of one-pixel wrongness that
+     reads as sloppy without being obviously explainable. */
+  display: inline-flex; align-items: center; justify-content: center; line-height: 0;
+  /* A flex item stretches by default. The explicit height should stop that,
+     but align-self and aspect-ratio make the square non-negotiable — a swatch
+     stretched to the height of a three-line row reads as a mis-placed icon
+     even when the glyph is perfectly centred inside it. */
+  align-self: center; aspect-ratio: 1; overflow: hidden;
+  background: var(--tb, var(--accent-soft)); color: var(--tf, var(--accent-text));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tf, var(--accent-text)) 16%, transparent);
+}
+.pl-api-ic svg { display: block; width: 17px; height: 17px; fill: currentColor; }
+.pl-api-name { min-width: 0; flex: 1; }
+.pl-api-name b { display: block; font-size: 14.5px; font-weight: 650; color: var(--ink-1); }
+.pl-api-name span {
+  display: block; font-size: 11.5px; color: var(--ink-3);
+  font-family: var(--font-mono);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.pl-host {
+  flex: 0 0 auto; padding: 3px var(--sp-2); border-radius: 999px;
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+}
+/* Self-hosted is the free, unmetered choice — it reads as "good", not "off". */
+.pl-host.self { background: var(--ok-bg); color: var(--ok); }
+.pl-host.alline { background: var(--accent-soft); color: var(--accent-text); }
+
+.pl-api-key {
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-5);
+  border-top: 1px solid var(--border); background: var(--surface-2);
+}
+.pl-api-key code {
+  flex: 1; min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 12px; color: var(--ink-2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.pl-api-foot { padding: var(--sp-3) var(--sp-5); border-top: 1px solid var(--border); font-size: 12.5px; color: var(--ink-3); }
+
+/* ── Messaging meter & bill ───────────────────────────────────────────── */
+.pl-bill { padding: var(--sp-5); border-top: 1px solid var(--border); }
+.pl-bill.free { color: var(--ink-2); }
+.pl-bill .pl-use:last-of-type { margin-bottom: var(--sp-4); }
+.pl-bill-line {
+  padding: var(--sp-3); border-radius: var(--r-md);
+  background: var(--surface-2); font-size: 13px; color: var(--ink-2);
+}
+.pl-bill-line b { color: var(--ink-1); font-size: 15px; font-variant-numeric: tabular-nums; }
+/* Only colour it once there is actually money involved. */
+.pl-bill-line.over { background: var(--warn-bg, var(--pending-bg)); }
+.pl-bill-line.over b { color: var(--warn-ink); }
+.pl-bill.free .pl-bill-line b { color: var(--ok); }
+.pl-bill p { margin: var(--sp-3) 0 0; }
+.pl-rates { font-size: 12.5px; line-height: 1.55; color: var(--ink-3); }
+.pl-rates b { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pl-meter.over i { background: var(--danger); }
+.pl-switch {
+  margin-top: var(--sp-4); cursor: pointer;
+  padding: 5px var(--sp-3); border-radius: var(--r-sm);
+  border: 1px solid var(--border); background: var(--surface-1); color: var(--ink-2);
+  font-size: 12px; font-weight: 600;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+.pl-switch:hover { background: var(--surface-3); color: var(--ink-1); border-color: var(--border-strong); }
+
+.pl-ptable { display: grid; gap: var(--sp-1); }
+.pl-prow {
+  display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: var(--sp-3);
+  align-items: baseline; padding: var(--sp-3) 0; border-bottom: 1px solid var(--border);
+}
+.pl-prow:last-child { border-bottom: 0; }
+.pl-prow b { font-size: 13px; font-weight: 650; color: var(--ink-1); }
+.pl-prow span { font-size: 12.5px; line-height: 1.55; color: var(--ink-3); }
+@media (max-width: 620px) { .pl-prow { grid-template-columns: 1fr; gap: 2px; } }
+
+/* ── Create popup: label, dropdown, hosting ───────────────────────────── */
+.pl-label {
+  display: block; margin-bottom: var(--sp-2);
+  font-size: 11.5px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+#pl-hostbox:not([hidden]) { margin-top: var(--sp-5); }
+
+.pl-dd { position: relative; }
+.pl-dd-btn {
+  width: 100%; display: flex; align-items: center; gap: var(--sp-3); cursor: pointer;
+  padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md);
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--ink-3);
+  font-size: 14px; text-align: left;
+  transition: border-color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+.pl-dd-btn:hover { border-color: var(--border-strong); background: var(--surface-3); }
+.pl-dd-btn:focus-visible { outline: none; box-shadow: var(--focus); border-color: var(--accent-text); }
+.pl-dd-val { flex: 1; min-width: 0; }
+.pl-dd-val.picked { color: var(--ink-1); font-weight: 600; }
+.pl-dd-chev { width: 13px; height: 13px; flex: 0 0 auto; fill: currentColor; transition: transform var(--dur-1) var(--ease); }
+.pl-dd-btn[aria-expanded="true"] .pl-dd-chev { transform: rotate(180deg); }
+
+/* Fixed, not absolute: the modal that contains this has `overflow-y: auto` to
+   survive a short viewport, and a scroll container CLIPS its absolutely
+   positioned descendants. The list was therefore trapped inside the popup and
+   had to be scrolled to reach the last few services. Fixed positioning takes it
+   out of that box; openCreate() places it against the button and flips it above
+   when there is more room up there. */
+.pl-dd-list {
+  position: fixed; z-index: 60; left: 0; width: auto;
+  max-height: 320px; overflow-y: auto; padding: var(--sp-1);
+  border-radius: var(--r-md); border: 1px solid var(--border-strong);
+  background: var(--surface-1); box-shadow: var(--el-3);
+  animation: pl-drop var(--dur-1) var(--ease);
+}
+@keyframes pl-drop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.pl-dd-opt {
+  display: flex; align-items: center; gap: var(--sp-3); cursor: pointer;
+  padding: var(--sp-3); border-radius: var(--r-sm);
+  transition: background var(--dur-1) var(--ease);
+}
+.pl-dd-opt:hover { background: var(--surface-2); }
+.pl-dd-opt.on { background: var(--accent-soft); }
+.pl-dd-opt .pl-api-ic { width: 28px; height: 28px; }
+.pl-dd-opt .pl-api-ic svg { width: 15px; height: 15px; }
+.pl-dd-opt > div > b { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink-1); }
+/* Scoped to the text column, NOT every span in the row. The icon swatch is
+   also a <span>, and ".pl-dd-opt span" (0,1,1) outranks ".pl-api-ic" (0,1,0)
+   — so this rule was silently forcing display:block on the swatch and no
+   centring declaration on .pl-api-ic could ever win. The child combinator
+   keeps it off anything but the description. */
+.pl-dd-opt > div > span { display: block; margin-top: 2px; font-size: 12px; line-height: 1.5; color: var(--ink-3); }
+
+.pl-hosts { display: grid; gap: var(--sp-2); }
+.pl-hostopt {
+  display: flex; align-items: flex-start; gap: var(--sp-3); cursor: pointer;
+  padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md);
+  border: 1px solid var(--border); background: var(--surface-2);
+  transition: border-color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+.pl-hostopt.on { border-color: var(--accent-text); background: var(--accent-soft); }
+.pl-hostopt input { margin-top: 3px; flex: 0 0 auto; accent-color: var(--accent-text); width: 15px; height: 15px; }
+.pl-hostopt b { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink-1); }
+.pl-hostopt span { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.55; color: var(--ink-3); }
+
+.pl-create-box .pl-modal-foot { justify-content: flex-end; }
+.pl-create-box .pl-modal-foot .btn { margin-left: 0; }
+.pl-create-box .pl-modal-foot .btn.ghost { margin-right: auto; }
+
+@media (max-width: 620px) {
+  .pl-top { flex-direction: column; gap: var(--sp-3); }
+  .console .btn.pl-create { margin-top: 0; }
+}
+
+/* ── Projects list ────────────────────────────────────────────────────── */
+.pl-hero {
+  padding: var(--sp-7) var(--sp-6);
+  border-radius: var(--r-lg); border: 1px dashed var(--border-strong);
+  background: var(--surface-1);
+}
+.pl-hero h2 { margin: 0 0 var(--sp-2); font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.pl-hero p { margin: 0 0 var(--sp-5); color: var(--ink-2); font-size: var(--fs-body); max-width: 58ch; }
+
+.pl-bar { display: flex; justify-content: flex-end; }
+.pl-grid { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.pl-card {
+  display: block; text-decoration: none; color: inherit;
+  padding: var(--sp-4); border-radius: var(--r-lg);
+  background: var(--surface-1); border: 1px solid var(--border);
+  box-shadow: var(--el-1);
+  transition: transform var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+}
+.pl-card:hover { transform: translateY(-1px); border-color: var(--border-strong); box-shadow: var(--el-2); text-decoration: none; }
+.pl-card-top { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-1); }
+.pl-card-top b { font-size: 15px; font-weight: 650; }
+.pl-plan {
+  margin-left: auto; padding: 2px var(--sp-2); border-radius: 999px;
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+  background: var(--surface-3); color: var(--ink-3);
+}
+.pl-plan.pro { background: var(--accent-soft); color: var(--accent-text); }
+.pl-id {
+  display: inline-block; font-size: 11.5px; color: var(--ink-3);
+  font-family: var(--font-mono);
+}
+.pl-stats { display: flex; gap: var(--sp-4); margin: var(--sp-3) 0 var(--sp-3); font-size: 12px; color: var(--ink-3); }
+.pl-stats b { color: var(--ink-1); font-weight: 650; font-variant-numeric: tabular-nums; }
+
+.pl-meter { height: 5px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.pl-meter i { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width var(--dur-2) var(--ease); }
+.pl-meter.hot i { background: var(--pending); }
+.pl-meter-label { margin-top: var(--sp-2); font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+.pl-quick .code { margin: 0 0 var(--sp-4); }
+
+/* ── Code blocks ──────────────────────────────────────────────────────── */
+.code {
+  margin: 0 0 var(--sp-3); padding: var(--sp-4);
+  border-radius: var(--r-md); border: 1px solid var(--border);
+  background: var(--surface-2); overflow-x: auto;
+}
+.code code {
+  font-family: var(--font-mono);
+  font-size: 12.5px; line-height: 1.65; color: var(--ink-1); white-space: pre;
+}
+
+/* ── Project detail ───────────────────────────────────────────────────── */
+.pl-head { position: relative; }
+.pl-back {
+  display: inline-block; margin-bottom: var(--sp-2);
+  color: var(--ink-3); font-size: 13px; text-decoration: none;
+}
+.pl-back:hover { color: var(--ink-1); }
+
+.pl-keys { display: grid; gap: var(--sp-2); }
+.pl-krow {
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3); border-radius: var(--r-md);
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.pl-ktype {
+  flex: 0 0 auto; padding: 3px var(--sp-2); border-radius: 999px;
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+}
+.pl-ktype.publishable { background: var(--accent-soft); color: var(--accent-text); }
+/* The secret key wears the warning colour everywhere it appears — it is the one
+   value on this page that must never be pasted somewhere public. */
+.pl-ktype.secret { background: var(--danger-bg); color: var(--danger); }
+.pl-kmeta { min-width: 0; flex: 1; }
+.pl-kmeta b { display: block; font-size: 13px; font-weight: 600; }
+.pl-kmeta code {
+  font-family: var(--font-mono);
+  font-size: 11.5px; color: var(--ink-3);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block;
+}
+.pl-kused { flex: 0 0 auto; font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+.pl-copy, .pl-revoke {
+  flex: 0 0 auto; cursor: pointer; padding: 4px var(--sp-2);
+  border-radius: var(--r-sm); border: 1px solid var(--border);
+  background: var(--surface-1); color: var(--ink-2);
+  font-size: 11.5px; font-weight: 600;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+.pl-copy:hover { background: var(--surface-3); color: var(--ink-1); }
+.pl-revoke:hover { background: var(--danger-bg); color: var(--danger); border-color: transparent; }
+.pl-kbtns { display: flex; gap: var(--sp-2); margin-top: var(--sp-4); flex-wrap: wrap; }
+
+/* ── Services ─────────────────────────────────────────────────────────── */
+.pl-svcs { display: grid; gap: var(--sp-1); }
+.pl-svc, .pl-anon {
+  display: flex; align-items: flex-start; gap: var(--sp-3); cursor: pointer;
+  padding: var(--sp-3); border-radius: var(--r-md);
+  transition: background var(--dur-1) var(--ease);
+}
+.pl-svc:hover, .pl-anon:hover { background: var(--surface-2); }
+.pl-svc.locked { cursor: default; opacity: .82; }
+.pl-svc.locked:hover { background: transparent; }
+.pl-svc input, .pl-anon input { margin-top: 3px; flex: 0 0 auto; accent-color: var(--accent-text); width: 15px; height: 15px; }
+.pl-svc b, .pl-anon b { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink-1); }
+.pl-svc span, .pl-anon span { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
+.pl-always {
+  font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: .05em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+.pl-anon { margin-top: var(--sp-3); padding-top: var(--sp-4); border-top: 1px solid var(--border); border-radius: 0; }
+
+.pl-origins {
+  width: 100%; margin-bottom: var(--sp-3); padding: var(--sp-3);
+  border-radius: var(--r-md); border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--ink-1);
+  font-family: var(--font-mono); font-size: 12.5px;
+  resize: vertical;
+}
+.pl-origins:focus { outline: none; box-shadow: var(--focus); border-color: var(--accent-text); }
+
+/* ── Usage ────────────────────────────────────────────────────────────── */
+.pl-use { margin-bottom: var(--sp-4); }
+.pl-use-top { display: flex; justify-content: space-between; margin-bottom: var(--sp-2); font-size: 12.5px; }
+.pl-use-top span { color: var(--ink-3); }
+.pl-use-top b { color: var(--ink-1); font-weight: 650; font-variant-numeric: tabular-nums; }
+.pl-rate { margin-bottom: var(--sp-4); font-size: 12.5px; color: var(--ink-3); }
+.pl-rate b { color: var(--ink-1); font-variant-numeric: tabular-nums; }
+.pl-bysvc { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-4); }
+.pl-bysvc span {
+  display: inline-flex; align-items: baseline; gap: var(--sp-1);
+  padding: 3px var(--sp-2); border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border); font-size: 11.5px;
+}
+.pl-bysvc i { font-style: normal; color: var(--ink-3); }
+.pl-bysvc b { color: var(--ink-1); font-variant-numeric: tabular-nums; }
+.pl-bysvc.empty { color: var(--ink-3); font-size: 12.5px; }
+.pl-counts { display: flex; gap: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--border); font-size: 12px; color: var(--ink-3); }
+.pl-counts b { display: block; color: var(--ink-1); font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ── Danger zone ──────────────────────────────────────────────────────── */
+.pl-danger { border-color: color-mix(in srgb, var(--danger) 26%, var(--border)); }
+.pl-drow { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-3) 0; border-bottom: 1px solid var(--border); }
+.pl-drow:last-child { border-bottom: 0; padding-bottom: 0; }
+.pl-drow b { display: block; font-size: 13.5px; font-weight: 600; }
+.pl-drow span { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
+.pl-drow .btn { flex: 0 0 auto; margin: 0; }
+.console .btn.pl-del { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+.console .btn.pl-del:hover { background: var(--danger-bg); border-color: var(--danger); }
+
+/* ── The one-time key modal ───────────────────────────────────────────── */
+.pl-modal {
+  position: fixed; inset: 0; z-index: 90;
+  display: grid; place-items: center; padding: var(--sp-4);
+  background: var(--scrim);
+  animation: pl-fade var(--dur-2) var(--ease);
+}
+@keyframes pl-fade { from { opacity: 0; } to { opacity: 1; } }
+.pl-modal-box {
+  width: min(600px, 100%); max-height: 90vh; overflow-y: auto;
+  padding: var(--sp-6); border-radius: var(--r-xl);
+  background: var(--surface-1); border: 1px solid var(--border-strong);
+  box-shadow: var(--el-3);
+}
+.pl-modal-box h2 { margin: 0 0 var(--sp-1); font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.pl-modal-sub { margin: 0 0 var(--sp-5); color: var(--ink-3); font-size: 13px; }
+.pl-key { margin-bottom: var(--sp-4); padding: var(--sp-4); border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--border); }
+.pl-key.sk { border-color: color-mix(in srgb, var(--danger) 34%, var(--border)); background: color-mix(in srgb, var(--danger) 5%, var(--surface-2)); }
+.pl-key-head { display: flex; align-items: center; margin-bottom: var(--sp-2); }
+.pl-key-head b { font-size: 13.5px; font-weight: 650; }
+.pl-key-head .pl-copy { margin-left: auto; }
+.pl-key code {
+  display: block; padding: var(--sp-3); border-radius: var(--r-sm);
+  background: var(--surface-1); border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 12.5px; color: var(--ink-1); word-break: break-all;
+}
+.pl-key p { margin: var(--sp-2) 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
+.pl-warn {
+  padding: var(--sp-4); border-radius: var(--r-md);
+  background: var(--danger-bg); color: var(--ink-1);
+  font-size: 13px; line-height: 1.55;
+}
+.pl-warn b { color: var(--danger); }
+.pl-modal-foot { display: flex; align-items: center; gap: var(--sp-4); margin-top: var(--sp-5); }
+.pl-ack { display: flex; align-items: center; gap: var(--sp-2); cursor: pointer; font-size: 13px; color: var(--ink-2); }
+.pl-ack input { accent-color: var(--accent-text); width: 15px; height: 15px; }
+.pl-modal-foot .btn { margin-left: auto; }
+.pl-modal-foot .btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+/* ── Reference ────────────────────────────────────────────────────────── */
+.pl-b {
+  display: inline-block; padding: 2px var(--sp-2); border-radius: 999px;
+  font-style: normal; font-size: 10.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .05em; white-space: nowrap;
+}
+.pl-b.pk { background: var(--accent-soft); color: var(--accent-text); }
+.pl-b.user { background: var(--surface-3); color: var(--ink-2); }
+.pl-b.secret { background: var(--danger-bg); color: var(--danger); }
+.pl-badges { display: grid; gap: var(--sp-2); }
+.pl-badges span { display: flex; align-items: center; gap: var(--sp-3); font-size: 12.5px; color: var(--ink-3); }
+.pl-badges .pl-b { flex: 0 0 auto; min-width: 88px; text-align: center; }
+
+.pl-eps { display: grid; gap: var(--sp-1); }
+.pl-ep {
+  display: grid; align-items: center; gap: var(--sp-2) var(--sp-3);
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  padding: var(--sp-3); border-radius: var(--r-md);
+  transition: background var(--dur-1) var(--ease);
+}
+.pl-ep:hover { background: var(--surface-2); }
+.pl-m {
+  padding: 3px 0; border-radius: var(--r-sm); text-align: center;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .04em;
+  background: var(--surface-3); color: var(--ink-2);
+}
+.pl-m.m-post { background: var(--accent-soft-strong); color: var(--accent-text); }
+.pl-m.m-delete { background: var(--danger-bg); color: var(--danger); }
+.pl-ep code {
+  font-family: var(--font-mono);
+  font-size: 12.5px; color: var(--ink-1);
+  overflow-x: auto; white-space: nowrap;
+}
+.pl-ep p { grid-column: 2 / -1; margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
+
+@media (max-width: 720px) {
+  .pl-ep { grid-template-columns: 58px minmax(0, 1fr); }
+  .pl-ep .pl-b { grid-row: 1; grid-column: 2; justify-self: end; }
+  .pl-krow { flex-wrap: wrap; }
+  .pl-kused { order: 5; }
+}
+
+/* ── Sign in with Alline ──────────────────────────────────────────────────
+   The button developers drop into their own login screen. Shipped as copyable
+   markup rather than a script: a login page should not have to load anything
+   from us to render its own button. */
+.pl-signin-demo {
+  display: grid; place-items: center; gap: var(--sp-3);
+  padding: var(--sp-6); border-radius: var(--r-md);
+  background: var(--surface-2); border: 1px solid var(--border);
+  margin-bottom: var(--sp-4);
+}
+.alline-signin {
+  display: inline-flex; align-items: center; gap: 10px; cursor: pointer;
+  padding: 11px 20px 11px 14px; border-radius: var(--r-pill);
+  border: 1px solid var(--border-strong); background: var(--surface-1); color: var(--ink-1);
+  font: inherit; font-size: 14.5px; font-weight: 600; text-decoration: none;
+  transition: background var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease),
+              transform var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+}
+.alline-signin:hover {
+  background: var(--surface-2); border-color: var(--accent-text);
+  box-shadow: var(--el-2); text-decoration: none;
+}
+.alline-signin:active { transform: scale(.985); }
+.alline-signin img, .alline-signin svg { width: 20px; height: 20px; border-radius: 6px; flex: 0 0 auto; }
+/* The filled variant, for dark login screens that need the button to lead.
+   Alline blue, solid — the same blue as the apps. */
+.alline-signin.filled { background: #007aff; color: #fff; border-color: transparent; }
+.alline-signin.filled:hover { background: #0068d9; border-color: transparent; }
+.pl-uris { display: grid; gap: var(--sp-2); }
+.pl-uri {
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm);
+  background: var(--surface-2); border: 1px solid var(--border);
+  font-family: var(--font-mono); font-size: 12.5px;
+}
+.pl-uri code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── Per-service quota meters ─────────────────────────────────────────────
+   Same bar as the billing panel so a limit looks like a limit wherever it
+   appears, rather than each surface inventing its own. */
+.pl-quota { padding: var(--sp-4) var(--sp-5); border-top: 1px solid var(--border); }
+.pl-quota .pl-use:last-child { margin-bottom: 0; }
+.pl-qnote { margin-top: var(--sp-1); font-size: 11.5px; color: var(--ink-3); }
+.pl-free b { display: block; font-size: 13px; font-weight: 650; color: var(--ok); }
+.pl-free span { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
+
+/* ── Push credentials ─────────────────────────────────────────────────────
+   Selectors stay scoped to classes or child combinators. A bare
+   ".pl-push-on span" would also match anything nested later — the exact trap
+   that made the dropdown icons uncentrable. */
+.pl-push-on {
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md);
+  background: var(--ok-bg); border: 1px solid transparent;
+}
+.pl-push-dot {
+  width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%;
+  background: var(--ok);
+}
+.pl-push-on > div > b { display: block; font-size: 13.5px; font-weight: 650; color: var(--ink-1); }
+.pl-push-on > div > span {
+  display: block; font-size: 12px; color: var(--ink-3);
+  font-family: var(--font-mono);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.pl-push-stat { margin-top: var(--sp-3); font-size: 12.5px; color: var(--ink-3); }
+
+.pl-drop {
+  display: grid; place-items: center; gap: 2px; cursor: pointer;
+  padding: var(--sp-5); margin-bottom: var(--sp-3);
+  border-radius: var(--r-md); border: 1px dashed var(--border-strong);
+  background: var(--surface-2); text-align: center;
+  transition: border-color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+.pl-drop:hover, .pl-drop.over { border-color: var(--accent-text); background: var(--accent-soft); }
+.pl-drop > b { font-size: 13.5px; font-weight: 600; color: var(--ink-1); }
+.pl-drop > span { font-size: 12.5px; color: var(--ink-3); }
+.pl-push-json { font-size: 11.5px; }
+.pl-push-err { margin-bottom: var(--sp-3); font-size: 12.5px; line-height: 1.5; color: var(--danger); }
+
+.pl-push-help { margin-top: var(--sp-4); }
+.pl-push-help > summary {
+  cursor: pointer; font-size: 12.5px; color: var(--ink-3);
+  list-style: none; display: inline-flex; align-items: center; gap: var(--sp-2);
+}
+.pl-push-help > summary::before { content: "?"; display: grid; place-items: center;
+  width: 16px; height: 16px; border-radius: 50%; background: var(--surface-3);
+  font-size: 10px; font-weight: 700; color: var(--ink-2); }
+.pl-push-help > summary::-webkit-details-marker { display: none; }
+.pl-push-help[open] > summary { color: var(--ink-1); margin-bottom: var(--sp-2); }
+.pl-push-help ol { margin: 0 0 var(--sp-3); padding-left: var(--sp-5); }
+.pl-push-help li { font-size: 12.5px; line-height: 1.7; color: var(--ink-2); }
+.pl-push-help > p { margin: 0; font-size: 12px; line-height: 1.55; color: var(--ink-3); }
+.pl-empty { text-align: left; padding: var(--sp-4) var(--sp-5); line-height: 1.6; }
+.pl-empty b { color: var(--ink-1); }

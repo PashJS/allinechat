@@ -1,0 +1,830 @@
+<title>ACS Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: a sticker workbench. Shelf of stickers, the stage with its intro/loop timeline, and an
+   inspector that reads the file back, side by side on wide screens and stacked on a phone. */
+:root {
+  --bg: #07080B; --surface: #101319; --raised: #161A21; --sunken: #0B0D12;
+  --line: #212630; --line-strong: #2E3542;
+  --ink: #F0F2F6; --ink-2: #9AA3B2; --ink-3: #737C8C;
+  --accent: #007AFF; --accent-text: #3A97FF; --on-accent: #FFFFFF;
+  --ok: #23C965; --warn: #F5B83D; --bad: #E5484D;
+  --check-a: #12151C; --check-b: #1A1E27; --stage-light: #FFFFFF; --stage-dark: #07080B;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #F4F6FA; --surface: #FFFFFF; --raised: #EDF0F5; --sunken: #E8ECF2;
+    --line: #E1E6EE; --line-strong: #CBD3DF;
+    --ink: #080C12; --ink-2: #4F5A6B; --ink-3: #6B7586;
+    --accent: #007AFF; --accent-text: #0060D1; --on-accent: #FFFFFF;
+    --ok: #12804A; --warn: #8A5A00; --bad: #C42B30;
+    --check-a: #FFFFFF; --check-b: #E8ECF2; --stage-light: #FFFFFF; --stage-dark: #07080B;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #F4F6FA; --surface: #FFFFFF; --raised: #EDF0F5; --sunken: #E8ECF2;
+  --line: #E1E6EE; --line-strong: #CBD3DF;
+  --ink: #080C12; --ink-2: #4F5A6B; --ink-3: #6B7586;
+  --accent: #007AFF; --accent-text: #0060D1; --on-accent: #FFFFFF;
+  --ok: #12804A; --warn: #8A5A00; --bad: #C42B30;
+  --check-a: #FFFFFF; --check-b: #E8ECF2; --stage-light: #FFFFFF; --stage-dark: #07080B;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 450 14.5px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.app { max-width: 1480px; margin-inline: auto; padding: 0 16px 24px; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 14px; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand canvas { width: 34px; height: 34px; border-radius: 9px; background: var(--raised); }
+.brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+.brand p { font-size: 12px; color: var(--ink-3); font-weight: 500; }
+.bar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 10px;
+  border: 1px solid var(--line-strong); background: var(--raised); font-weight: 600; font-size: 13.5px; cursor: pointer; white-space: nowrap;
+  transition: background-color .15s, border-color .15s; }
+.btn:hover { border-color: var(--ink-3); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { background: #1A86FF; }
+.btn.small { min-height: 28px; padding: 0 10px; font-size: 12.5px; border-radius: 8px; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn svg { width: 16px; height: 16px; flex: none; }
+
+.panes { display: grid; gap: 16px; padding-block: 16px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "inspector" "shelf"; }
+@media (min-width: 780px) { .panes { grid-template-columns: minmax(0, 1fr) 330px; grid-template-areas: "stage inspector" "shelf shelf"; } }
+@media (min-width: 1200px) {
+  .panes { grid-template-columns: 290px minmax(0, 1fr) 350px; grid-template-areas: "shelf stage inspector"; align-items: start; }
+  .stage-pane, .inspector { position: sticky; top: 16px; }
+  .inspector { max-height: calc(100vh - 32px); overflow-y: auto; border-radius: 16px; }
+}
+.stage-pane { grid-area: stage; min-width: 0; display: grid; gap: 12px; align-content: start; }
+.inspector { grid-area: inspector; min-width: 0; }
+.shelf { grid-area: shelf; min-width: 0; }
+
+.eyebrow { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+
+/* stage */
+.stage-wrap { display: grid; place-items: center; }
+.stage { position: relative; width: min(100%, 64vh, 620px); aspect-ratio: 1; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: var(--stage-dark); }
+.stage[data-bg="checker"] { background: repeating-conic-gradient(var(--check-a) 0 25%, var(--check-b) 0 50%) 0 0 / 28px 28px; }
+.stage[data-bg="light"] { background: var(--stage-light); }
+.stage[data-bg="dark"] { background: var(--stage-dark); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage-empty { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 6px; padding: 24px; color: var(--ink-2); background: var(--surface); }
+.stage-empty strong { color: var(--ink); font-size: 16px; }
+
+.transport { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.icon-btn { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-strong); background: var(--raised); cursor: pointer; }
+.icon-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.icon-btn svg { width: 16px; height: 16px; }
+.readout { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 13.5px; margin-left: 4px; }
+.readout .dim { color: var(--ink-3); font-weight: 500; margin-left: 6px; }
+.seg { margin-left: auto; display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--sunken); border: 1px solid var(--line); }
+.seg button { border: 0; background: transparent; padding: 4px 10px; border-radius: 7px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--raised); color: var(--ink); box-shadow: 0 0 0 1px var(--line-strong); }
+
+.timeline { display: grid; gap: 4px; }
+.tl-track { position: relative; height: 44px; border-radius: 10px; background: var(--sunken); border: 1px solid var(--line); cursor: pointer; touch-action: none; user-select: none; overflow: visible; }
+.tl-intro, .tl-loop { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; padding-inline: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.tl-intro { left: 0; color: var(--ink-2); border-radius: 9px 0 0 9px; }
+.tl-loop { right: 0; color: var(--accent-text); background: color-mix(in srgb, var(--accent) 16%, transparent); border-radius: 0 9px 9px 0; }
+.tl-loop svg { width: 14px; height: 14px; margin-right: 6px; flex: none; }
+.tl-head { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); border-radius: 1px; pointer-events: none; }
+.tl-mark { position: absolute; top: -9px; bottom: -3px; width: 16px; margin-left: -8px; cursor: ew-resize; display: grid; justify-items: center; }
+.tl-mark::before { content: ""; width: 3px; height: 100%; background: var(--accent); border-radius: 2px; grid-area: 1 / 1; }
+.tl-mark::after { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); grid-area: 1 / 1; align-self: start; }
+.tl-scale { position: relative; height: 16px; font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.tl-scale span { position: absolute; transform: translateX(-50%); }
+.tl-scale span:first-child { transform: none; }
+.tl-scale span:last-child { transform: translateX(-100%); }
+.hint { font-size: 12.5px; color: var(--ink-3); }
+
+/* inspector */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.inspector .card { display: grid; grid-template-columns: minmax(0, 1fr); }
+.ins-sec { padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.ins-sec + .ins-sec { border-top: 1px solid var(--line); }
+.ins-head h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.sizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+.size { display: grid; gap: 1px; }
+.size .num { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.size .num.lead { color: var(--accent-text); }
+.size .cap { font-size: 12px; color: var(--ink-2); }
+.ratio { font-size: 13px; color: var(--ink-2); }
+.ratio b { color: var(--ok); font-weight: 700; }
+
+.bytes { display: flex; flex-wrap: wrap; gap: 4px; }
+.byte { display: grid; gap: 1px; padding: 5px 7px; border-radius: 7px; background: var(--sunken); border: 1px solid var(--line); min-width: 0; }
+.byte code { font: 600 12.5px/1.2 var(--mono); color: var(--ink); white-space: nowrap; }
+.byte span { font-size: 10.5px; color: var(--ink-3); white-space: nowrap; }
+.byte.body { background: transparent; border-style: dashed; }
+
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 13.5px; }
+.facts dt { color: var(--ink-2); }
+.facts dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.notes li { display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.notes li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); transform: translateY(-1px); }
+.callout { border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; font-size: 13.5px; }
+.callout h3 { font-size: 14.5px; font-weight: 700; }
+.callout ul { margin: 0; padding-left: 18px; }
+.callout.warn { background: color-mix(in srgb, var(--warn) 13%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); }
+.callout.bad { background: color-mix(in srgb, var(--bad) 12%, transparent); border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent); }
+.callout.info { background: var(--sunken); border: 1px solid var(--line); }
+.actions { display: grid; gap: 8px; }
+.actions .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.actions .btn { white-space: normal; text-align: center; padding-block: 7px; line-height: 1.3; }
+.fine { font-size: 12px; color: var(--ink-3); }
+.fine a { color: var(--accent-text); }
+
+/* shelf */
+.shelf .card { padding: 14px; display: grid; gap: 14px; }
+.shelf-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.shelf-head h2 { font-size: 15px; font-weight: 700; }
+.group { display: grid; gap: 8px; }
+.group-head { display: grid; gap: 6px; }
+.group-head h3 { font-size: 13px; font-weight: 600; color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+.group-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.group-head h3 span { color: var(--ink-3); font-weight: 500; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+.tile { position: relative; display: grid; gap: 4px; padding: 6px; border-radius: 12px; border: 1px solid transparent; background: transparent; cursor: pointer; text-align: left; min-width: 0; }
+.tile:hover { background: var(--raised); }
+.tile[aria-current="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.tile canvas { width: 100%; aspect-ratio: 1; border-radius: 9px; background: var(--sunken); display: block; }
+.tile .nm { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile .mt { font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile .badge { position: absolute; top: 10px; right: 10px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; font-size: 11px; font-weight: 700; display: grid; place-items: center; color: #000; }
+.badge.warn { background: var(--warn); }
+.badge.bad { background: var(--bad); color: #fff; }
+.badge.busy { background: var(--raised); color: var(--ink-2); border: 1px solid var(--line-strong); }
+.dropzone { border: 1.5px dashed var(--line-strong); border-radius: 12px; padding: 16px; display: grid; gap: 10px; justify-items: start; color: var(--ink-2); font-size: 13px; }
+.dropzone strong { color: var(--ink); font-size: 14px; }
+
+.drop-overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(3px); pointer-events: none; }
+.drop-overlay div { padding: 28px 36px; border-radius: 18px; border: 2px dashed var(--accent); background: var(--surface); font-weight: 700; font-size: 17px; }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; z-index: 30;
+  background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 13.5px; max-width: calc(100vw - 32px);
+  transition: opacity .2s, transform .2s; pointer-events: none; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .toast, .btn { transition: none; } }
+</style>
+
+<div class="app">
+  <header class="bar">
+    <div class="brand">
+      <canvas id="logo" width="68" height="68" aria-hidden="true"></canvas>
+      <div><h1>ACS Studio</h1><p>Alline Chat Stickers</p></div>
+    </div>
+    <div class="bar-actions">
+      <button class="btn" id="saveStudio" type="button" hidden>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8m-3.5-3.5L8 10l3.5-3.5M2.5 13.5h11"/></svg>
+        Save Studio to this computer</button>
+      <button class="btn primary" id="openBtn" type="button">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5V12a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 14 12V6.5A1.5 1.5 0 0 0 12.5 5H8L6.5 3H3.5A1.5 1.5 0 0 0 2 4.5z"/></svg>
+        Open files</button>
+      <input id="fileInput" type="file" multiple accept=".acs,.acsl,.tgs,.json,.zip" hidden>
+    </div>
+  </header>
+
+  <main class="panes">
+    <section class="stage-pane" aria-label="Player">
+      <div class="stage-wrap">
+        <div class="stage" id="stage" data-bg="checker">
+          <canvas id="view"></canvas>
+          <div class="stage-empty" id="stageEmpty" hidden><strong id="emptyTitle">Opening the packs</strong><span id="emptyText"></span></div>
+        </div>
+      </div>
+      <div class="transport">
+        <button class="icon-btn primary" id="playBtn" type="button" aria-label="Pause">
+          <svg id="icPause" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg>
+          <svg id="icPlay" viewBox="0 0 16 16" fill="currentColor" hidden><path d="M4.5 2.8v10.4a.8.8 0 0 0 1.2.7l8.4-5.2a.8.8 0 0 0 0-1.4L5.7 2.1a.8.8 0 0 0-1.2.7z"/></svg>
+        </button>
+        <button class="icon-btn" id="replayBtn" type="button" aria-label="Play from the start, as a chat shows it">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4"/><path d="M2.5 2.5v3h3"/></svg>
+        </button>
+        <div class="readout" aria-live="off">frame <span id="frameNo">0</span> / <span id="frameCount">0</span><span class="dim" id="seconds">0.00 s</span></div>
+        <div class="seg" role="group" aria-label="Background">
+          <button type="button" data-bg="checker" aria-pressed="true">Clear</button>
+          <button type="button" data-bg="light" aria-pressed="false">Light</button>
+          <button type="button" data-bg="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+      <div class="timeline">
+        <div class="tl-track" id="track">
+          <div class="tl-intro" id="tlIntro">Intro, plays once</div>
+          <div class="tl-loop" id="tlLoop"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5V8a3 3 0 0 1 3-3h7m-2.5-2.5L13 5l-2.5 2.5"/><path d="M13 6.5V8a3 3 0 0 1-3 3H3m2.5 2.5L3 11l2.5-2.5"/></svg><span>Loops</span></div>
+          <div class="tl-head" id="tlHead"></div>
+          <div class="tl-mark" id="tlMark" role="slider" tabindex="0" aria-label="Loop start frame" aria-valuemin="0"></div>
+        </div>
+        <div class="tl-scale" id="tlScale"></div>
+      </div>
+      <p class="hint" id="loopHint">A sticker plays its intro once, then repeats its loop, so it always rests on its last pose. Drag the blue marker to move where the loop starts.</p>
+    </section>
+
+    <aside class="inspector" id="inspector" aria-label="Sticker details"><div class="card"><div class="ins-sec"><p class="eyebrow">Loading</p></div></div></aside>
+
+    <section class="shelf" aria-label="Stickers">
+      <div class="card">
+        <div class="shelf-head"><h2>Stickers</h2><span class="fine" id="shelfCount"></span></div>
+        <div id="groups" class="group-list" style="display:grid;gap:16px"></div>
+        <div class="dropzone">
+          <strong>Make a sticker</strong>
+          <span>Drop Telegram .tgs or Lottie .json files here, or anywhere on the page, to turn them into ACS. Drop .acs, .acsl (a pack's library) or .zip files to open them.</span>
+          <button class="btn small" id="openBtn2" type="button">Open files</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="drop-overlay" id="dropOverlay" hidden><div>Drop to open</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>/* @include ../acs.js */</script>
+<script>/* @include ../acs-encoder.js */</script>
+<script>window.OWL_PACK = /* @pack ../out/pack */null;
+window.EMOJI_PACK = /* @pack ../out/emoji */null;</script>
+<script>
+(() => {
+  'use strict';
+  const E = window.AcsEncoder;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const kb = n => (n < 1000 ? `${n} B` : `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB`);
+  const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const hex = n => n.toString(16).toUpperCase().padStart(2, '0');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const state = { items: [], libs: new Map(), sel: null, playing: !reduceMotion, start: 0, frame: 0, downloads: null };
+  let seq = 0;
+
+  // --- saving: a plain download in a browser; inside claude.ai through the downloads capability ---
+  const SAVEABLE = new Set(['gif', 'png', 'jpg', 'jpeg', 'webp', 'mp4', 'webm', 'txt', 'json', 'md', 'csv', 'html', 'svg', 'pdf', 'zip']);
+  const downloadsReady = window.claude && typeof window.claude.use === 'function'
+    ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+  downloadsReady.then(d => {
+    state.downloads = d;
+    if (d) {
+      fetch('acs-studio.html', { method: 'HEAD' }).then(r => { if (r.ok) $('#saveStudio').hidden = false; }).catch(() => {});
+      if (state.sel) renderInspector();
+    }
+  });
+
+  async function save(name, data) {
+    const d = state.downloads;
+    if (d) {
+      const ext = name.split('.').pop().toLowerCase();
+      if (!SAVEABLE.has(ext)) { data = zip([{ name, data: await bytesOf(data) }]); name += '.zip'; }
+      try { await d.save({ filename: name, data: data instanceof Blob ? data : new Blob([data]) }); toast(`Saved ${name}`); }
+      catch (e) {
+        if (e && e.code === 'declined') return;
+        toast(e && e.code === 'rate_limited' ? 'Finish the save that is already open first' : `Could not save ${name} here`);
+      }
+      return;
+    }
+    const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data]));
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 20000);
+    toast(`Saved ${name}`);
+  }
+  const bytesOf = async d => (d instanceof Blob ? new Uint8Array(await d.arrayBuffer()) : d);
+
+  let toastTimer = 0;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600);
+  }
+
+  // --- zip: stored entries out; stored or deflated entries in -------------------------------
+  const CRC = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+  function zip(files) {
+    const te = new TextEncoder(), parts = [], central = [], now = new Date();
+    const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    let offset = 0;
+    for (const f of files) {
+      const name = te.encode(f.name), data = f.data, crc = crc32(data);
+      const l = new DataView(new ArrayBuffer(30));
+      l.setUint32(0, 0x04034b50, true); l.setUint16(4, 20, true); l.setUint16(6, 0x0800, true);
+      l.setUint16(10, time, true); l.setUint16(12, date, true); l.setUint32(14, crc, true);
+      l.setUint32(18, data.length, true); l.setUint32(22, data.length, true); l.setUint16(26, name.length, true);
+      parts.push(new Uint8Array(l.buffer), name, data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+      c.setUint16(12, time, true); c.setUint16(14, date, true); c.setUint32(16, crc, true);
+      c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, offset, true);
+      central.push(new Uint8Array(c.buffer), name);
+      offset += 30 + name.length + data.length;
+    }
+    const size = central.reduce((s, p) => s + p.length, 0), end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, size, true); end.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
+  }
+  async function unzip(bytes) {
+    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), out = [], td = new TextDecoder();
+    let e = bytes.length - 22;
+    while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('This zip file is damaged.');
+    let p = dv.getUint32(e + 16, true);
+    for (let n = dv.getUint16(e + 10, true); n > 0; n--) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      const method = dv.getUint16(p + 10, true), size = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true);
+      const xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), at = dv.getUint32(p + 42, true);
+      const name = td.decode(bytes.subarray(p + 46, p + 46 + nl));
+      p += 46 + nl + xl + cl;
+      if (name.endsWith('/') || /(^|\/)(__MACOSX|\.)/.test(name)) continue;
+      const start = at + 30 + dv.getUint16(at + 26, true) + dv.getUint16(at + 28, true), raw = bytes.subarray(start, start + size);
+      if (method === 0) out.push({ name: name.split('/').pop(), data: raw.slice() });
+      else if (method === 8) out.push({ name: name.split('/').pop(), data: await E.inflate(raw) });
+    }
+    return out;
+  }
+
+  // --- what a file is -------------------------------------------------------------------------
+  function kindOf(name, b) {
+    if (b[0] === 0x41 && b[1] === 0x43 && b[2] === 0x53) return 'acs';
+    if (b[0] === 0x41 && b[1] === 0x43 && b[2] === 0x4c) return 'acsl';
+    if (b[0] === 0x50 && b[1] === 0x4b && b[2] === 3 && b[3] === 4) return 'zip';
+    if (b[0] === 0x1f && b[1] === 0x8b) return 'tgs';
+    let k = 0;
+    while (k < b.length && (b[k] === 0x20 || b[k] === 0x0a || b[k] === 0x0d || b[k] === 0x09 || b[k] === 0xef || b[k] === 0xbb || b[k] === 0xbf)) k++;
+    if (b[k] === 0x7b) return 'json';
+    return null;
+  }
+  const baseName = n => n.replace(/^.*[\\/]/, '').replace(/\.(acs|acsl|tgs|json|zip)$/i, '');
+
+  /** Opens files: libraries first, so the stickers that need them find them. */
+  async function ingest(files, group) {
+    const typed = files.map(f => ({ ...f, kind: kindOf(f.name, f.data) }));
+    const skipped = typed.filter(f => !f.kind);
+    for (const f of typed.filter(f => f.kind === 'acsl')) await addLibrary(f.data, group || 'Pack ' + baseName(f.name));
+    for (const f of typed.filter(f => f.kind === 'zip')) {
+      try { await ingest(await unzip(f.data), baseName(f.name)); } catch (e) { toast(`${f.name}: ${e.message}`); }
+    }
+    const added = [];
+    for (const f of typed.filter(f => f.kind === 'acs' || f.kind === 'tgs' || f.kind === 'json')) {
+      added.push(f.kind === 'acs' ? await addAcs(f.data, baseName(f.name), group) : await addLottie(f, group));
+    }
+    if (skipped.length) toast(`Skipped ${skipped.map(f => f.name).join(', ')}: not a sticker file`);
+    if (added.length) select(added[0]);
+    renderShelf();
+  }
+
+  async function addLibrary(bytes, name) {
+    let enc;
+    try { enc = await E.decodeLibrary(bytes); } catch (e) { toast(`${name}: ${e.message}`); return null; }
+    if (state.libs.has(enc.id)) return state.libs.get(enc.id);
+    const lib = { id: enc.id, enc, player: await AcsLibrary.load(bytes), bytes, name };
+    state.libs.set(enc.id, lib);
+    for (const it of state.items) if (it.status === 'library' && it.libId === enc.id) await openAcs(it);
+    return lib;
+  }
+
+  function newItem(name, group) {
+    const it = { id: ++seq, name, group, status: 'busy', warnings: [], errors: [] };
+    state.items.push(it);
+    return it;
+  }
+
+  async function addAcs(bytes, name, group) {
+    const it = newItem(name, group);
+    it.kind = 'acs'; it.bytes = bytes; it.fileSize = bytes.length;
+    try {
+      it.libId = E.header(bytes).library;
+      if (it.libId !== null && !state.libs.has(it.libId)) { it.status = 'library'; return it; }
+      await openAcs(it);
+    } catch (e) { it.status = 'failed'; it.errors = [e.message]; }
+    return it;
+  }
+
+  async function openAcs(it) {
+    const lib = it.libId !== null ? state.libs.get(it.libId) : null;
+    it.lib = lib;
+    if (!it.group) it.group = lib ? lib.name : 'Your stickers';
+    try {
+      it.ir = await E.decode(it.bytes, lib && lib.enc);
+      it.player = await AcsSticker.load(it.bytes, lib && lib.player);
+      it.status = 'ready';
+    } catch (e) { it.status = 'failed'; it.errors = [e.message]; }
+    drawThumb(it);
+  }
+
+  async function addLottie(f, group) {
+    const it = newItem(baseName(f.name), group || 'Your stickers');
+    it.kind = 'lottie'; it.source = f.data; it.sourceName = f.name.replace(/^.*[\\/]/, ''); it.isTgs = f.kind === 'tgs';
+    await convert(it, false);
+    return it;
+  }
+
+  async function convert(it, lenient) {
+    it.status = 'busy'; renderShelf();
+    try {
+      const r = await E.fromFile(it.source, { lenient });
+      it.ir = r.sticker; it.warnings = r.warnings; it.errors = []; it.lenient = lenient;
+      it.bytes = await E.encode(it.ir);
+      it.player = await AcsSticker.load(it.bytes);
+      it.tgsSize = it.isTgs ? it.source.length : (await E.gzip(it.source)).length;
+      it.status = 'ready';
+    } catch (e) {
+      it.warnings = e.warnings || [];
+      if (e.errors) { it.status = 'needs-ok'; it.errors = e.errors; }
+      else { it.status = 'failed'; it.errors = [/JSON|Unexpected token/.test(e.message) ? 'This file is not valid JSON.' : e.message]; }
+    }
+    drawThumb(it);
+  }
+
+  // --- the shelf --------------------------------------------------------------------------------
+  function drawThumb(it) {
+    const c = it.thumb || (it.thumb = document.createElement('canvas'));
+    const px = Math.round(84 * Math.min(2, devicePixelRatio || 1));
+    c.width = c.height = px;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, px, px);
+    if (it.player) drawFit(ctx, it.player, it.player.restingFrame, px, px);
+  }
+
+  function drawFit(ctx, p, f, w, h) {
+    const k = Math.min(w / p.width, h / p.height);
+    ctx.save();
+    ctx.translate((w - p.width * k) / 2, (h - p.height * k) / 2);
+    p.draw(ctx, f, p.width * k);
+    ctx.restore();
+  }
+
+  function renderShelf() {
+    const groups = [];
+    for (const it of state.items) {
+      let g = groups.find(g => g.name === it.group);
+      if (!g) groups.push(g = { name: it.group, items: [] });
+      g.items.push(it);
+    }
+    const root = $('#groups');
+    root.textContent = '';
+    for (const g of groups) {
+      const ready = g.items.filter(i => i.status === 'ready');
+      const el = document.createElement('div');
+      el.className = 'group';
+      el.innerHTML = `<div class="group-head"><h3>${esc(g.name)} <span>· ${g.items.length}</span></h3><div class="group-actions">
+        <button class="btn small" type="button" data-act="pack" ${ready.length ? '' : 'disabled'} title="One shared library (.acsl) and each sticker, in a .zip">Save as pack</button>
+        <button class="btn small" type="button" data-act="solo" ${ready.length ? '' : 'disabled'} title="Every sticker as a standalone .acs, in a .zip">Save each</button></div></div>
+        <div class="tiles"></div>`;
+      el.querySelector('[data-act=pack]').onclick = () => savePack(g.name, ready);
+      el.querySelector('[data-act=solo]').onclick = () => saveEach(g.name, ready);
+      const tiles = el.querySelector('.tiles');
+      for (const it of g.items) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'tile';
+        b.setAttribute('aria-current', state.sel === it ? 'true' : 'false');
+        if (!it.thumb) drawThumb(it);
+        b.appendChild(it.thumb);
+        const size = it.status === 'ready' ? kb(it.bytes.length) : it.status === 'busy' ? 'Converting' : it.status === 'library' ? 'Needs its pack' : it.status === 'needs-ok' ? 'Needs your OK' : 'Can’t open';
+        b.insertAdjacentHTML('beforeend', `<span class="nm">${esc(it.name)}</span><span class="mt">${esc(size)}</span>`);
+        const badge = it.status === 'failed' ? ['bad', '!'] : it.status === 'needs-ok' || it.status === 'library' ? ['warn', '!']
+          : it.status === 'busy' ? ['busy', '…'] : it.warnings.length && it.lenient ? ['warn', String(it.warnings.length)] : null;
+        if (badge) b.insertAdjacentHTML('beforeend', `<span class="badge ${badge[0]}" aria-hidden="true">${badge[1]}</span>`);
+        b.onclick = () => select(it);
+        tiles.appendChild(b);
+      }
+      root.appendChild(el);
+    }
+    const n = state.items.length;
+    $('#shelfCount').textContent = n ? `${n} sticker${n === 1 ? '' : 's'}` : '';
+  }
+
+  // --- the stage --------------------------------------------------------------------------------
+  const view = $('#view'), vctx = view.getContext('2d'), stage = $('#stage');
+  function sizeView() {
+    const r = stage.getBoundingClientRect(), dpr = Math.min(3, devicePixelRatio || 1);
+    view.width = Math.max(1, Math.round(r.width * dpr)); view.height = Math.max(1, Math.round(r.height * dpr));
+  }
+  new ResizeObserver(sizeView).observe(stage);
+
+  function select(it) {
+    state.sel = it;
+    state.frame = it.player ? (state.playing ? 0 : it.player.restingFrame) : 0;
+    state.start = performance.now();
+    renderShelf(); renderInspector(); renderTimeline();
+  }
+
+  function setPlaying(on) {
+    const p = state.sel && state.sel.player;
+    state.playing = on;
+    if (on && p) state.start = performance.now() - (state.frame < p.frames ? state.frame : p.loop) / p.fps * 1000;
+    $('#icPause').hidden = !on; $('#icPlay').hidden = on;
+    $('#playBtn').setAttribute('aria-label', on ? 'Pause' : 'Play');
+  }
+
+  function tick(now) {
+    const it = state.sel, p = it && it.player;
+    const empty = $('#stageEmpty');
+    if (p && it.status === 'ready') {
+      empty.hidden = true;
+      if (state.playing) state.frame = p.frameAt((now - state.start) / 1000);
+      vctx.setTransform(1, 0, 0, 1, 0, 0);
+      vctx.clearRect(0, 0, view.width, view.height);
+      const pad = view.width * 0.04;
+      vctx.translate(pad, pad);
+      drawFit(vctx, p, state.frame, view.width - 2 * pad, view.height - 2 * pad);
+      $('#frameNo').textContent = Math.floor(state.frame);
+      $('#seconds').textContent = (state.frame / p.fps).toFixed(2) + ' s';
+      $('#tlHead').style.left = (100 * state.frame / Math.max(1, p.frames - 1)) + '%';
+    } else {
+      empty.hidden = false;
+      vctx.clearRect(0, 0, view.width, view.height);
+      const msg = !it ? ['Opening the packs', ''] : it.status === 'busy' ? ['Converting…', it.name]
+        : it.status === 'needs-ok' ? ['Not converted yet', 'This file uses things ACS cannot draw. The details are on the right.']
+        : it.status === 'library' ? ['This sticker belongs to a pack', 'Open its pack library (.acsl) to see it.']
+        : ['Can’t open this file', it.errors[0] || ''];
+      $('#emptyTitle').textContent = msg[0]; $('#emptyText').textContent = msg[1];
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function renderTimeline() {
+    const p = state.sel && state.sel.player, track = $('#track');
+    track.style.visibility = p ? 'visible' : 'hidden';
+    $('#tlScale').textContent = '';
+    if (!p) { $('#frameCount').textContent = '0'; return; }
+    $('#frameCount').textContent = p.frames;
+    const at = f => (100 * f / Math.max(1, p.frames - 1)) + '%';
+    const loop = Math.min(p.loop, p.frames);
+    $('#tlIntro').style.width = at(loop);
+    $('#tlIntro').hidden = loop <= 0;
+    $('#tlIntro').textContent = loop >= p.frames ? 'Plays once, then holds its last frame' : 'Intro, plays once';
+    $('#tlLoop').style.left = at(loop);
+    $('#tlLoop').hidden = loop >= p.frames;
+    $('#tlLoop').querySelector('span').textContent = loop === 0 ? 'Loops from the start' : 'Loops';
+    const mark = $('#tlMark');
+    mark.style.left = at(loop);
+    mark.setAttribute('aria-valuemax', p.frames);
+    mark.setAttribute('aria-valuenow', loop);
+    mark.setAttribute('aria-valuetext', loop >= p.frames ? 'no loop' : `loop from frame ${loop}`);
+    const secs = (p.frames - 1) / p.fps, step = secs > 8 ? 2 : secs > 0.9 ? 1 : 0.25;
+    for (let s = 0; s <= secs + 1e-6; s += step) {
+      const sp = document.createElement('span');
+      sp.style.left = (100 * s / secs) + '%';
+      sp.textContent = `${+s.toFixed(2)} s`;
+      $('#tlScale').appendChild(sp);
+    }
+  }
+
+  function setLoop(it, loop) {
+    const p = it.player;
+    loop = Math.max(0, Math.min(p.frames, Math.round(loop)));
+    if (loop === p.loop) return;
+    p.loop = loop; it.ir.loop = loop;
+    it.bytes[8] = loop & 255; it.bytes[9] = loop >> 8;     // the loop lives in the header: bytes 8 and 9
+    it.solo = null;
+    renderTimeline(); renderInspector();
+  }
+
+  // scrubbing and the loop marker
+  const track = $('#track'), mark = $('#tlMark');
+  const frameAtX = x => { const r = track.getBoundingClientRect(), p = state.sel.player; return Math.max(0, Math.min(1, (x - r.left) / r.width)) * (p.frames - 1); };
+  let drag = null;
+  track.addEventListener('pointerdown', e => {
+    const p = state.sel && state.sel.player;
+    if (!p) return;
+    drag = e.target === mark ? 'loop' : 'scrub';
+    track.setPointerCapture(e.pointerId);
+    if (drag === 'scrub') { setPlaying(false); state.frame = frameAtX(e.clientX); }
+    e.preventDefault();
+  });
+  track.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const f = frameAtX(e.clientX);
+    if (drag === 'scrub') state.frame = f;
+    else setLoop(state.sel, f >= state.sel.player.frames - 1.5 ? state.sel.player.frames : f);
+  });
+  const endDrag = () => { drag = null; };
+  track.addEventListener('pointerup', endDrag);
+  track.addEventListener('pointercancel', endDrag);
+  mark.addEventListener('keydown', e => {
+    const it = state.sel, p = it && it.player;
+    if (!p) return;
+    const d = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1, PageDown: -p.fps, PageUp: p.fps }[e.key];
+    if (d) { setLoop(it, p.loop + (e.shiftKey ? d * 10 : d)); e.preventDefault(); }
+    if (e.key === 'Home') { setLoop(it, 0); e.preventDefault(); }
+    if (e.key === 'End') { setLoop(it, p.frames); e.preventDefault(); }
+  });
+
+  $('#playBtn').onclick = () => setPlaying(!state.playing);
+  $('#replayBtn').onclick = () => { state.frame = 0; setPlaying(true); state.start = performance.now(); };
+  document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+    stage.dataset.bg = b.dataset.bg;
+    document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  });
+  document.addEventListener('keydown', e => {
+    if (e.target.closest('input, button, [role=slider]')) return;
+    const p = state.sel && state.sel.player;
+    if (!p) return;
+    if (e.key === ' ') { setPlaying(!state.playing); e.preventDefault(); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      setPlaying(false);
+      state.frame = Math.max(0, Math.min(p.frames - 1, Math.round(state.frame) + (e.key === 'ArrowLeft' ? -1 : 1)));
+      e.preventDefault();
+    }
+  });
+
+  // --- the inspector -----------------------------------------------------------------------------
+  function headerCells(b) {
+    const u16 = i => b[i] | (b[i + 1] << 8), flags = b[4];
+    const cells = [
+      [[0, 1, 2], 'ACS'], [[3], `version ${b[3]}`],
+      [[4], [flags & 1 ? 'deflated' : 'raw', flags & 2 ? 'in a pack' : 'standalone'].join(', ')],
+      [[5], `${b[5]} fps`], [[6, 7], `${u16(6)} frames`], [[8, 9], u16(8) >= u16(6) ? 'no loop' : `loop from ${u16(8)}`],
+      [[10, 11], `${u16(10)} wide`], [[12, 13], `${u16(12)} high`],
+    ];
+    if (flags & 2) cells.push([[14, 15, 16, 17], 'pack library id']);
+    const start = flags & 2 ? 18 : 14;
+    return cells.map(([ix, label]) => `<div class="byte"><code>${ix.map(i => hex(b[i])).join(' ')}</code><span>${esc(label)}</span></div>`).join('') +
+      `<div class="byte body"><code>+ ${(b.length - start).toLocaleString('en')} B</code><span>shapes, paints, tracks</span></div>`;
+  }
+
+  async function soloBytes(it) {
+    if (!it.lib) return it.bytes;
+    if (!it.solo) it.solo = await E.encode(it.ir);
+    return it.solo;
+  }
+
+  async function renderInspector() {
+    const it = state.sel, box = $('#inspector');
+    if (!it) return;
+    const from = it.kind === 'lottie' ? `Made from ${it.sourceName}` : it.lib ? `From the ${it.lib.name} pack` : 'ACS sticker';
+    let html = `<div class="ins-sec ins-head"><p class="eyebrow">${esc(from)}</p><h2>${esc(it.name)}</h2></div>`;
+    if (it.status === 'needs-ok') {
+      html += `<div class="ins-sec"><div class="callout warn"><h3>ACS can’t draw everything in this file</h3><ul>${it.errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul>
+        <p>Convert it anyway and only those parts are left out. Everything else is converted exactly.</p>
+        <div><button class="btn primary" type="button" id="lenientBtn">Convert without them</button></div></div></div>`;
+    } else if (it.status === 'library') {
+      html += `<div class="ins-sec"><div class="callout info"><h3>Needs its pack library</h3><p>This sticker shares its drawing with the rest of its pack. Open the pack’s <b>.acsl</b> file to play it and to save it as a standalone sticker.</p></div></div>`;
+    } else if (it.status === 'failed') {
+      html += `<div class="ins-sec"><div class="callout bad"><h3>Can’t open this file</h3><p>${esc(it.errors[0] || 'Unknown error')}</p></div></div>`;
+    } else if (it.status === 'busy') {
+      html += `<div class="ins-sec"><p class="fine">Converting…</p></div>`;
+    } else {
+      const p = it.player, solo = await soloBytes(it);
+      if (state.sel !== it) return;
+      const st = E.stats(it.ir), loopText = p.loop >= p.frames ? 'Plays once, then holds its last frame'
+        : p.loop === 0 ? 'Loops from the start' : `Intro 0–${p.loop}, then loops ${p.loop}–${p.frames}`;
+      const sizes = [];
+      if (it.lib) sizes.push([kb(it.bytes.length), 'in its pack', true], [kb(solo.length), 'on its own']);
+      else sizes.push([kb(it.bytes.length), '.acs', true]);
+      if (it.kind === 'lottie') sizes.push([kb(it.tgsSize), it.isTgs ? 'the .tgs' : 'as .tgs (gzip)']);
+      const ratio = it.kind === 'lottie' ? it.tgsSize / it.bytes.length : 0;
+      html += `<div class="ins-sec"><div class="sizes">${sizes.map(([n, c, lead]) => `<div class="size"><span class="num${lead ? ' lead' : ''}">${n}</span><span class="cap">${c}</span></div>`).join('')}</div>
+        ${ratio ? `<p class="ratio">${ratio >= 1 ? `<b>${ratio.toFixed(1)}× smaller</b> than the same animation as .tgs` : `${(1 / ratio).toFixed(1)}× the size of the .tgs`}</p>` : ''}</div>
+        <div class="ins-sec"><p class="eyebrow">The file’s header</p><div class="bytes" aria-label="Header bytes">${headerCells(it.bytes)}</div></div>
+        <div class="ins-sec"><dl class="facts">
+          <dt>Size</dt><dd>${p.width} × ${p.height} px</dd>
+          <dt>Length</dt><dd>${p.frames} frames at ${p.fps} fps, ${(p.frames / p.fps).toFixed(2)} s</dd>
+          <dt>Playback</dt><dd>${esc(loopText)}</dd>
+          <dt>Drawing</dt><dd>${st.shapes} shapes in ${st.groups} groups, ${st.paths} paths, ${st.paints} paints</dd>
+          <dt>Motion</dt><dd>${st.tracks} tracks, ${st.keys} keys</dd>
+          ${it.lib ? `<dt>Pack</dt><dd>Shares ${kb(it.lib.bytes.length)} of drawing with its pack</dd>` : ''}
+        </dl></div>`;
+      if (it.warnings.length) html += `<div class="ins-sec"><p class="eyebrow">${it.lenient ? 'Left out' : 'Notes'}</p><ul class="notes">${it.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>`;
+      const zipped = state.downloads ? ' <span class="fine">(as .zip here)</span>' : '';
+      html += `<div class="ins-sec actions">
+        <button class="btn primary" type="button" id="saveAcs">Save ${esc(it.name)}.acs${zipped}</button>
+        <div class="row"><button class="btn" type="button" id="savePng">Save frame (PNG)</button><button class="btn" type="button" id="saveVideo">Save video (WebM)</button></div>
+        <p class="fine">The .acs is standalone: it plays without a pack library. Alline’s players are design/stickers/acs.js and the Android app’s Acs.kt.</p></div>`;
+    }
+    box.innerHTML = `<div class="card">${html}</div>`;
+    const on = (id, fn) => { const el = box.querySelector('#' + id); if (el) el.onclick = fn; };
+    on('lenientBtn', async () => { await convert(it, true); renderShelf(); select(it); });
+    on('saveAcs', async () => save(`${it.name}.acs`, await soloBytes(it)));
+    on('savePng', () => savePng(it));
+    on('saveVideo', () => saveVideo(it));
+  }
+
+  // --- saving stickers -----------------------------------------------------------------------------
+  function savePng(it) {
+    const p = it.player, k = 512 / Math.max(p.width, p.height), c = document.createElement('canvas');
+    c.width = Math.round(p.width * k); c.height = Math.round(p.height * k);
+    p.draw(c.getContext('2d'), state.frame, c.width);
+    c.toBlob(b => save(`${it.name}-frame${Math.floor(state.frame)}.png`, b), 'image/png');
+  }
+
+  let recording = false;
+  async function saveVideo(it) {
+    if (recording) return;
+    const types = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    const type = window.MediaRecorder && types.find(t => MediaRecorder.isTypeSupported(t));
+    const p = it.player, k = 512 / Math.max(p.width, p.height), c = document.createElement('canvas');
+    if (!type || !c.captureStream) { toast('This browser can’t record video'); return; }
+    c.width = Math.round(p.width * k); c.height = Math.round(p.height * k);
+    const ctx = c.getContext('2d'), bg = stage.dataset.bg, fill = getComputedStyle(document.documentElement).getPropertyValue(bg === 'light' ? '--stage-light' : '--stage-dark').trim();
+    const rec = new MediaRecorder(c.captureStream(p.fps), { mimeType: type, videoBitsPerSecond: 2500000 }), chunks = [];
+    rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    const stopped = new Promise(r => { rec.onstop = r; });
+    const btn = $('#saveVideo');
+    recording = true;
+    rec.start();
+    const t0 = performance.now(), dur = p.frames / p.fps * 1000;
+    await new Promise(done => {
+      const frame = now => {
+        const t = now - t0;
+        ctx.clearRect(0, 0, c.width, c.height);
+        if (bg !== 'checker') { ctx.fillStyle = fill; ctx.fillRect(0, 0, c.width, c.height); }
+        p.draw(ctx, Math.min(p.frames - 1, t / 1000 * p.fps), c.width);
+        if (btn && state.sel === it) btn.textContent = `Recording ${(Math.min(t, dur) / 1000).toFixed(1)} s`;
+        if (t < dur) requestAnimationFrame(frame); else done();
+      };
+      requestAnimationFrame(frame);
+    });
+    rec.stop();
+    await stopped;
+    recording = false;
+    if (btn && state.sel === it) btn.textContent = 'Save video (WebM)';
+    save(`${it.name}.webm`, new Blob(chunks, { type: 'video/webm' }));
+  }
+
+  const fileName = s => s.replace(/[\\/:*?"<>|]+/g, '-').trim() || 'stickers';
+  async function savePack(group, items) {
+    if (!items.length) return;
+    const lib = E.buildLibrary(items.map(i => i.ir)), files = [{ name: 'pack.acsl', data: await lib.bytes() }];
+    for (const it of items) files.push({ name: `${it.name}.acs`, data: await E.encode(it.ir, { library: lib }) });
+    const total = files.reduce((s, f) => s + f.data.length, 0);
+    await save(`${fileName(group)}.zip`, zip(dedupe(files)));
+    toast(`Pack of ${items.length}: ${kb(total)} with its library`);
+  }
+  async function saveEach(group, items) {
+    if (!items.length) return;
+    const files = [];
+    for (const it of items) files.push({ name: `${it.name}.acs`, data: await soloBytes(it) });
+    await save(`${fileName(group)} (standalone).zip`, zip(dedupe(files)));
+  }
+  function dedupe(files) {
+    const seen = new Map();
+    return files.map(f => {
+      const n = seen.get(f.name) || 0;
+      seen.set(f.name, n + 1);
+      return n ? { name: f.name.replace(/(\.[^.]+)$/, ` (${n + 1})$1`), data: f.data } : f;
+    });
+  }
+
+  $('#saveStudio').onclick = async () => {
+    try {
+      const r = await fetch('acs-studio.html');
+      if (!r.ok) throw new Error();
+      save('acs-studio.html', await r.blob());
+    } catch (e) { toast('The offline copy isn’t available here'); }
+  };
+
+  // --- opening files ---------------------------------------------------------------------------------
+  const input = $('#fileInput');
+  $('#openBtn').onclick = $('#openBtn2').onclick = () => input.click();
+  input.onchange = async () => {
+    const files = await Promise.all([...input.files].map(async f => ({ name: f.name, data: new Uint8Array(await f.arrayBuffer()) })));
+    input.value = '';
+    ingest(files);
+  };
+  let dragDepth = 0;
+  addEventListener('dragenter', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { dragDepth++; $('#dropOverlay').hidden = false; e.preventDefault(); } });
+  addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; $('#dropOverlay').hidden = true; } });
+  addEventListener('dragover', e => e.preventDefault());
+  addEventListener('drop', async e => {
+    e.preventDefault(); dragDepth = 0; $('#dropOverlay').hidden = true;
+    const files = await Promise.all([...(e.dataTransfer?.files || [])].map(async f => ({ name: f.name, data: new Uint8Array(await f.arrayBuffer()) })));
+    if (files.length) ingest(files);
+  });
+
+  // --- start: the animated emoji and the Alline owl pack ---------------------------------------------------
+  async function start() {
+    setPlaying(state.playing);
+    requestAnimationFrame(tick);
+    const packs = [[window.EMOJI_PACK, 'Animated emoji'], [window.OWL_PACK, 'Alline owl']].filter(([p]) => p);
+    if (!packs.length) { renderInspector(); return; }
+    for (const [pack, group] of packs) {
+      await addLibrary(fromB64(pack.library), group);
+      for (const [name, b64] of pack.stickers) await addAcs(fromB64(b64), name, group);
+    }
+    renderShelf();
+    const first = state.items.find(i => i.name === 'wave') || state.items[0];
+    if (first) select(first);
+    const logo = $('#logo'), lctx = logo.getContext('2d');
+    if (first && first.player) drawFit(lctx, first.player, first.player.restingFrame, logo.width, logo.height);
+  }
+  start();
+})();
+</script>

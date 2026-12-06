@@ -1,0 +1,660 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Inter; src: url('%%FONT%%') format('woff2'); font-weight: 300 800; }
+  html, body { margin: 0; background: #06070C; overflow: hidden; }
+  * { box-sizing: border-box; }
+  #stage { position: relative; overflow: hidden; font-family: Inter, sans-serif; color: #F0F2F6;
+           -webkit-font-smoothing: antialiased; font-feature-settings: 'cv11' 1; }
+  .abs { position: absolute; left: 0; top: 0; }
+  #bg { position: absolute; inset: 0; background: linear-gradient(180deg, #0A0E1A 0%, #06070C 58%, #040509 100%); }
+  .glow { position: absolute; border-radius: 50%; pointer-events: none; }
+  #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); }
+  #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #fx { position: absolute; inset: 0; }
+
+  /* Headlines: centred, Inter, tight like Apple's */
+  .hl { position: absolute; left: 0; width: 100%; text-align: center; white-space: nowrap; }
+  .hl .w { display: inline-block; white-space: pre; }
+
+  /* ---- Phone ---- */
+  .phone { position: absolute; transform-origin: 50% 60%; }
+  .phone .rim { position: absolute; inset: 0; border-radius: var(--r0);
+    background: linear-gradient(140deg, #4a4e57 0%, #1b1d22 18%, #0b0c0f 45%, #16181c 75%, #3c3f46 100%);
+    box-shadow: 0 60px 120px -30px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.05); }
+  .phone .bezel { position: absolute; inset: 3px; border-radius: var(--r1); background: #030305; }
+  .phone .screenwrap { position: absolute; border-radius: var(--r2); overflow: hidden; }
+  .phone .glass { position: absolute; inset: 0; border-radius: var(--r2); pointer-events: none;
+    background: linear-gradient(115deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 28%, rgba(255,255,255,0) 70%, rgba(255,255,255,.03) 100%); }
+
+  /* Screen content is built in dp (1 unit = 1 dp) and zoomed to size. */
+  .screen { position: absolute; left: 0; top: 0; width: 385.7px; height: 835.7px;
+            background: linear-gradient(180deg, #06070C, #0B0E18); color: #fff; }
+  .sb { position: absolute; left: 0; top: 0; width: 100%; height: 33px; font-size: 14px; font-weight: 600; }
+  .sb .time { position: absolute; left: 24px; top: 9px; letter-spacing: -.01em; }
+  .sb .icons { position: absolute; right: 22px; top: 10px; display: flex; gap: 6px; align-items: center; }
+  .sb .hole { position: absolute; left: 50%; top: 9px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%;
+              background: #000; box-shadow: 0 0 0 1.5px #0d0e12; }
+  .hdr { position: absolute; left: 12px; top: 43px; right: 16px; height: 40px; display: flex; align-items: center; }
+  .close { width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,.06);
+           display: flex; align-items: center; justify-content: center; flex: none; }
+  .ttl { margin-left: 12px; line-height: 1.2; }
+  .ttl .t { font-size: 18px; font-weight: 700; }
+  .ttl .s { font-size: 12px; color: rgba(255,255,255,.5); white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+  .ttl .dot { width: 6px; height: 6px; border-radius: 3px; background: #23C965; }
+  .chips { position: absolute; left: 12px; top: 93px; display: flex; gap: 8px; }
+  .chip { position: relative; border-radius: 16px; padding: 8px 14px; font-size: 13px; line-height: 15.6px; white-space: nowrap;
+          background: rgba(255,255,255,.07); color: rgba(255,255,255,.7); }
+  .chip .sel { position: absolute; inset: 0; border-radius: 16px; background: #007AFF; }
+  .chip span { position: relative; }
+  .blurb { position: absolute; left: 16px; top: 132px; font-size: 11.5px; color: rgba(255,255,255,.4); }
+  .wave { position: absolute; left: 24px; top: 153px; width: 337.7px; height: 22px; }
+  .wave i { position: absolute; top: 0; background: #007AFF; }
+  .empty { position: absolute; left: 0; right: 0; top: 179px; bottom: 72px; display: flex; flex-direction: column;
+           align-items: center; justify-content: center; padding: 40px; text-align: center; }
+  .empty .a { font-size: 14px; color: rgba(255,255,255,.42); }
+  .empty .b { font-size: 12.5px; color: rgba(255,255,255,.3); margin-top: 6px; }
+  .thread { position: absolute; left: 16px; right: 16px; top: 191px; }
+  .row { display: flex; margin-bottom: 8px; }
+  .row.me { justify-content: flex-end; }
+  .bub { max-width: 280px; border-radius: 18px; padding: 9px 14px; font-size: 15px; line-height: 20px; color: #fff; white-space: nowrap; }
+  .me .bub { background: #007AFF; }
+  .them .bub { background: #15171F; }
+  .composer { position: absolute; left: 12px; right: 12px; bottom: 27px; height: 48px; display: flex; align-items: center; }
+  .field { flex: 1; height: 44px; border-radius: 22px; background: rgba(255,255,255,.07); padding: 12px 16px;
+           font-size: 15px; line-height: 20px; white-space: nowrap; overflow: hidden; position: relative; }
+  .field .ph { color: rgba(255,255,255,.35); position: absolute; left: 16px; top: 12px; }
+  .field .tx { color: #fff; }
+  .field .caret { display: inline-block; width: 1.6px; height: 18px; background: #007AFF; vertical-align: -3px; margin-left: 1px; }
+  .send { width: 48px; height: 48px; border-radius: 24px; margin-left: 10px; flex: none;
+          display: flex; align-items: center; justify-content: center; }
+  .home { position: absolute; left: 50%; bottom: 6px; width: 135px; height: 4px; margin-left: -67.5px; border-radius: 2px; background: rgba(255,255,255,.5); }
+
+  /* Ghost: the message in flight between phones */
+  #ghost { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: 18px; padding: 9px 14px;
+           font-size: 15px; line-height: 20px; white-space: nowrap; background: #007AFF; color: #fff; }
+  .trail { position: absolute; left: 0; top: 0; border-radius: 50%; background: #3A97FF; }
+
+  /* Lockup, signal glyph, end card */
+  #signal, #antenna { position: absolute; left: 0; top: 0; }
+  #lockText { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 700; letter-spacing: -.035em; }
+  #endcard { position: absolute; inset: 0; }
+  #logo { position: absolute; }
+  #logoSweep { position: absolute; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+  #tagline, #url { position: absolute; left: 0; width: 100%; text-align: center; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="glowA" class="glow"></div>
+  <div id="glowB" class="glow"></div>
+  <div id="world"></div>
+  <div id="fx"></div>
+  <div id="endcard"></div>
+  <div id="vignette"></div>
+</div>
+<script>
+const ICONS = %%ICONS%%;
+const LOGO = '%%LOGO%%';
+
+// ------------------------------------------------------------------ easing
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const P = (t, a, d) => clamp((t - a) / d);
+const eOut = u => 1 - Math.pow(1 - u, 3);
+const eOut5 = u => 1 - Math.pow(1 - u, 5);
+const eIn = u => u * u * u;
+const eIO = u => (u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+const spring = u => (u <= 0 ? 0 : u >= 1 ? 1 : 1 - Math.exp(-6.5 * u) * Math.cos(8.8 * u));
+const mix = (a, b, u) => a + (b - a) * u;
+const B = 60 / 84, BAR = 4 * B;                      // 84 BPM, the music's grid
+const bar = n => n * BAR;
+
+// ------------------------------------------------------------------ formats
+const FORMATS = {
+  tiktok:  { W: 1080, H: 1920, hlY: 390, hlSize: 86, subSize: 44, phoneW: 460, gap: 50, phoneTop: 610,
+             sigSize: 440, sigY: 790, noSigY: 1085, antBig: 440, antSmall: 176, lockSize: 78, lockY: 900, lockSubY: 1030,
+             logoW: 0.62, typeZoom: 1.55, soundZoom: 1.12, soundCy: 0.35, lift: 560 },
+  youtube: { W: 1920, H: 1080, hlY: 104, hlSize: 66, subSize: 34, phoneW: 386, gap: 120, phoneTop: 248,
+             sigSize: 360, sigY: 430, noSigY: 700, antBig: 360, antSmall: 160, lockSize: 96, lockY: 500, lockSubY: 630,
+             logoW: 0.36, typeZoom: 1.75, soundZoom: 1.05, soundCy: 0.4, lift: 400 },
+};
+const DP_W = 385.7, DP_H = 835.7;
+
+// ------------------------------------------------------------------ timeline (s)
+const T = {
+  sigIn: 0.2, drops: [bar(0) + 1.5 * B, bar(0) + 2 * B, bar(0) + 2.5 * B, bar(0) + 3 * B],
+  noSignal: bar(1), s1Out: bar(1) + 2.5 * B,
+  antIn: 5.0, lockup: bar(2), lockSub: bar(2) + 1.5 * B, s2Out: bar(3) - 0.4,
+  phonesIn: bar(3), twoPhones: bar(3) + B, connecting: bar(3) + 1.75 * B, connected: bar(3) + 2.5 * B, s3Out: bar(4) - 0.25,
+  zoomIn: bar(4), typeA: [bar(4) + 0.75 * B, bar(4) + 2.35 * B], zoomOut: bar(4) + 2.45 * B,
+  sendA: bar(5) - B, landB: bar(5), p2p: bar(5) - B, directly: bar(5),
+  typeB: [bar(5) + B, bar(5) + 2.1 * B], sendB: bar(5) + 2.25 * B, landA: bar(5) + 3.25 * B, s4Out: bar(6) - 0.2,
+  soundA: bar(6), soundB: bar(6) + 0.15, together: [bar(6) + 0.5 * B, bar(6) + 1.6 * B],
+  typeHere: [bar(6) + 1.7 * B, bar(6) + 2.3 * B], sendHere: bar(6) + 2.5 * B, landHere: bar(7),
+  sameRoom: bar(7) + 0.5 * B, s5Out: bar(7) + 2 * B,
+  recap: bar(8), builtIn: bar(8) + 2 * B, s6Out: bar(9) - 0.35,
+  end: bar(9), musicEnd: bar(10), DUR: 30.0,
+};
+
+// ------------------------------------------------------------------ helpers
+let F, W, H, S;       // format, stage size, px per dp on screen
+const $ = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
+const svgIcon = (name, size, color, extra = '') => {
+  const ic = ICONS[name];
+  return `<svg width="${size}" height="${size}" viewBox="${ic.viewBox}" ${extra}>${ic.paths.map(p => `<path d="${p}" fill="${color}"/>`).join('')}</svg>`;
+};
+function style(el, o) { for (const k in o) el.style[k] = o[k]; }
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+function typing(text, t0, t1, seed) {
+  const r = rng(seed); const n = text.length; const w = [];
+  for (let i = 0; i < n; i++) w.push(0.6 + r() * 0.8 + (text[i] === ' ' ? 0.5 : 0));
+  const sum = w.reduce((a, b) => a + b, 0); let acc = t0; const times = [];
+  for (let i = 0; i < n; i++) { times.push(acc); acc += (t1 - t0) * w[i] / sum; }
+  return times;
+}
+const typed = (text, times, t) => text.slice(0, times.filter(x => x <= t).length);
+
+// ------------------------------------------------------------------ headlines
+const HL = [];
+function headline(text, tin, tout, y, size, opts = {}) {
+  const el = $('div', 'hl', document.getElementById('stage'));
+  el.style.top = (y - size * 0.62) + 'px';
+  el.style.fontSize = size + 'px';
+  el.style.fontWeight = opts.weight || 700;
+  el.style.letterSpacing = opts.weight === 600 ? '-0.02em' : '-0.04em';
+  el.style.color = opts.color || '#F0F2F6';
+  el.style.lineHeight = '1.24';
+  const words = text.split(' ').map((w, i, a) => $('span', 'w', el, w + (i < a.length - 1 ? ' ' : '')));
+  if (opts.accentLast) words[words.length - 1].style.color = '#3A97FF';
+  HL.push({ el, words, tin, tout, stagger: opts.stagger ?? 0.06, rise: opts.rise ?? 0.32 });
+  return el;
+}
+function drawHeadlines(t) {
+  for (const h of HL) {
+    if (t < h.tin - 0.01 || t > h.tout + 0.5) { h.el.style.visibility = 'hidden'; continue; }
+    h.el.style.visibility = 'visible';
+    const vOut = eIO(P(t, h.tout, 0.38));
+    h.words.forEach((w, i) => {
+      const u = eOut5(P(t, h.tin + i * h.stagger, 0.62));
+      const o = u * (1 - vOut);
+      const y = (1 - u) * h.rise - vOut * 0.18;
+      const blur = (1 - u) * 16 + vOut * 12;
+      w.style.opacity = o.toFixed(3);
+      w.style.transform = `translateY(${y}em) scale(${(0.96 + 0.04 * u) * (1 - 0.04 * vOut)})`;
+      w.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : 'none';
+    });
+  }
+}
+
+// ------------------------------------------------------------------ phone
+function makePhone(id, peer) {
+  const pw = F.phoneW, bez = 11;
+  const sw = pw - 2 * bez; S = sw / DP_W;
+  const sh = DP_H * S, ph = sh + 2 * bez;
+  const el = $('div', 'phone', document.getElementById('world'));
+  style(el, { width: pw + 'px', height: ph + 'px' });
+  el.style.setProperty('--r0', (pw * 0.13) + 'px');
+  el.style.setProperty('--r1', (pw * 0.125) + 'px');
+  el.style.setProperty('--r2', (pw * 0.11) + 'px');
+  $('div', 'rim', el); $('div', 'bezel', el);
+  const wrap = $('div', 'screenwrap', el);
+  style(wrap, { left: bez + 'px', top: bez + 'px', width: sw + 'px', height: sh + 'px' });
+  const sc = $('div', 'screen', wrap); sc.style.zoom = S;
+  $('div', 'glass', wrap);
+
+  const sb = $('div', 'sb', sc);
+  $('div', 'hole', sb);
+  // Promote-safe cut: no imitation system status bar and no close button,
+  // the kind of non-functional UI TikTok's review rejects.
+  if (!SAFE) $('div', 'time', sb, '9:41');
+  if (!SAFE) $('div', 'icons', sb,
+    `<svg width="13" height="13" viewBox="0 0 24 24"><path fill="#fff" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>` +
+    svgIcon('Battery', 22, '#fff'));
+
+  const hdr = $('div', 'hdr', sc);
+  if (!SAFE) $('div', 'close', hdr, svgIcon('Xmark', 20, 'rgba(255,255,255,.85)'));
+  const ttl = $('div', 'ttl', hdr);
+  if (SAFE) ttl.style.marginLeft = '4px';
+  $('div', 't', ttl, 'Nearby');
+  const st = $('div', 's', ttl);
+  const dot = $('span', 'dot', st); const stx = $('span', '', st);
+
+  const chips = $('div', 'chips', sc);
+  const chipEls = {};
+  for (const [k, label] of [['sound', 'Sound'], ['bt', 'Bluetooth'], ['wd', 'Wi‑Fi Direct'], ['nearby', 'Nearby']]) {
+    const c = $('div', 'chip', chips); const sel = $('div', 'sel', c); const sp = $('span', '', c, label);
+    chipEls[k] = { c, sel, sp };
+  }
+  const blurb = $('div', 'blurb', sc);
+  const wave = $('div', 'wave', sc);
+  const bars = [];
+  const gap = 337.7 / 28;
+  for (let i = 0; i < 28; i++) { const b = $('i', '', wave); style(b, { left: (i * gap + gap / 2 - gap * 0.2) + 'px', width: (gap * 0.4) + 'px' }); bars.push(b); }
+  const empty = $('div', 'empty', sc);
+  $('div', 'a', empty, 'Send messages with no internet.');
+  const hint = $('div', 'b', empty);
+  const threads = { nearby: $('div', 'thread', sc), sound: $('div', 'thread', sc) };
+  const comp = $('div', 'composer', sc);
+  const field = $('div', 'field', comp);
+  const ph_ = $('div', 'ph', field, 'Message…');
+  const tx = $('span', 'tx', field); const caret = $('span', 'caret', field);
+  const send = $('div', 'send', comp);
+  $('div', 'home', sc);
+  return { el, pw, ph, bez, sw, sh, sc, dot, stx, chipEls, blurb, bars, empty, hint, threads, field, ph_, tx, caret, send, peer, msgs: [] };
+}
+function addMsg(p, route, mine, text, at) {
+  const row = $('div', 'row ' + (mine ? 'me' : 'them'), p.threads[route]);
+  const bub = $('div', 'bub', row, text);
+  const m = { row, bub, route, mine, text, at }; p.msgs.push(m); return m;
+}
+
+// ------------------------------------------------------------------ build
+let A, Bp, world, ghost, trail = [], sig, sigBars = [], ant, antParts = {}, lockText, glowA, glowB, logo, logoSweep, tagline, url;
+let msgA1, msgB1, msgB2, msgA2, msgA3, msgB3;
+const TY = {};
+window.CUES = [];
+
+let SAFE = false, eyebrow = null;
+async function setup(fmtName, opts = {}) {
+  SAFE = !!opts.safe;
+  if (opts.tt) {
+    // TikTok-optimised: TikTok streams at a few Mbps and turns near-black
+    // gradients into bands and blocks, so the ground is lifted a little and
+    // the vignette eased. The phone screens keep the app's own colours.
+    document.getElementById('bg').style.background = 'linear-gradient(180deg, #131B34 0%, #0C1122 58%, #090C17 100%)';
+    document.getElementById('vignette').style.background = 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 60%, rgba(0,0,0,.32) 100%)';
+  }
+  F = FORMATS[fmtName]; W = F.W; H = F.H;
+  const stage = document.getElementById('stage'); style(stage, { width: W + 'px', height: H + 'px' });
+  world = document.getElementById('world'); style(world, { width: W + 'px', height: H + 'px' });
+  glowA = document.getElementById('glowA'); glowB = document.getElementById('glowB');
+  const g = Math.max(W, H) * 1.1;
+  style(glowA, { width: g + 'px', height: g + 'px', background: 'radial-gradient(circle, rgba(0,122,255,.30) 0%, rgba(0,122,255,.10) 30%, rgba(0,122,255,0) 62%)' });
+  style(glowB, { width: g + 'px', height: g + 'px', background: 'radial-gradient(circle, rgba(74,55,255,.22) 0%, rgba(142,43,234,.10) 30%, rgba(229,54,207,0) 62%)' });
+
+  // Signal glyph (SF cellularbars: four bars, each its own path)
+  sig = $('div', '', document.getElementById('fx')); sig.id = 'signal';
+  const cb = ICONS.Cellularbars;
+  sig.innerHTML = `<svg width="${F.sigSize}" height="${F.sigSize}" viewBox="${cb.viewBox}">${cb.paths.map(p => `<path d="${p}" fill="#F0F2F6"/>`).join('')}</svg>`;
+  sigBars = [...sig.querySelectorAll('path')];
+  // order bars left->right by their first x coordinate
+  sigBars.sort((a, b) => parseFloat(a.getAttribute('d').slice(1)) - parseFloat(b.getAttribute('d').slice(1)));
+  sigBars.forEach(b => { b.style.transformBox = 'fill-box'; b.style.transformOrigin = '50% 100%'; });
+
+  // Antenna (SF antenna.radiowaves.left.and.right, from the app's SFIcons.kt)
+  ant = $('div', '', document.getElementById('fx')); ant.id = 'antenna';
+  const a = ICONS.antenna;
+  ant.innerHTML = `<svg width="100%" height="100%" viewBox="${a.viewBox}"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5AA9FF"/><stop offset="1" stop-color="#007AFF"/></linearGradient></defs>` +
+    Object.entries(a.parts).map(([k, d]) => `<path data-k="${k}" d="${d}" fill="url(#ag)"/>`).join('') + '</svg>';
+  ant.querySelectorAll('path').forEach(p => { antParts[p.dataset.k] = p; p.style.transformBox = 'view-box'; p.style.transformOrigin = '1540px 1322px'; });
+  antParts.mast.style.transformOrigin = '1540px 2470px';
+  lockText = $('div', '', document.getElementById('fx'), 'Offline messages'); lockText.id = 'lockText';
+  lockText.style.fontSize = F.lockSize + 'px';
+  if (SAFE) {   // name the product up front, so it reads as a feature, not a hack
+    eyebrow = $('div', '', document.getElementById('fx'), 'ALLINE CHAT');
+    style(eyebrow, { position: 'absolute', left: 0, width: W + 'px', textAlign: 'center', fontWeight: 600,
+      fontSize: Math.round(F.subSize * 0.62) + 'px', letterSpacing: '0.08em', color: 'rgba(240,242,246,.62)' });
+  }
+
+  // Phones
+  A = makePhone('A', 'Alline‑4F2A'); Bp = makePhone('B', 'Alline‑9C31');
+  const fx = document.getElementById('fx');
+  for (let i = 11; i >= 0; i--) trail[i] = $('div', 'trail', fx);
+  ghost = $('div', '', fx); ghost.id = 'ghost';
+
+  // Messages (the real app's flows; texts from 03-SHOTLIST, "Here" for Sound)
+  msgA1 = addMsg(A, 'nearby', true, 'Where are you?', T.sendA);
+  msgB1 = addMsg(Bp, 'nearby', false, 'Where are you?', T.landB);
+  msgB2 = addMsg(Bp, 'nearby', true, 'Right behind you.', T.sendB);
+  msgA2 = addMsg(A, 'nearby', false, 'Right behind you.', T.landA);
+  msgA3 = addMsg(A, 'sound', true, 'Here', T.sendHere);
+  msgB3 = addMsg(Bp, 'sound', false, 'Here', T.landHere);
+
+  TY.a = typing('Where are you?', T.typeA[0], T.typeA[1], 7);
+  TY.b = typing('Right behind you.', T.typeB[0], T.typeB[1], 11);
+  TY.h = typing('Here', T.typeHere[0], T.typeHere[1], 3);
+
+  // Headlines (centred; the words snap in on the beat)
+  headline('No signal.', T.noSignal, T.s1Out, F.noSigY, F.hlSize * 1.2);
+  headline('No internet. No mobile data.', T.lockSub, T.s2Out, F.lockSubY, F.subSize, { weight: 600, color: 'rgba(240,242,246,.62)', stagger: 0.05 });
+  headline('Two phones. No network.', T.twoPhones, T.s3Out, F.hlY, F.hlSize);
+  headline('Phone to phone.', T.p2p, T.s4Out, F.hlY - F.hlSize * 0.62, F.hlSize);
+  headline('Directly.', T.directly, T.s4Out, F.hlY + F.hlSize * 0.62, F.hlSize, { color: '#3A97FF' });
+  headline('Even by sound.', T.soundA, T.s5Out, F.hlY - F.hlSize * 0.3, F.hlSize);
+  headline('Same room.', T.sameRoom, T.s5Out, F.hlY + F.hlSize * 0.7, F.subSize, { weight: 600, color: 'rgba(240,242,246,.62)' });
+  headline('Built into Alline Chat.', T.builtIn, T.s6Out, F.lockSubY, F.subSize, { weight: 600, color: 'rgba(240,242,246,.62)', stagger: 0.07 });
+
+  // End card
+  const ec = document.getElementById('endcard');
+  const lw = W * F.logoW, lh = lw * 168 / 405;
+  logo = $('img', '', ec); logo.id = 'logo'; logo.src = LOGO;
+  style(logo, { width: lw + 'px', height: lh + 'px', left: (W - lw) / 2 + 'px', top: (H * 0.44 - lh / 2) + 'px' });
+  logoSweep = $('div', '', ec); logoSweep.id = 'logoSweep';
+  style(logoSweep, { width: lw + 'px', height: lh + 'px', left: (W - lw) / 2 + 'px', top: (H * 0.44 - lh / 2) + 'px',
+    webkitMaskImage: `url("${LOGO}")`, maskImage: `url("${LOGO}")` });
+  tagline = $('div', '', ec, 'Still a conversation.'); tagline.id = 'tagline';
+  style(tagline, { top: (H * 0.44 + lh / 2 + F.subSize * 1.3) + 'px', fontSize: (F.subSize * 1.05) + 'px', fontWeight: 600, letterSpacing: '-0.02em' });
+  url = $('div', '', ec, 'allinechat.com'); url.id = 'url';
+  style(url, { top: (H * 0.44 + lh / 2 + F.subSize * 3.0) + 'px', fontSize: (F.subSize * 0.8) + 'px', fontWeight: 600, color: '#9AA3B2', letterSpacing: '-0.01em' });
+
+  await document.fonts.load('700 20px Inter'); await document.fonts.load('600 20px Inter'); await document.fonts.load('400 20px Inter');
+  await document.fonts.ready;
+  await new Promise(r => logo.complete ? r() : (logo.onload = r));
+  buildCues();
+}
+
+// ------------------------------------------------------------------ sound cues (read by mg_audio.py)
+function buildCues() {
+  const c = window.CUES; const L = -0.45, R = 0.45;
+  T.drops.forEach((t, i) => c.push({ t, k: 'tick', pitch: 2600 - i * 260, gain: -8 }));
+  c.push({ t: T.noSignal, k: 'hit' });
+  c.push({ t: T.antIn + 0.30, k: 'tick', pitch: 2200, gain: -10 });
+  c.push({ t: T.antIn + 0.40, k: 'tick', pitch: 2500, gain: -12 });
+  c.push({ t: T.antIn + 0.55, k: 'tick', pitch: 2800, gain: -13 });
+  c.push({ t: T.lockup - 0.12, k: 'whoosh', dur: 0.45, from: 0, to: 0, gain: -12 });
+  c.push({ t: T.lockup, k: 'hit', gain: -3 });
+  c.push({ t: T.phonesIn - 0.1, k: 'whoosh', dur: 0.7, from: 0, to: 0, gain: -10, up: true });
+  c.push({ t: T.connected, k: 'chirp', which: 'paired', pan: L });
+  c.push({ t: T.connected + 0.06, k: 'chirp', which: 'paired', pan: R, gain: -3 });
+  c.push({ t: T.zoomIn, k: 'whoosh', dur: 0.5, from: 0, to: L, gain: -16 });
+  TY.a.forEach(t => c.push({ t, k: 'key', pan: L * 0.4 }));
+  c.push({ t: T.sendA, k: 'send', pan: L });
+  c.push({ t: T.sendA + 0.03, k: 'whoosh', dur: T.landB - T.sendA, from: L, to: R, gain: -9 });
+  c.push({ t: T.landB, k: 'pop', pan: R });
+  TY.b.forEach(t => c.push({ t, k: 'key', pan: R * 0.7 }));
+  c.push({ t: T.sendB, k: 'send', pan: R });
+  c.push({ t: T.sendB + 0.03, k: 'whoosh', dur: T.landA - T.sendB, from: R, to: L, gain: -10 });
+  c.push({ t: T.landA, k: 'pop', pan: L });
+  c.push({ t: T.soundA, k: 'tick', pitch: 1900, gain: -9, pan: L });
+  c.push({ t: T.soundB, k: 'tick', pitch: 1900, gain: -10, pan: R });
+  TY.h.forEach(t => c.push({ t, k: 'key', pan: L * 0.3 }));
+  c.push({ t: T.sendHere, k: 'chirp', which: 'scan', pan: -0.2 });      // the app's real send chirp
+  c.push({ t: T.landHere, k: 'chirp', which: 'found', pan: 0.2 });      // and its real "arrived" chirp
+  c.push({ t: T.s5Out, k: 'whoosh', dur: 0.6, from: 0, to: 0, gain: -14 });
+  c.push({ t: T.recap, k: 'hit', gain: -4 });
+  c.push({ t: T.end + 0.4, k: 'shimmer', dur: 1.3 });
+}
+
+// ------------------------------------------------------------------ per-frame
+function phoneLayout(t) {
+  const pw = F.phoneW; const cx = W / 2;
+  let d = (pw + F.gap) / 2;
+  d -= mix(0, (F.gap - 6) / 2 + pw * 0.02, eIO(P(t, T.together[0], T.together[1] - T.together[0])));
+  const rise = spring(P(t, T.phonesIn, 1.1));
+  const exit = eIn(P(t, T.s5Out, 0.7));
+  const y = F.phoneTop + (1 - rise) * H * 0.6 + exit * H * 0.7;
+  const tilt = (1 - eIO(P(t, T.connected, 0.8))) * 16 * (1 - rise * 0.35);
+  const op = clamp(rise * 3) * (1 - exit);
+  return { ax: cx - d, bx: cx + d, y, tilt, op };
+}
+function place(p, x, y, tiltDeg, op) {
+  style(p.el, { left: (x - p.pw / 2) + 'px', top: y + 'px', opacity: op.toFixed(3),
+    transform: tiltDeg ? `perspective(2400px) rotateY(${tiltDeg}deg)` : 'none' });
+  p.el.style.visibility = op <= 0.001 ? 'hidden' : 'visible';
+}
+function cameraAt(t, lay) {
+  // keyframes: [t, scale, cx, cy]
+  const aFocus = [lay.ax, F.phoneTop + A.ph * 0.78];
+  const mid = [W / 2, F.phoneTop + A.ph * F.soundCy];
+  const K = [
+    [0, 1, W / 2, H / 2], [T.zoomIn, 1, W / 2, H / 2],
+    [T.zoomIn + 0.55, F.typeZoom, aFocus[0], aFocus[1]], [T.zoomOut, F.typeZoom, aFocus[0], aFocus[1]],
+    [T.sendA - 0.05, 1, W / 2, H / 2], [T.soundA + 0.3, 1, W / 2, H / 2],
+    [T.landHere, F.soundZoom, mid[0], mid[1]], [T.s5Out, F.soundZoom * 1.02, mid[0], mid[1]],
+    [T.s5Out + 0.7, 1, W / 2, H / 2], [99, 1, W / 2, H / 2],
+  ];
+  let i = 0; while (i < K.length - 2 && t >= K[i + 1][0]) i++;
+  const [t0, s0, x0, y0] = K[i], [t1, s1, x1, y1] = K[i + 1];
+  const u = eIO(P(t, t0, Math.max(t1 - t0, 1e-3)));
+  return [mix(s0, s1, u), mix(x0, x1, u), mix(y0, y1, u)];
+}
+
+function waveIntensity(t, p) {
+  // animateFloatAsState(tween(420)) between idle 0.28 and active 1.0
+  const busy = p === A ? [[T.sendA, T.landB], [T.sendHere, T.landHere]] : [[T.sendB, T.landA]];
+  let v = 0.28;
+  for (const [a, b] of busy) {
+    const up = eIO(P(t, a, 0.42)), dn = eIO(P(t, b, 0.42));
+    v = Math.max(v, 0.28 + 0.72 * up * (1 - dn));
+  }
+  return v;
+}
+function drawPhone(p, t, other) {
+  const route = t >= (p === A ? T.soundA : T.soundB) ? 'sound' : 'nearby';
+  // chips (Compose TransportChip: accent + SemiBold when selected)
+  for (const k in p.chipEls) {
+    const ce = p.chipEls[k];
+    let selU = 0;
+    if (k === 'nearby') selU = 1 - P(t, p === A ? T.soundA : T.soundB, 0.12);
+    if (k === 'sound') selU = P(t, p === A ? T.soundA : T.soundB, 0.12);
+    ce.sel.style.opacity = selU.toFixed(3);
+    const on = selU > 0.5;
+    ce.sp.style.fontWeight = on ? 600 : 400;
+    ce.sp.style.color = on ? '#fff' : 'rgba(255,255,255,.7)';
+    const tap = k === 'sound' ? P(t, p === A ? T.soundA : T.soundB, 0.25) : 1;
+    ce.c.style.transform = tap < 1 && tap > 0 ? `scale(${1 - 0.08 * Math.sin(Math.PI * tap)})` : 'none';
+  }
+  p.blurb.textContent = route === 'sound' ? 'Same room' : 'Auto BT+Wi‑Fi';
+
+  // status line (statusLine() in UltrasonicMessengerScreen.kt)
+  let s = 'Searching for nearby devices…', conn = false;
+  if (route === 'nearby') {
+    if (t >= T.connecting) s = 'Connecting…';
+    if (t >= T.connected + (p === A ? 0 : 0.06)) { s = 'Connected · ' + other.peer; conn = true; }
+  } else {
+    s = 'Listening…';
+    if (p === A && t >= T.sendHere && t < T.landHere) s = 'Sending ' + Math.min(4, 1 + Math.floor((t - T.sendHere) / ((T.landHere - T.sendHere) / 4))) + '/4';
+  }
+  p.stx.textContent = s; p.dot.style.display = conn ? 'inline-block' : 'none';
+
+  // wave (SonicWave): 28 bars, h = 16% + 34% * ((sin(phase + i*0.5)+1)/2) * intensity
+  const inten = waveIntensity(t, p);
+  const phase = 2 * Math.PI * ((t / 1.1) % 1);
+  p.bars.forEach((b, i) => {
+    const sn = Math.sin(phase + i * 0.5);
+    const h = 22 * 0.16 + 22 * 0.34 * ((sn + 1) / 2) * inten;
+    style(b, { height: h + 'px', top: (11 - h / 2) + 'px', opacity: (0.25 + 0.5 * inten).toFixed(3) });
+  });
+
+  // threads: only the current route's thread shows; switching routes clears it
+  let anyVisible = false;
+  for (const m of p.msgs) {
+    const vis = m.route === route && t >= m.at;
+    m.row.style.visibility = m.route === route ? 'visible' : 'hidden';
+    if (!vis) { m.bub.style.opacity = 0; continue; }
+    anyVisible = true;
+    const u = spring(P(t, m.at, 0.55));
+    const flash = m.mine ? 0 : Math.max(0, 1 - (t - m.at) / 0.7);
+    // received bubbles take over from the flying copy at nearly full size
+    const from = m.mine ? 0.6 : 0.9;
+    style(m.bub, { opacity: clamp(u * 4).toFixed(3), transform: `scale(${from + (1 - from) * u})`,
+      transformOrigin: m.mine ? '100% 100%' : '0% 100%',
+      boxShadow: flash > 0 ? `0 0 ${24 * flash}px rgba(58,151,255,${0.9 * flash}), 0 0 0 ${1.5 * flash}px rgba(58,151,255,${flash})` : 'none' });
+  }
+  p.empty.style.opacity = (anyVisible ? 0 : 1).toString();
+  p.hint.textContent = route === 'sound' ? 'Hold two phones close together.' : 'Open this on both phones — they’ll find each other.';
+
+  // composer
+  let draft = '', focused = false;
+  if (p === A && route === 'nearby') { draft = t < T.sendA ? typed('Where are you?', TY.a, t) : ''; focused = t > T.typeA[0] - 0.4 && t < T.sendA; }
+  if (p === Bp && route === 'nearby') { draft = t < T.sendB ? typed('Right behind you.', TY.b, t) : ''; focused = t > T.typeB[0] - 0.3 && t < T.sendB; }
+  if (p === A && route === 'sound') { draft = t < T.sendHere ? typed('Here', TY.h, t) : ''; focused = t > T.typeHere[0] - 0.3 && t < T.sendHere; }
+  p.tx.textContent = draft;
+  p.ph_.style.visibility = draft ? 'hidden' : 'visible';
+  const keys = (p === A ? TY.a.concat(TY.h) : TY.b).filter(x => x <= t);
+  const lastKey = keys.length ? keys[keys.length - 1] : -9;
+  p.caret.style.visibility = focused && (t - lastKey < 0.5 || Math.floor(t / 0.53) % 2 === 0) ? 'visible' : 'hidden';
+  const can = draft.trim().length > 0;
+  const sendAt = p === A ? (route === 'sound' ? T.sendHere : T.sendA) : T.sendB;
+  const press = P(t, sendAt - 0.08, 0.3);
+  p.send.style.background = can ? '#007AFF' : 'rgba(255,255,255,.12)';
+  p.send.style.transform = press > 0 && press < 1 ? `scale(${1 - 0.14 * Math.sin(Math.PI * press)})` : 'none';
+  p.send.innerHTML = svgIcon('PaperplaneFill', 20, can ? '#fff' : 'rgba(255,255,255,.4)');
+}
+
+function rectOf(el) { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom }; }
+function drawGhost(t) {
+  // The ghost lives in screen space (#fx), measured from the real bubble rows,
+  // so it follows the camera without double-transforming.
+  const flights = [
+    { a: T.sendA + 0.02, b: T.landB, src: msgA1, dst: msgB1, kind: 'arc' },
+    { a: T.sendB + 0.02, b: T.landA, src: msgB2, dst: msgA2, kind: 'arc' },
+    { a: T.sendHere + 0.02, b: T.landHere, src: msgA3, dst: msgB3, kind: 'sound' },
+  ];
+  const f = flights.find(f => t >= f.a - 0.001 && t <= f.b + 0.12);
+  if (!f) { ghost.style.visibility = 'hidden'; trail.forEach(d => d.style.visibility = 'hidden'); return; }
+  const cam = window.__cam[0];
+  const z = S * cam;
+  ghost.textContent = f.src.text;
+  style(ghost, { zoom: z, transform: 'none', visibility: 'hidden' });
+  const g = rectOf(ghost);
+  const r0 = rectOf(f.src.row), r1 = rectOf(f.dst.row);
+  const c0 = [f.src.mine ? r0.r - g.w / 2 : r0.x + g.w / 2, r0.y + r0.h / 2];
+  const c1 = [f.dst.mine ? r1.r - g.w / 2 : r1.x + g.w / 2, r1.y + r1.h / 2];
+  const lift = F.lift * cam;
+  const pos = u => {
+    if (f.kind === 'arc') {
+      const cx = (c0[0] + c1[0]) / 2, cy = Math.min(c0[1], c1[1]) - lift;
+      return [(1 - u) * (1 - u) * c0[0] + 2 * (1 - u) * u * cx + u * u * c1[0], (1 - u) * (1 - u) * c0[1] + 2 * (1 - u) * u * cy + u * u * c1[1]];
+    }
+    // by sound: a short hop with a ripple in it
+    return [mix(c0[0], c1[0], u), mix(c0[1], c1[1], u) - Math.sin(u * Math.PI) * 46 * cam + Math.sin(u * Math.PI * 6) * 10 * cam * Math.sin(u * Math.PI)];
+  };
+  const raw = P(t, f.a, f.b - f.a);
+  const u = f.kind === 'arc' ? eIO(raw) : raw * raw * (3 - 2 * raw);
+  const [x, y] = pos(u);
+  const k = mix(1, 1.14, Math.sin(Math.PI * u));
+  const land = clamp((t - f.b) / 0.12);
+  const lifted = clamp(raw * 8);
+  style(ghost, { visibility: 'visible', opacity: (lifted * (1 - land)).toFixed(3), transformOrigin: '50% 50%',
+    transform: `translate(${(x - g.w / 2) / z}px, ${(y - g.h / 2) / z}px) scale(${k})`,
+    boxShadow: '0 0 18px rgba(0,122,255,.8), 0 0 50px rgba(0,122,255,.35)' });
+  trail.forEach((d, i) => {
+    const uu = f.kind === 'arc' ? eIO(clamp(raw - (i + 1) * 0.028)) : (() => { const q = clamp(raw - (i + 1) * 0.03); return q * q * (3 - 2 * q); })();
+    const [tx, ty] = pos(uu);
+    const rr = Math.max(1.5, 7 - i * 0.5) * cam * (H > W ? 1 : 0.85);
+    style(d, { visibility: raw > 0 ? 'visible' : 'hidden', width: 2 * rr + 'px', height: 2 * rr + 'px',
+      transform: `translate(${tx - rr}px, ${ty - rr}px)`, opacity: ((1 - i / 12) * 0.7 * lifted * (1 - land)).toFixed(3) });
+  });
+}
+
+function drawSignal(t) {
+  const u = spring(P(t, T.sigIn, 0.9));
+  const out = eIO(P(t, T.s1Out, 0.4));
+  const up = eIO(P(t, T.drops[3] + 0.3, 0.5));
+  const sz = F.sigSize;
+  const y = F.sigY - up * sz * 0.12;
+  style(sig, { left: (W / 2 - sz / 2) + 'px', top: (y - sz / 2) + 'px', opacity: (clamp(u * 2) * (1 - out)).toFixed(3),
+    transform: `scale(${(0.86 + 0.14 * u) * (1 - 0.12 * out)})`, filter: out > 0 ? `blur(${out * 14}px)` : 'none' });
+  sig.style.visibility = t > T.s1Out + 0.45 ? 'hidden' : 'visible';
+  sigBars.forEach((b, i) => {
+    // right-most bar drops first
+    const td = T.drops[3 - i];
+    const d = P(t, td, 0.35);
+    const bounce = d > 0 && d < 1 ? Math.sin(d * Math.PI) * 0.12 : 0;
+    b.setAttribute('fill-opacity', (1 - 0.84 * eOut(d)).toFixed(3));
+    b.style.transform = `scaleY(${1 - bounce})`;
+  });
+}
+
+function lockupAt(t) {
+  // two appearances: title (5.0-8.2) and recap (22.86-25.4)
+  const inTitle = t < 12;
+  const t0 = inTitle ? T.antIn : T.recap - 0.35, tl = inTitle ? T.lockup : T.recap, tOut = inTitle ? T.s2Out : T.s6Out;
+  return { t0, tl, tOut, recap: !inTitle };
+}
+function drawLockup(t) {
+  const L = lockupAt(t);
+  const vis = t >= L.t0 && t <= L.tOut + 0.5;
+  ant.style.visibility = lockText.style.visibility = vis ? 'visible' : 'hidden';
+  if (eyebrow && !vis) eyebrow.style.visibility = 'hidden';
+  if (!vis) return;
+  const out = eIO(P(t, L.tOut, 0.4));
+  const tw = lockText.offsetWidth;
+  const gapPx = F.antSmall * 0.18;
+  const total = F.antSmall + gapPx + tw;
+  const m = eIO(P(t, L.tl, 0.7));                      // big centred icon -> lockup
+  const sz = L.recap ? F.antSmall : mix(F.antBig, F.antSmall, m);
+  const cxBig = W / 2, cxLock = W / 2 - total / 2 + F.antSmall / 2;
+  const cx = L.recap ? cxLock : mix(cxBig, cxLock, m);
+  const cy = L.recap ? F.lockY : mix(F.lockY - F.antBig * 0.05, F.lockY, m);
+  const pop = spring(P(t, L.t0, 0.8));
+  style(ant, { width: sz + 'px', height: sz + 'px', left: (cx - sz / 2) + 'px', top: (cy - sz / 2) + 'px',
+    opacity: (clamp(pop * 3) * (1 - out)).toFixed(3), transform: `scale(${(L.recap ? 0.9 + 0.1 * pop : 1) * (1 - 0.08 * out)})`,
+    filter: out > 0 ? `blur(${out * 12}px)` : 'none' });
+  // parts: mast grows, dot pops, inner arcs, outer arcs ripple out
+  const base = L.t0;
+  const mast = eOut5(P(t, base, 0.32));
+  const inner = spring(P(t, base + (L.recap ? 0.05 : 0.38), 0.6));
+  const outer = spring(P(t, base + (L.recap ? 0.1 : 0.53), 0.6));
+  antParts.mast.style.transform = `scaleY(${mast})`;
+  for (const k of ['innerL', 'innerR']) { antParts[k].style.transform = `scale(${0.6 + 0.4 * inner})`; antParts[k].style.opacity = clamp(inner * 2); }
+  for (const k of ['outerL', 'outerR']) { antParts[k].style.transform = `scale(${0.6 + 0.4 * outer})`; antParts[k].style.opacity = clamp(outer * 2); }
+  // text wipes in from the icon
+  const tu = L.recap ? eOut5(P(t, L.tl, 0.7)) : eOut5(P(t, L.tl + 0.12, 0.75));
+  const tx = cxLock + F.antSmall / 2 + gapPx;
+  if (eyebrow) {
+    const eu = L.recap ? 0 : eOut5(P(t, L.tl + 0.2, 0.7));
+    style(eyebrow, { top: (cy - F.lockSize * 1.35) + 'px', opacity: (eu * (1 - out)).toFixed(3),
+      transform: `translateY(${(1 - eu) * 12}px)`, visibility: L.recap ? 'hidden' : 'visible' });
+  }
+  style(lockText, { left: tx + 'px', top: (cy - F.lockSize * 0.62) + 'px', opacity: (tu * (1 - out)).toFixed(3),
+    clipPath: `inset(-20% ${(1 - tu) * 100}% -20% 0)`, transform: `translateX(${(1 - tu) * -40}px)`,
+    filter: (1 - tu) * 10 + out * 12 > 0.3 ? `blur(${((1 - tu) * 10 + out * 12).toFixed(1)}px)` : 'none' });
+}
+
+function drawEnd(t) {
+  const ec = document.getElementById('endcard');
+  const te = t - T.end;
+  ec.style.visibility = te < -0.01 ? 'hidden' : 'visible';
+  if (te < 0) return;
+  const lu = eOut(P(te, 0, 0.5));
+  logo.style.opacity = lu.toFixed(3);
+  // one highlight, left to right, once (06-PROMPTS D): 35% white, 18% of logo width
+  const sw = eIO(P(te, 0.4, 1.2));
+  const on = te >= 0.4 && te <= 1.6 ? 1 : 0;
+  const pos = -18 + sw * 136;
+  logoSweep.style.background = `linear-gradient(90deg, rgba(255,255,255,0) ${pos - 9}%, rgba(255,255,255,.35) ${pos}%, rgba(255,255,255,0) ${pos + 9}%)`;
+  logoSweep.style.opacity = on;
+  const tg = eOut5(P(te, 1.3, 0.7));
+  style(tagline, { opacity: tg.toFixed(3), transform: `translateY(${(1 - tg) * 16}px)`, filter: tg < 1 ? `blur(${(1 - tg) * 8}px)` : 'none' });
+  const uu = eOut(P(te, 1.9, 0.5));
+  url.style.opacity = uu.toFixed(3);
+}
+
+function drawGlow(t, lay) {
+  const g = Math.max(W, H) * 1.1;
+  const hits = [T.noSignal, T.lockup, T.landB, T.landA, T.landHere, T.recap];
+  let pulse = 0; for (const h of hits) { const d = t - h; if (d >= 0 && d < 1.2) pulse = Math.max(pulse, Math.exp(-d * 3)); }
+  const base = t < 0.5 ? t / 0.5 : 1;
+  const phoneScene = t > T.phonesIn && t < T.s5Out + 0.5;
+  const gx = phoneScene ? W / 2 : W / 2 + Math.sin(t * 0.3) * W * 0.04;
+  const gy = phoneScene ? lay.y + A.ph * 0.45 : (t < T.lockup ? F.sigY : F.lockY);
+  style(glowA, { left: (gx - g / 2) + 'px', top: (gy - g / 2) + 'px', opacity: (base * (0.55 + 0.45 * pulse) * (t > T.end ? 0 : 1)).toFixed(3) });
+  const eg = eOut(P(t, T.end, 1.2));
+  style(glowB, { left: (W / 2 - g / 2) + 'px', top: (H * 0.44 - g / 2) + 'px', opacity: (eg * 0.9).toFixed(3) });
+  document.getElementById('bg').style.opacity = base.toFixed(3);
+}
+
+window.seek = function (t) {
+  const lay = phoneLayout(t);
+  place(A, lay.ax, lay.y, lay.tilt, lay.op);
+  place(Bp, lay.bx, lay.y, -lay.tilt, lay.op);
+  const cam = cameraAt(t, lay); window.__cam = cam;
+  world.style.transform = `translate(${W / 2}px, ${H / 2}px) scale(${cam[0]}) translate(${-cam[1]}px, ${-cam[2]}px)`;
+  if (lay.op > 0) { drawPhone(A, t, Bp); drawPhone(Bp, t, A); }
+  drawGhost(t);
+  drawSignal(t);
+  drawLockup(t);
+  drawHeadlines(t);
+  drawEnd(t);
+  drawGlow(t, lay);
+};
+window.setup = setup;
+window.TIMES = T;
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#eceaf3" />
+  <script>
+    // Runs before the stylesheet paints: a theme applied later would show a
+    // white flash on every load, which is exactly what dark mode is for.
+    // "system" stores nothing and lets the prefers-color-scheme query decide.
+    (function () {
+      try {
+        var t = localStorage.getItem("alline.theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+      var dark = document.documentElement.dataset.theme === "dark" ||
+        (!document.documentElement.dataset.theme &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches);
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.content = dark ? "#0b0b0d" : "#eceaf3";
+    })();
+  </script>
+  <title>Alline · Sign in</title>
+  <link rel="canonical" href="https://allinechat.com/login" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/favicon.png" />
+  <link rel="stylesheet" href="/styles.css?v=__V__" />
+</head>
+<body>
+  <div class="ln-bg"></div>
+
+  <div class="auth-wrap auth-split">
+    <div class="auth-card">
+      <div class="brand">
+        <img src="/alline.svg?v=__V__" alt="Alline" />
+        <p id="subtitle">Sign in to continue</p>
+      </div>
+
+      <div id="error" class="error"></div>
+
+      <!-- Sign in -->
+      <form id="form-login" autocomplete="on">
+        <div class="field">
+          <label for="login-id">Email or username</label>
+          <input id="login-id" name="username" type="text" autocomplete="username"
+                 placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label for="login-pw">Password</label>
+          <input id="login-pw" name="password" type="password" autocomplete="current-password"
+                 placeholder="••••••••" required />
+        </div>
+        <button class="submit" type="submit">Sign In</button>
+      </form>
+
+      <!-- Create account -->
+      <form id="form-register" class="hidden" autocomplete="on">
+        <div class="field">
+          <label for="reg-username">Username</label>
+          <input id="reg-username" type="text" autocomplete="username"
+                 placeholder="yourname" required />
+        </div>
+        <div class="field">
+          <label for="reg-email">Email</label>
+          <input id="reg-email" type="email" autocomplete="email"
+                 placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label for="reg-phone">Phone <span style="color:var(--text-faint)">(optional)</span></label>
+          <input id="reg-phone" type="tel" autocomplete="tel" placeholder="+1 555 123 4567" />
+        </div>
+        <div class="field">
+          <label for="reg-pw">Password</label>
+          <input id="reg-pw" type="password" autocomplete="new-password"
+                 placeholder="At least 6 characters" required />
+        </div>
+        <button class="submit" type="submit">Create Account</button>
+      </form>
+
+      <div class="auth-foot">
+        <span id="foot-login">Don't have an account? <a id="to-register">Create one!</a></span>
+        <span id="foot-register" class="hidden">Already have an account? <a id="to-login">Sign in</a></span>
+      </div>
+
+      <!-- Policy links must be reachable from the sign-in page: required by the
+           app stores and by our payment provider's merchant review. -->
+      <div class="auth-foot" style="margin-top:18px;font-size:12.5px;opacity:.62;line-height:1.9">
+        <a href="/welcome">About</a> ·
+        <a href="/pricing">Pricing</a> ·
+        <a href="/terms">Terms</a> ·
+        <a href="/privacy">Privacy</a> ·
+        <a href="/refund">Refunds</a>
+      </div>
+    </div>
+
+    <!-- QR sign-in. Sits beside the manual form on a wide screen, under it on
+         a narrow one, and is hidden entirely while the create-account form is
+         showing (there is nothing to scan for an account that doesn't exist). -->
+    <div class="auth-card auth-qr" id="qr-card">
+      <div class="brand">
+        <h2 class="qr-title">Sign in with your phone</h2>
+        <p id="qr-sub">Open Alline Chat on your phone → Settings → Devices → Link a device, then scan this.</p>
+      </div>
+      <div class="qr-holder" id="qr-holder"></div>
+      <p class="qr-hint" id="qr-status">Waiting for a scan…</p>
+    </div>
+  </div>
+
+  <script src="/api.js?v=__V__"></script>
+  <!-- Must load BEFORE login.js: the QR block runs on parse. -->
+  <script src="/qrcode.min.js?v=__V__"></script>
+  <script src="/login.js?v=__V__"></script>
+</body>
+</html>

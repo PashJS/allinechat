@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Alline Plus mark — gradient disc with a white four-petal plus.
+
+  Converted 1:1 from the Android vector drawable (res/drawable/ic_alline_plus.xml),
+  which was itself converted from the brand SVG: same viewBox, same gradient
+  stops and endpoints, same 30-unit strokes with round caps. Kept identical so
+  the web and the app cannot drift apart on the brand mark.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 222 225" width="222" height="225" role="img" aria-label="Alline Plus">
+  <defs>
+    <linearGradient id="alp" gradientUnits="userSpaceOnUse"
+                    x1="4.93" y1="234.14" x2="203.37" y2="47.18">
+      <stop offset="0" stop-color="#0062FF"/>
+      <stop offset="0.02" stop-color="#003CFF"/>
+      <stop offset="1" stop-color="#DD00FF"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#alp)"
+        d="M222,112.11 C222,174.03 172.31,224.22 111,224.22 C49.69,224.22 0,174.03 0,112.11 C0,50.19 49.69,0 111,0 C172.31,0 222,50.19 222,112.11 Z"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round">
+    <path d="M54.16,112.3 L167.84,112.3"/>
+    <path d="M110.93,51.45 L110.93,173.31"/>
+    <path d="M54.16,112.11 L62.92,112.11 C73.33,112.11 83.46,108.73 91.78,102.48 C103.88,93.4 111,79.16 111,64.03 L111,61.74"/>
+    <path d="M54.16,112.11 L62.92,112.11 C73.33,112.11 83.46,115.49 91.78,121.74 C103.88,130.82 111,145.07 111,160.19 L111,162.48"/>
+    <path d="M167.84,112.65 L159.08,112.65 C148.67,112.65 138.54,116.03 130.22,122.28 C118.12,131.36 111,145.61 111,160.73 L111,163.02"/>
+    <path d="M167.84,112.11 L159.08,112.11 C148.67,112.11 138.54,108.73 130.22,102.48 C118.12,93.4 111,79.16 111,64.03 L111,61.74"/>
+  </g>
+</svg>

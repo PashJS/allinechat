@@ -1,0 +1,672 @@
+/* WatchTogether on the web — see watch.js.
+ *
+ * One design across platforms: every value here is lifted from the Android
+ * watch screen (watch/WatchUi.kt, WatchPanels.kt) — the same palette, glass,
+ * hairline, sizes and copy — so a browser and a phone in the same session look
+ * like the same product. Change one, change the other.
+ *
+ * The watching screen is a cinema: always dark, whatever the app theme. The
+ * picker is ordinary app UI and follows the theme.
+ *
+ * Stacking: the screen sits at 470 — above the app and the call screen,
+ * below toasts (500) and the app's own confirm dialog (600).
+ */
+
+.wt-root, .wt-ring, .wt-pick-ov {
+  /* WatchUi.kt palette */
+  --wt-green: #34c759;          /* Green */
+  --wt-red: #ff453a;            /* Red */
+  --wt-glass: rgba(20, 20, 22, 0.6);        /* Glass 0x99141416 */
+  --wt-glass-strong: rgba(28, 28, 30, 0.95); /* GlassStrong 0xF21C1C1E */
+  --wt-hair: rgba(255, 255, 255, 0.133);     /* Hairline 0x22FFFFFF */
+  --wt-panel: rgba(18, 18, 20, 0.95);        /* PanelBg 0xF2121214 */
+  --wt-host: #ffcc00;
+  --wt-ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+html.wt-open, html.wt-open body { overflow: hidden; }
+.wt-sinks { position: fixed; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+
+/* The chat's own menus and sheets must open ABOVE the watch screen while the
+   Messages panel has lent the conversation pane. */
+html.wt-open .msg-menu, html.wt-open .react-box, html.wt-open .fwd-overlay,
+html.wt-open .doc-overlay, html.wt-open .picker-overlay, html.wt-open .lightbox { z-index: 490; }
+
+/* ── Avatars ─────────────────────────────────────────────────────────────── */
+.wt-av {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 700; font-size: 14px; flex-shrink: 0;
+  user-select: none;
+}
+.wt-av.sm { width: 30px; height: 30px; font-size: 13px; }
+.wt-av.lg { width: 40px; height: 40px; font-size: 15px; }
+.wt-av.xl { width: 104px; height: 104px; font-size: 40px; }
+.wt-av-ring { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85); }
+
+/* ── Spinners ────────────────────────────────────────────────────────────── */
+.wt-spin {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25); border-top-color: #fff;
+  animation: wt-spin 0.8s linear infinite;
+}
+.wt-spin.dark { border-color: var(--line-3, #d2d2dc); border-top-color: var(--accent, #007aff); margin: 22px auto; }
+.wt-spin.small { width: 16px; height: 16px; border-width: 1.5px; display: inline-block; }
+.wt-spin.big { width: 36px; height: 36px; border-width: 2.5px; }
+.wt-spin[hidden] { display: none; }
+@keyframes wt-spin { to { transform: rotate(360deg); } }
+
+/* ═══ Ringing — WatchUi.kt RingBackdrop / VideoCard / RingButton ════════════ */
+
+.wt-ring {
+  position: fixed; inset: 0; z-index: 470; color: #fff; overflow: hidden;
+  background: #0b0b0d;
+  display: flex; justify-content: center;
+}
+.wt-ring.hidden { display: none; }
+.wt-ring.anim { animation: wt-fade 0.3s var(--wt-ease); }
+@keyframes wt-fade { from { opacity: 0; } }
+.wt-ring-bg {
+  position: absolute; inset: -60px; background: center / cover no-repeat;
+  filter: blur(36px); opacity: 0.45;
+}
+.wt-ring-shade { position: absolute; inset: 0; background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.9)); }
+.wt-ring-col {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  width: min(380px, calc(100vw - 48px)); height: 100%; box-sizing: border-box;
+  padding: max(72px, 9vh) 0 max(48px, 7vh);
+}
+.wt-ring.anim .wt-ring-col > * { animation: wt-rise 0.42s var(--wt-ease) both; }
+.wt-ring.anim .wt-ring-col > :nth-child(2) { animation-delay: 0.03s; }
+.wt-ring.anim .wt-ring-col > :nth-child(3) { animation-delay: 0.06s; }
+.wt-ring.anim .wt-ring-col > :nth-child(4) { animation-delay: 0.09s; }
+.wt-ring.anim .wt-ring-col > :nth-child(6) { animation-delay: 0.14s; }
+@keyframes wt-rise { from { opacity: 0; transform: translateY(14px); } }
+.wt-ring-name { font-size: 26px; font-weight: 600; margin-top: 16px; letter-spacing: -0.01em; }
+.wt-ring-status { font-size: 15px; color: rgba(255, 255, 255, 0.7); margin-top: 4px; min-height: 20px; text-align: center; }
+.wt-ring-status.failed { color: rgba(255, 69, 58, 0.95); }
+.wt-dots i { display: inline-block; width: 3px; height: 3px; margin-left: 2px; border-radius: 50%; background: currentColor; animation: wt-dot 1.35s infinite; }
+.wt-dots i:nth-child(2) { animation-delay: 0.45s; }
+.wt-dots i:nth-child(3) { animation-delay: 0.9s; }
+@keyframes wt-dot { 0%, 100% { opacity: 0.15; } 33% { opacity: 1; } }
+.wt-ring-gap { flex: 1; min-height: 28px; }
+.wt-ring-btns { display: flex; justify-content: space-evenly; width: 100%; }
+
+.wt-vcard {
+  width: 100%; max-width: 320px; margin-top: 28px; overflow: hidden;
+  border-radius: 18px; background: var(--wt-glass); border: 1px solid var(--wt-hair);
+}
+.wt-vcard-pic {
+  position: relative; aspect-ratio: 16 / 9; background: #000;
+  display: flex; align-items: center; justify-content: center;
+}
+.wt-vcard-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wt-vcard-pic > svg { width: 40px; height: 40px; color: rgba(255, 255, 255, 0.7); }
+.wt-yt-badge {
+  position: absolute; top: 8px; left: 8px; padding: 2px 6px; border-radius: 6px;
+  background: rgba(255, 0, 0, 0.8); color: #fff; font-size: 11px; font-weight: 600;
+}
+.wt-vcard-t {
+  padding: 12px; font-size: 14px; font-weight: 500; line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+.wt-rbtn { display: flex; flex-direction: column; align-items: center; }
+.wt-rbtn-c {
+  width: 72px; height: 72px; border-radius: 50%; border: 0; cursor: pointer; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.13s var(--wt-ease), filter 0.13s;
+}
+.wt-rbtn-c:hover { filter: brightness(1.08); }
+.wt-rbtn-c:active { transform: scale(0.92); }
+.wt-rbtn-c:focus-visible { outline: 3px solid rgba(255, 255, 255, 0.5); outline-offset: 3px; }
+.wt-rbtn-c svg { width: 30px; height: 30px; }
+.wt-rbtn-c.red { background: var(--wt-red); }
+.wt-rbtn-c.green { background: var(--wt-green); }
+.wt-rbtn-c.green { animation: wt-beckon 1.8s ease-out infinite; }
+@keyframes wt-beckon { 0% { box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.55); } 70%, 100% { box-shadow: 0 0 0 16px rgba(52, 199, 89, 0); } }
+.wt-rbtn-l { margin-top: 8px; font-size: 13px; color: rgba(255, 255, 255, 0.85); }
+
+/* ═══ The watching screen ═══════════════════════════════════════════════════ */
+
+.wt-root {
+  position: fixed; inset: 0; z-index: 470;
+  background: #000; color: #fff; overflow: hidden;
+  outline: none;
+  animation: wt-in 0.34s var(--wt-ease);
+}
+.wt-root.hidden { display: none; }
+@keyframes wt-in { from { opacity: 0; transform: scale(0.985); } to { opacity: 1; transform: none; } }
+.wt-root.idle { cursor: none; }
+.wt-root.idle .wt-panel, .wt-root.idle .wt-rail { cursor: auto; }
+
+.wt-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; --wt-aspect: 1.7778; }
+.wt-video { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+/* YouTube is 16:9 by nature; the box keeps it letterboxed, not stretched. */
+.wt-yt {
+  position: relative;
+  width: min(100vw, calc(100vh * var(--wt-aspect, 1.7778)));
+  aspect-ratio: var(--wt-aspect, 1.7778);
+  max-height: 100vh;
+}
+.wt-yt iframe, .wt-yt > div {
+  position: absolute; inset: 0; width: 100% !important; height: 100% !important; border: 0;
+  /* Untouchable: every click belongs to Alline's controls drawn above. */
+  pointer-events: none;
+}
+.wt-poster { position: absolute; inset: 0; background: #000 center / contain no-repeat; }
+.wt-poster[hidden] { display: none; }
+.wt-root > .wt-spin.big { position: absolute; left: 50%; top: 50%; margin: -18px 0 0 -18px; pointer-events: none; }
+.wt-error {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2;
+  max-width: min(440px, 80vw); padding: 14px 18px; border-radius: 14px;
+  background: var(--wt-glass-strong);
+  font-size: 15px; line-height: 1.4; text-align: center;
+}
+.wt-error[hidden] { display: none; }
+.wt-root.failed .wt-center, .wt-root.failed .wt-gesture { display: none; }
+.wt-hit { position: absolute; inset: 0; }
+
+/* The browser refused sound without a click: offer the click. */
+.wt-gesture {
+  position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 3;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 18px 10px 14px; border-radius: 999px; border: 1px solid var(--wt-hair);
+  background: var(--wt-glass-strong); color: #fff; font: 600 14px/1 var(--font, system-ui);
+  cursor: pointer; animation: wt-pop 0.3s var(--wt-ease);
+}
+.wt-gesture svg { width: 18px; height: 18px; }
+.wt-gesture[hidden] { display: none; }
+@keyframes wt-pop { from { opacity: 0; transform: translateX(-50%) scale(0.9); } }
+
+/* ── Controls layer (ControlsLayer) ──────────────────────────────────────── */
+.wt-ctrl { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.26s ease; }
+.wt-root.idle .wt-ctrl { opacity: 0; }
+.wt-root.paused .wt-ctrl { opacity: 1; }
+.wt-ctrl button, .wt-ctrl .wt-track { pointer-events: auto; }
+.wt-root.idle:not(.paused) .wt-ctrl button, .wt-root.idle:not(.paused) .wt-ctrl .wt-track { pointer-events: none; }
+
+/* Scrims: legibility, and they cover YouTube's title bar and "more videos" shelf. */
+.wt-scrim { position: absolute; left: 0; right: 0; }
+.wt-scrim.top { top: 0; height: 96px; background: linear-gradient(rgba(0, 0, 0, 0.8), transparent); }
+.wt-scrim.bottom { bottom: 0; height: 120px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.9)); }
+
+.wt-chrome {
+  width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--wt-glass); border: 1px solid var(--wt-hair); color: #fff; cursor: pointer;
+  transition: background 0.13s, transform 0.13s;
+}
+.wt-chrome:hover { background: rgba(60, 60, 64, 0.75); }
+.wt-chrome:active { transform: scale(0.94); }
+.wt-chrome svg { width: 16px; height: 16px; }
+
+.wt-top {
+  position: absolute; top: 14px; left: 18px; right: 90px;
+  display: flex; align-items: center; gap: 12px;
+}
+.wt-titles { min-width: 0; flex: 1; }
+.wt-title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wt-sub { font-size: 12px; color: rgba(255, 255, 255, 0.65); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.wt-center {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: flex; align-items: center; gap: 36px;
+}
+.wt-play {
+  width: 68px; height: 68px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--wt-glass); border: 1px solid var(--wt-hair); color: #fff; cursor: pointer;
+  transition: transform 0.13s var(--wt-ease), background 0.13s;
+}
+.wt-play:hover { background: rgba(60, 60, 64, 0.75); }
+.wt-play:active { transform: scale(0.92); }
+.wt-play svg { width: 30px; height: 30px; }
+.wt-skip {
+  position: relative; width: 52px; height: 52px; border: 0; border-radius: 50%;
+  background: none; color: #fff; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: transform 0.13s var(--wt-ease), background 0.13s;
+}
+.wt-skip:hover { background: rgba(255, 255, 255, 0.08); }
+.wt-skip:active { transform: scale(0.9); }
+.wt-skip svg { width: 38px; height: 38px; }
+.wt-skip b { position: absolute; font-size: 10px; font-weight: 700; top: 50%; left: 50%; transform: translate(-50%, -38%); }
+
+.wt-bottom { position: absolute; left: 22px; right: 86px; bottom: 14px; }
+.wt-track { position: relative; height: 44px; cursor: pointer; touch-action: none; outline: none; }
+.wt-rail-bg, .wt-fill {
+  position: absolute; left: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px;
+  transition: height 0.13s, margin 0.13s;
+}
+.wt-rail-bg { right: 0; background: rgba(255, 255, 255, 0.28); }
+.wt-fill { width: 0; background: #fff; }
+.wt-track:hover .wt-rail-bg, .wt-track:hover .wt-fill,
+.wt-track.drag .wt-rail-bg, .wt-track.drag .wt-fill { height: 6px; margin-top: -3px; }
+.wt-thumb {
+  position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+  border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  transition: transform 0.13s;
+}
+.wt-track.drag .wt-thumb { transform: scale(1.29); }
+.wt-track:focus-visible .wt-thumb { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.4); }
+
+/* The host, riding the track. In sync it is a dot under your own thumb;
+   drift away and it grows into a "Sync" button. */
+.wt-host {
+  position: absolute; top: 9px; height: 26px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px; width: 58px; padding: 0;
+  border: 0; border-radius: 13px; background: var(--wt-green); color: #fff;
+  font: 600 11px/1 var(--font, system-ui); cursor: pointer; white-space: nowrap; overflow: hidden;
+  transition: left 0.25s linear, width 0.2s var(--wt-ease), height 0.2s var(--wt-ease), top 0.2s var(--wt-ease), opacity 0.2s;
+}
+.wt-host svg { width: 12px; height: 12px; flex-shrink: 0; }
+.wt-host.dot { top: 30px; width: 10px; height: 10px; border-radius: 5px; opacity: 0.9; }
+.wt-host.dot > * { opacity: 0; }
+.wt-host[hidden] { display: none; }
+.wt-times { display: flex; justify-content: space-between; font-size: 12px; color: rgba(255, 255, 255, 0.8); font-variant-numeric: tabular-nums; }
+.wt-hostat { color: var(--wt-green); font-weight: 500; }
+
+/* ── The participant rail (ParticipantRail) ──────────────────────────────── */
+.wt-rail {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%); z-index: 4;
+  width: 52px; max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: none;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 0;
+  border-radius: 26px; background: var(--wt-glass); border: 1px solid var(--wt-hair);
+  transition: opacity 0.26s ease, right 0.34s var(--wt-ease);
+}
+.wt-rail::-webkit-scrollbar { display: none; }
+.wt-root.idle:not(.paused):not(.panel-open) .wt-rail { opacity: 0.35; }
+.wt-ra {
+  position: relative; width: 38px; height: 38px; border: 0; padding: 0; background: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; border-radius: 50%; flex-shrink: 0;
+}
+.wt-ra .wt-av { width: 34px; height: 34px; }
+/* Talking: a green ring, exactly flush with the avatar. */
+.wt-ra-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  box-shadow: inset 0 0 0 2.5px var(--wt-green); opacity: 0;
+  transition: opacity 0.28s ease;
+}
+.wt-ra-ring.on { opacity: 1; transition-duration: 0.12s; }
+.wt-ra-off { position: absolute; inset: 2px; border-radius: 50%; background: rgba(0, 0, 0, 0.67); }
+.wt-ra-host {
+  position: absolute; top: 1px; right: 1px; width: 11px; height: 11px; border-radius: 50%;
+  background: var(--wt-host); box-shadow: 0 0 0 1.5px #000;
+}
+.wt-ra-muted {
+  position: absolute; bottom: 0; right: 0; width: 15px; height: 15px; border-radius: 50%;
+  background: var(--wt-red); color: #fff; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 0 1.5px #000;
+}
+.wt-ra-muted svg { width: 8px; height: 8px; }
+.wt-ra.ringing { cursor: default; }
+.wt-ra.ringing::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: rgba(0, 0, 0, 0.6); }
+.wt-ra.ringing .wt-spin { position: absolute; z-index: 1; }
+.wt-ri {
+  position: relative; width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; color: #fff; background: none;
+  transition: background 0.13s, transform 0.13s;
+}
+.wt-ri:hover { background: rgba(255, 255, 255, 0.1); }
+.wt-ri.on { background: rgba(255, 255, 255, 0.16); }
+.wt-ri:active { transform: scale(0.92); }
+.wt-ri svg { width: 19px; height: 19px; }
+.wt-ri-badge {
+  position: absolute; top: -1px; right: -3px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box;
+  border-radius: 8px; background: var(--wt-red); color: #fff; font-size: 10px; font-weight: 700; line-height: 16px;
+  box-shadow: 0 0 0 1.5px #000;
+}
+.wt-mic {
+  width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background 0.15s, transform 0.13s;
+}
+.wt-mic.off { background: rgba(255, 69, 58, 0.85); }
+.wt-mic:active { transform: scale(0.92); }
+.wt-mic svg { width: 17px; height: 17px; }
+.wt-rsep { width: 24px; height: 1px; background: var(--wt-hair); flex-shrink: 0; }
+.wt-novoice { font-size: 9px; line-height: 10px; color: rgba(255, 255, 255, 0.6); text-align: center; }
+
+/* The tiny menu beside a participant (MemberMenu). */
+.wt-menu {
+  position: absolute; z-index: 6; min-width: 150px; max-width: 200px;
+  padding: 6px 0; border-radius: 14px;
+  background: var(--wt-glass-strong); border: 1px solid var(--wt-hair);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+  opacity: 0; transform: translateX(6px) scale(0.97); transform-origin: right top;
+  transition: opacity 0.16s ease, transform 0.22s var(--wt-ease);
+}
+.wt-menu.show { opacity: 1; transform: none; }
+.wt-menu-h { display: flex; align-items: center; gap: 6px; padding: 6px 14px; font-size: 13px; font-weight: 600; }
+.wt-menu-h span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wt-menu-h b { font-size: 9px; font-weight: 700; color: var(--wt-host); letter-spacing: 0.04em; }
+.wt-menu-sep { height: 1px; background: var(--wt-hair); }
+.wt-menu-i {
+  display: block; width: 100%; padding: 10px 14px; border: 0; background: none; color: #fff;
+  font: 14px/1.2 var(--font, system-ui); text-align: left; cursor: pointer;
+}
+.wt-menu-i:hover { background: rgba(255, 255, 255, 0.08); }
+.wt-menu-i.danger { color: var(--wt-red); }
+.wt-menu-note { padding: 8px 14px; font-size: 12px; color: rgba(255, 255, 255, 0.6); }
+
+/* ── Panels: Messages / Invite (WatchPanels.kt) ──────────────────────────── */
+.wt-panel {
+  position: absolute; top: 0; right: 0; bottom: 0; z-index: 5;
+  display: flex; flex-direction: column;
+  background: var(--wt-panel); border-left: 1px solid var(--wt-hair);
+  transform: translateX(100%); opacity: 0;
+  transition: transform 0.34s var(--wt-ease), opacity 0.22s ease;
+}
+.wt-panel.dms { width: max(300px, 46%); }
+.wt-panel.invite { width: max(280px, 40%); }
+.wt-panel.show { transform: none; opacity: 1; }
+/* With a panel open the picture and its controls move into the space left
+   beside it — nothing you're watching is hidden under the conversation — and
+   the rail rides along the panel's edge. */
+.wt-root.panel-dms { --wt-panel-w: max(300px, 46vw); }
+.wt-root.panel-invite { --wt-panel-w: max(280px, 40vw); }
+.wt-stage, .wt-poster, .wt-ctrl, .wt-hit { transition: right 0.34s var(--wt-ease); right: 0; }
+.wt-root.panel-open .wt-stage, .wt-root.panel-open .wt-poster,
+.wt-root.panel-open .wt-ctrl, .wt-root.panel-open .wt-hit { right: var(--wt-panel-w); }
+.wt-root.panel-open .wt-rail { right: calc(10px + var(--wt-panel-w)); }
+.wt-root.panel-open .wt-top { right: 18px; }
+.wt-root.panel-open .wt-bottom { right: 86px; }
+.wt-root.panel-open .wt-gesture, .wt-root.panel-open .wt-pill { left: calc((100% - var(--wt-panel-w)) / 2); }
+.wt-root.panel-open .wt-error { left: calc((100% - var(--wt-panel-w)) / 2); }
+.wt-root.panel-open > .wt-spin.big { left: calc((100% - var(--wt-panel-w)) / 2); }
+.wt-yt { max-width: 100%; }
+.wt-panel-list { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.wt-panel-list[hidden] { display: none; }
+.wt-panel-h {
+  display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+  padding: 14px 10px 10px 18px; border-bottom: 1px solid var(--wt-hair);
+}
+.wt-panel-h .wt-panel-btn:first-child:not(:last-child) { margin-left: -8px; }
+.wt-panel-t { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; }
+.wt-panel-btn {
+  width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer; flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.1); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.13s;
+}
+.wt-panel-btn:hover { background: rgba(255, 255, 255, 0.18); }
+.wt-panel-btn svg { width: 15px; height: 15px; }
+.wt-panel-rows { flex: 1; overflow-y: auto; padding: 4px 0; }
+.wt-panel-empty { padding: 32px 24px; text-align: center; font-size: 14px; color: rgba(255, 255, 255, 0.6); }
+.wt-prow {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 10px 16px; border: 0; background: none; color: #fff; cursor: pointer; text-align: left;
+  font: inherit; transition: background 0.13s;
+}
+.wt-prow:hover { background: rgba(255, 255, 255, 0.06); }
+.wt-prow-av { width: 40px; height: 40px; flex-shrink: 0; display: flex; }
+.wt-prow-av > * { width: 40px !important; height: 40px !important; border-radius: 50%; font-size: 15px; }
+.wt-prow-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.wt-prow-n { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wt-prow-s { font-size: 13px; color: rgba(255, 255, 255, 0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wt-prow-badge {
+  min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px;
+  background: var(--wt-red); color: #fff; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center;
+}
+.wt-prow-invite {
+  padding: 6px 12px; border-radius: 14px; background: var(--wt-green);
+  font-size: 13px; font-weight: 600; color: #fff; flex-shrink: 0;
+}
+
+/* The real conversation pane, lent by the app (home.js chatPane). It keeps
+   the app's own theme, exactly as Android's embedded ChatScreen does. */
+.wt-panel-conv { flex: 1; min-height: 0; display: flex; background: var(--s-subtle, #f6f5fb); }
+.wt-panel-conv[hidden] { display: none; }
+.wt-panel-conv > .chat-view { margin: 0 !important; border-radius: 0 !important; height: 100%; flex: 1; min-width: 0; }
+.wt-panel-conv .cv-back { display: inline-flex !important; }
+.wt-panel-conv .cv-actions, .wt-panel-conv .cv-cback { display: none !important; }
+.wt-panel-conv .chat-header { cursor: default; }
+
+/* "Host paused" (PillLayer) */
+.wt-pill {
+  position: absolute; top: 14px; left: 50%; transform: translate(-50%, -16px); z-index: 4;
+  padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 500;
+  background: var(--wt-glass-strong); border: 1px solid var(--wt-hair);
+  opacity: 0; pointer-events: none; white-space: nowrap; max-width: 70vw; overflow: hidden; text-overflow: ellipsis;
+  transition: opacity 0.16s ease, transform 0.3s var(--wt-ease);
+}
+.wt-pill.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Leaving (LeaveDialog) */
+.wt-dlg-ov {
+  position: absolute; inset: 0; z-index: 8; background: rgba(0, 0, 0, 0.6);
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+  opacity: 0; transition: opacity 0.18s ease;
+}
+.wt-dlg-ov.show { opacity: 1; }
+.wt-dlg {
+  width: 100%; max-width: 340px; box-sizing: border-box; padding: 20px; border-radius: 20px;
+  background: var(--wt-glass-strong); border: 1px solid var(--wt-hair); text-align: center;
+  transform: scale(0.95); transition: transform 0.22s var(--wt-ease);
+}
+.wt-dlg-ov.show .wt-dlg { transform: none; }
+.wt-dlg-t { font-size: 17px; font-weight: 600; }
+.wt-dlg-b { margin-top: 6px; font-size: 13px; line-height: 1.4; color: rgba(255, 255, 255, 0.7); }
+.wt-dlg-a { display: flex; gap: 10px; margin-top: 18px; }
+.wt-dlg-btn {
+  flex: 1; height: 44px; border: 0; border-radius: 12px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.14); color: #fff; font: 600 15px var(--font, system-ui);
+  transition: filter 0.13s, transform 0.13s;
+}
+.wt-dlg-btn:hover { filter: brightness(1.15); }
+.wt-dlg-btn:active { transform: scale(0.97); }
+.wt-dlg-btn.danger { background: var(--wt-red); }
+.wt-dlg-btn:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.6); outline-offset: 2px; box-shadow: none; }
+.wt-dlg:focus { outline: none; }
+
+/* ═══ The picker — ordinary app UI, follows the theme ═══════════════════════ */
+
+.wt-pick-ov {
+  position: fixed; inset: 0; z-index: 470;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(20, 16, 40, 0.45); opacity: 0; transition: opacity 0.2s ease;
+}
+.wt-pick-ov.show { opacity: 1; }
+.wt-pick {
+  width: min(480px, 100%); max-height: min(640px, calc(100vh - 32px)); box-sizing: border-box;
+  display: flex; flex-direction: column;
+  padding: 20px; border-radius: 26px; background: var(--s-card, #fff); color: var(--t-1, #1c1c1e);
+  box-shadow: var(--e-3, 0 24px 60px rgba(16, 14, 32, 0.14));
+  transform: translateY(12px) scale(0.98); transition: transform 0.3s var(--wt-ease);
+}
+.wt-pick-ov.show .wt-pick { transform: none; }
+.wt-pick-head { display: flex; align-items: flex-start; gap: 12px; }
+.wt-pick-head > div { flex: 1; min-width: 0; }
+.wt-pick-title { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.wt-pick-sub { font-size: 14px; color: var(--t-3, #6b6b76); margin-top: 2px; }
+.wt-pick-x {
+  width: 32px; height: 32px; border-radius: 50%; border: 0; cursor: pointer; flex-shrink: 0;
+  background: var(--s-muted, #ececf2); color: var(--t-2, #5a5a63);
+  display: flex; align-items: center; justify-content: center;
+}
+.wt-pick-x:hover { background: var(--s-chip, #d2d2dc); }
+.wt-pick-x svg { width: 13px; height: 13px; }
+.wt-pick-link {
+  display: flex; align-items: center; gap: 10px; margin-top: 18px;
+  padding: 6px 6px 6px 14px; border-radius: 14px; background: var(--s-muted, #f1f1f4);
+  border: 1px solid transparent; transition: border-color 0.13s;
+}
+.wt-pick-link:focus-within { border-color: var(--accent, #007aff); }
+.wt-pick-lico { color: var(--t-4, #9a9aa5); display: flex; }
+.wt-pick-lico svg { width: 18px; height: 18px; }
+.wt-pick-link input {
+  flex: 1; min-width: 0; border: 0; outline: none; background: none;
+  color: var(--t-1, #1c1c1e); font: 15px var(--font, system-ui); padding: 8px 0;
+}
+.wt-pick-link input::placeholder { color: var(--t-4, #9a9aa5); }
+.wt-pick-go {
+  min-width: 74px; height: 36px; padding: 0 14px; border: 0; border-radius: 10px; cursor: pointer;
+  background: var(--accent, #007aff); color: #fff; font: 600 14px var(--font, system-ui);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: opacity 0.13s, filter 0.13s;
+}
+.wt-pick-go:hover:not(:disabled) { filter: brightness(1.08); }
+.wt-pick-go:disabled { opacity: 0.35; cursor: default; }
+.wt-pick-go .wt-spin { border-color: rgba(255, 255, 255, 0.35); border-top-color: #fff; }
+.wt-pick-err { margin-top: 8px; font-size: 13px; color: #ff453a; }
+.wt-pick-err[hidden] { display: none; }
+.wt-pick-sec { margin-top: 20px; font-size: 15px; font-weight: 600; }
+.wt-pick-clips { margin-top: 8px; overflow-y: auto; min-height: 60px; }
+.wt-pick-empty { padding: 14px 4px; font-size: 13px; color: var(--t-3, #6b6b76); }
+.wt-clip {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 8px 4px; border: 0; border-radius: 14px; background: none; cursor: pointer;
+  color: inherit; text-align: left; font: inherit;
+  transition: background 0.13s;
+}
+.wt-clip:hover { background: var(--s-muted, #f1f1f4); }
+.wt-clip-th {
+  width: 64px; height: 40px; border-radius: 8px; background: #111114; color: rgba(255, 255, 255, 0.85);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.wt-clip-th svg { width: 18px; height: 18px; }
+.wt-clip-tx { display: flex; flex-direction: column; min-width: 0; }
+.wt-clip-t { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wt-clip-a { font-size: 12px; color: var(--t-3, #6b6b76); }
+
+/* ── Phone-width ─────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .wt-top { left: 14px; right: 76px; top: 12px; }
+  .wt-bottom { left: 16px; right: 76px; bottom: 10px; }
+  .wt-center { gap: 22px; }
+  .wt-play { width: 60px; height: 60px; }
+  .wt-panel.dms, .wt-panel.invite { width: 100%; }
+  .wt-root.panel-open .wt-rail { opacity: 0; pointer-events: none; }
+  .wt-pick { padding: 16px; border-radius: 22px; }
+}
+
+/* Motion is a courtesy (same switch as app.css). */
+body.reduce-motion .wt-root, body.reduce-motion .wt-ring, body.reduce-motion .wt-ring *,
+body.reduce-motion .wt-pick, body.reduce-motion .wt-pill, body.reduce-motion .wt-menu, body.reduce-motion .wt-panel,
+body.reduce-motion .wt-host, body.reduce-motion .wt-ctrl, body.reduce-motion .wt-dlg, body.reduce-motion .wt-dlg-ov,
+body.reduce-motion .wt-rail { animation: none !important; transition: none !important; }
+
+/* ═══ Waiting room (the host's ringing screen) ═══════════════════════════════
+   Always the dark doodle wallpaper, whatever the theme: the same recipe and
+   colours as the chat wallpaper's dark version (app.css), fixed dark here. */
+.wt-ring.wt-wait { justify-content: stretch; }
+.wt-wait-wall { position: absolute; inset: 0; background: #000; }
+.wt-wait-wall::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(60% 55% at 16% 18%, #5b8def 0%, rgba(91, 141, 239, 0) 100%),
+    radial-gradient(60% 55% at 86% 30%, #9b7bff 0%, rgba(155, 123, 255, 0) 100%),
+    radial-gradient(60% 55% at 22% 84%, #4fd1c5 0%, rgba(79, 209, 197, 0) 100%),
+    radial-gradient(60% 55% at 82% 86%, #f58fbf 0%, rgba(245, 143, 191, 0) 100%),
+    #92a9d6;
+  -webkit-mask: url("/alline-doodle.svg") 0 0 / 432px 864px repeat;
+  mask: url("/alline-doodle.svg") 0 0 / 432px 864px repeat;
+  opacity: 0.38;
+}
+.wt-wait-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .1), rgba(0, 0, 0, .5)); }
+.wt-wait-grid {
+  position: relative; z-index: 1; width: 100%; height: 100%;
+  display: grid; grid-template-columns: auto 1fr minmax(280px, 360px); gap: 16px;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+}
+.wt-wait-col { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+.wt-wait-label { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .55); }
+.wt-wait-for { margin-top: 14px; font-size: 14px; color: rgba(255, 255, 255, .55); }
+.wt-wait-for.small { margin: 18px 0 6px; font-size: 12px; font-weight: 600; }
+.wt-breathe { animation: wt-breathe 4.8s ease-in-out infinite; }
+@keyframes wt-breathe { 50% { transform: scale(1.05); } }
+
+/* The queue panel. */
+.wt-wq {
+  display: flex; flex-direction: column; min-height: 0;
+  padding: 14px; border-radius: 24px;
+  background: rgba(28, 28, 30, .78); border: 1px solid rgba(255, 255, 255, .08);
+}
+.wt-wq-head { display: flex; align-items: center; font-size: 17px; font-weight: 600; margin-bottom: 10px; }
+.wt-wq-n { margin-left: auto; font-size: 14px; font-weight: 400; color: rgba(255, 255, 255, .55); }
+.wt-wq-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.wt-wq-empty { font-size: 13px; color: rgba(255, 255, 255, .55); line-height: 1.45; }
+.wt-wq-row { display: flex; align-items: center; gap: 8px; padding: 8px 4px 8px 12px; border-radius: 14px; background: rgba(255, 255, 255, .06); }
+.wt-wq-i { width: 18px; flex-shrink: 0; font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, .55); }
+.wt-wq-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.wt-wq-t b { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wt-wq-t span { font-size: 11px; color: rgba(255, 255, 255, .55); }
+.wt-wq-x, .wt-wq-link button, .wt-wq-sb, .wt-wq-clip { font: inherit; color: #fff; cursor: pointer; border: 0; }
+.wt-wq-x { width: 32px; height: 32px; border-radius: 50%; background: transparent; display: grid; place-items: center; color: rgba(255, 255, 255, .55); }
+.wt-wq-x svg { width: 13px; height: 13px; fill: currentColor; }
+.wt-wq-x:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.wt-wq-link { display: flex; gap: 6px; padding: 4px; border-radius: 14px; background: rgba(255, 255, 255, .1); }
+.wt-wq-link input { flex: 1; min-width: 0; background: transparent; border: 0; color: #fff; font: inherit; font-size: 13px; padding: 8px; outline: none; }
+.wt-wq-link input::placeholder { color: rgba(255, 255, 255, .5); }
+.wt-wq-link button { padding: 0 12px; border-radius: 10px; background: rgba(255, 255, 255, .14); font-size: 13px; font-weight: 600; }
+.wt-wq-clips { display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: 14px; background: rgba(255, 255, 255, .06); }
+.wt-wq-clip { text-align: left; padding: 8px; border-radius: 10px; background: transparent; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wt-wq-clip:hover { background: rgba(255, 255, 255, .1); }
+.wt-wq-busy { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: rgba(255, 255, 255, .55); }
+.wt-wq-err { margin-top: 8px; font-size: 12px; color: var(--wt-red); }
+.wt-wq-src { display: flex; gap: 8px; margin-top: 10px; }
+.wt-wq-sb {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 10px 0; border-radius: 14px; background: rgba(255, 255, 255, .1); font-size: 12px;
+}
+.wt-wq-sb svg { width: 18px; height: 18px; fill: currentColor; }
+.wt-wq-sb:hover:not(:disabled) { background: rgba(255, 255, 255, .16); }
+.wt-wq-sb:disabled { opacity: .4; cursor: default; }
+.wt-wq-x:focus-visible, .wt-wq-sb:focus-visible, .wt-wq-clip:focus-visible, .wt-wq-link button:focus-visible {
+  outline: none; box-shadow: 0 0 0 3px rgba(10, 132, 255, .45);
+}
+@media (max-width: 720px) {
+  .wt-wait-grid { grid-template-columns: auto 1fr; grid-template-rows: auto minmax(220px, 1fr); overflow-y: auto; }
+  .wt-wait-grid .wt-wq { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .wt-breathe { animation: none; } }
+
+/* ═══ Waiting room: buttons (Start WatchTogether, mic, leave) ═══════════════ */
+.wt-lb-start {
+  width: min(420px, 100%); height: 56px; border: 0; border-radius: 28px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  background: #34c759; color: #fff; font: inherit; font-size: 17px; font-weight: 600;
+  transition: transform .15s ease, filter .15s ease;
+}
+.wt-lb-start svg { width: 18px; height: 18px; fill: currentColor; }
+.wt-lb-start:hover:not(:disabled) { filter: brightness(1.06); }
+.wt-lb-start:active:not(:disabled) { transform: scale(.98); }
+.wt-lb-start:disabled { opacity: .6; cursor: default; }
+.wt-lb-start:focus-visible, .wt-lb-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(10, 132, 255, .5); }
+.wt-lb-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  border: 0; background: transparent; color: rgba(255, 255, 255, .75); font: inherit; font-size: 12px; cursor: pointer;
+}
+.wt-lb-c {
+  width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .14); color: #fff; transition: background .15s ease, transform .15s ease;
+}
+.wt-lb-c svg { width: 26px; height: 26px; fill: currentColor; }
+.wt-lb-btn.off .wt-lb-c { background: #fff; color: #000; }
+.wt-lb-btn.end .wt-lb-c { background: #ff3b30; }
+.wt-lb-btn:active .wt-lb-c { transform: scale(.94); }
+.wt-wait-col .wt-lb-start { margin-bottom: 14px; }
+.wt-wait-btns { display: flex; gap: 22px; }
+.wt-wait-btns .wt-lb-c { width: 56px; height: 56px; }
+.wt-wait-btns .wt-lb-c svg { width: 22px; height: 22px; }
+/* Who's here. */
+.wt-wait-people { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; max-width: 520px; }
+.wt-wait-person { width: 76px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.wt-wait-person .wt-av { width: 64px; height: 64px; font-size: 24px; border-radius: 50%; transition: box-shadow .16s ease; }
+.wt-wait-person.talking .wt-av { box-shadow: 0 0 0 3px #34c759; }
+.wt-wait-person.ringing .wt-av { opacity: .55; }
+.wt-wait-person b { margin-top: 6px; font-size: 12px; font-weight: 500; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wt-wait-person span { font-size: 11px; color: rgba(255, 255, 255, .55); }
+/* The sidebar, lent to the waiting room: a column of its own, not floating. */
+.wt-wait-railslot { display: flex; align-items: center; }
+.wt-wait .wt-rail { position: static; transform: none; max-height: 100%; }
+.wt-rail-leave {
+  width: 36px; height: 36px; flex-shrink: 0; border: 0; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; background: var(--wt-red); color: #fff;
+}
+.wt-rail-leave svg { width: 17px; height: 17px; fill: currentColor; }
+.wt-rail-leave:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255, 69, 58, .45); }
+/* A panel opened from the waiting room slides over it, as during the video. */
+.wt-ring .wt-panel { z-index: 5; }

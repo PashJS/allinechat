@@ -1,0 +1,24 @@
+# Build output
+build/
+*.obj
+*.exe
+*.ilk
+*.pdb
+*.exp
+*.lib
+
+# Visual Studio / MSBuild
+.vs/
+*.user
+Generated Files/
+x64/
+Debug/
+Release/
+ARM64/
+
+# vcpkg (Phase 2) — installed packages are restored, not committed
+vcpkg_installed/
+
+# NuGet packages restored locally + the bootstrap nuget.exe
+packages/
+nuget.exe

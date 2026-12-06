@@ -1,0 +1,68 @@
+{
+  "name": "@alline/sdk",
+  "version": "1.0.0",
+  "description": "Official JavaScript/TypeScript SDK for Alline APIs — auth, users, messaging, storage, database, notifications, presence and analytics for your own app.",
+  "license": "MIT",
+  "homepage": "https://dev.allinechat.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PashJS/allinechat",
+    "directory": "sdk"
+  },
+  "bugs": {
+    "url": "https://dev.allinechat.com/documentation"
+  },
+  "keywords": [
+    "alline",
+    "chat",
+    "messaging",
+    "realtime",
+    "backend",
+    "baas",
+    "authentication",
+    "storage",
+    "presence",
+    "notifications",
+    "sdk"
+  ],
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/esm/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js",
+      "default": "./dist/esm/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "npm run build:esm && npm run build:cjs && node scripts/finish.js",
+    "build:esm": "tsc -p tsconfig.esm.json",
+    "build:cjs": "tsc -p tsconfig.cjs.json",
+    "test": "npm run build && node test/sdk.test.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "socket.io-client": "^4.7.0"
+  },
+  "peerDependenciesMeta": {
+    "socket.io-client": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.3",
+    "typescript": "^5.4.0"
+  }
+}

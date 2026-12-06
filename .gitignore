@@ -1,0 +1,35 @@
+# Ignore environment variables
+.env
+node_modules
+
+# Signing — never commit
+keystore.properties
+*.jks
+*.keystore
+# the shared debug key (not secret: Android's own password), see app/build.gradle.kts
+!app/debug.keystore
+
+# Firebase credentials — never commit
+firebase-service-account.json
+app/google-services.json
+
+# Android build outputs
+/app/build/
+/build/
+.gradle/
+local.properties
+windows/AllineChat-dist/
+windows/AllineChat.zip
+
+# Advice module build output (97 MB of generated artefacts)
+/advice/build/
+
+# Firebase credentials — never commit (matches the app/ rule above)
+advice/google-services.json
+
+# SSH credentials for deploy scripts — never commit (see tools/deploy-conn.js)
+deploy.secrets.json
+secrets/
+# Python bytecode caches
+__pycache__/
+*.pyc

@@ -1,0 +1,27 @@
+# Hourly, independent witness of Alline's key-transparency log.
+# See witness.js for what is checked. A red run = the log failed a check.
+name: witness
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  witness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check and record the signed log head
+        run: node witness.js
+      - name: Commit what was seen
+        if: always()
+        run: |
+          git config user.name "alline-kt-witness"
+          git config user.email "witness@users.noreply.github.com"
+          git add heads
+          git diff --cached --quiet || git commit -m "witness: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push

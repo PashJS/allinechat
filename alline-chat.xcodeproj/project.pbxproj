@@ -1,0 +1,1186 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0B0A54ED6EF84191BF043EA3 /* ios/AllineChat/Offline/OfflineMesh.swift in Sources */ = {isa = PBXBuildFile; fileRef = 320B80770BAF40738FB8F5B4 /* ios/AllineChat/Offline/OfflineMesh.swift */; };
+		1F4AFA04DBB24F189AFDF7DC /* iPadHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CF43DC3B3C04501AA5AF3A9 /* iPadHomeView.swift */; };
+		222FDE07BDC549CE8CD2D8F8 /* CreateChannelSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 148E7277EA4B4F4F85E0792A /* CreateChannelSheet.swift */; };
+		410101013458008AE8B9 /* ios/AllineChat/Settings/SettingsAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410101012458008AE8B9 /* ios/AllineChat/Settings/SettingsAPI.swift */; };
+		410201013458008AE8B9 /* ios/AllineChat/Settings/PrivacySettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410201012458008AE8B9 /* ios/AllineChat/Settings/PrivacySettings.swift */; };
+		410301013458008AE8B9 /* ios/AllineChat/Settings/AgeVerificationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410301012458008AE8B9 /* ios/AllineChat/Settings/AgeVerificationState.swift */; };
+		410401013458008AE8B9 /* ios/AllineChat/Settings/SensitiveMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410401012458008AE8B9 /* ios/AllineChat/Settings/SensitiveMedia.swift */; };
+		410501013458008AE8B9 /* ios/AllineChat/Settings/FamilyState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410501012458008AE8B9 /* ios/AllineChat/Settings/FamilyState.swift */; };
+		410601013458008AE8B9 /* ios/AllineChat/Settings/MultiAccountStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410601012458008AE8B9 /* ios/AllineChat/Settings/MultiAccountStore.swift */; };
+		410701013458008AE8B9 /* ios/AllineChat/Settings/AccountSwitcherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410701012458008AE8B9 /* ios/AllineChat/Settings/AccountSwitcherView.swift */; };
+		410801013458008AE8B9 /* ios/AllineChat/Settings/QRLinkScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410801012458008AE8B9 /* ios/AllineChat/Settings/QRLinkScanner.swift */; };
+		410901013458008AE8B9 /* ios/AllineChat/Settings/AgeAndFamilyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410901012458008AE8B9 /* ios/AllineChat/Settings/AgeAndFamilyView.swift */; };
+		410A01013458008AE8B9 /* ios/AllineChat/Settings/SettingsBoundViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410A01012458008AE8B9 /* ios/AllineChat/Settings/SettingsBoundViews.swift */; };
+		410B01013458008AE8B9 /* ios/AllineChat/You/SecretChat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410B01012458008AE8B9 /* ios/AllineChat/You/SecretChat.swift */; };
+		411880542FE72430008AE8B9 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411880532FE72430008AE8B9 /* ChatView.swift */; };
+		4118805A2FE72449008AE8B9 /* FileBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411880552FE72449008AE8B9 /* FileBubble.swift */; };
+		4118805B2FE72449008AE8B9 /* SharedContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411880592FE72449008AE8B9 /* SharedContentView.swift */; };
+		4118805C2FE72449008AE8B9 /* GroupInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411880562FE72449008AE8B9 /* GroupInfoView.swift */; };
+		4118805D2FE72449008AE8B9 /* LinkPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411880582FE72449008AE8B9 /* LinkPreviewView.swift */; };
+		4118805E2FE72449008AE8B9 /* GroupSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411880572FE72449008AE8B9 /* GroupSheets.swift */; };
+		812DE50CFF0240ACB6C669EB /* FeaturePrefs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8643374170FA4C38BCD1A5A3 /* FeaturePrefs.swift */; };
+		D042F234619A42DF82C7C061 /* AppearancePrefs.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5F6118FAD764F879B6207F2 /* AppearancePrefs.swift */; };
+		411880612FE72458008AE8B9 /* GroupManagement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4118805F2FE72458008AE8B9 /* GroupManagement.swift */; };
+		411880622FE72458008AE8B9 /* MuteStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411880602FE72458008AE8B9 /* MuteStore.swift */; };
+		411880642FE73993008AE8B9 /* ImageCropperView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411880632FE73993008AE8B9 /* ImageCropperView.swift */; };
+		412A70B72FDED7E300608D79 /* WebRTC in Frameworks */ = {isa = PBXBuildFile; productRef = 412A70B62FDED7E300608D79 /* WebRTC */; };
+		41388A412FF1850F002BE537 /* CreateGroupSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41388A402FF1850F002BE537 /* CreateGroupSheet.swift */; };
+		41388A432FF1A5D3002BE537 /* GroupCallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41388A422FF1A5D3002BE537 /* GroupCallView.swift */; };
+		41388A452FF1A5E0002BE537 /* GroupCallManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41388A442FF1A5E0002BE537 /* GroupCallManager.swift */; };
+		41388A472FF1A9C2002BE537 /* SettingsScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41388A462FF1A9C2002BE537 /* SettingsScreens.swift */; };
+		41388A492FF1B5DA002BE537 /* MediaSaver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41388A482FF1B5DA002BE537 /* MediaSaver.swift */; };
+		413F2ABB2FDECCCA003EC717 /* WebRTCClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 413F2AB92FDECCCA003EC717 /* WebRTCClient.swift */; };
+		413F2ABC2FDECCCA003EC717 /* CallManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 413F2AB82FDECCCA003EC717 /* CallManager.swift */; };
+		413F2ABE2FDECCF5003EC717 /* CallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 413F2ABD2FDECCF5003EC717 /* CallView.swift */; };
+		413F2AC02FDECD0F003EC717 /* CallSignaling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 413F2ABF2FDECD0F003EC717 /* CallSignaling.swift */; };
+		414012502FDF377400B7B742 /* PushManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4140124E2FDF377400B7B742 /* PushManager.swift */; };
+		414012542FDF37CD00B7B742 /* VideoSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 414012532FDF37CD00B7B742 /* VideoSupport.swift */; };
+		414012562FDF38C900B7B742 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 414012552FDF38C900B7B742 /* ChatView.swift */; };
+		414012592FDF3B0700B7B742 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 414012582FDF3B0700B7B742 /* FirebaseMessaging */; };
+		4162BCDD300EB838001B13CF /* SocketClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4162BCDC300EB838001B13CF /* SocketClient.swift */; };
+		4162BCDF300EB866001B13CF /* AccountAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4162BCDE300EB866001B13CF /* AccountAPI.swift */; };
+		4162BCE1300EB871001B13CF /* BannedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4162BCE0300EB871001B13CF /* BannedView.swift */; };
+		4162BCE4300EB87E001B13CF /* DiscoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4162BCE2300EB87E001B13CF /* DiscoverView.swift */; };
+		4162BCE5300EB87E001B13CF /* SettingsFunctionalViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4162BCE3300EB87E001B13CF /* SettingsFunctionalViews.swift */; };
+		4162BCEA300EBCAB001B13CF /* AppLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4162BCE9300EBCAB001B13CF /* AppLock.swift */; };
+		4162BCEC300EBCAB001B13CF /* PlusStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4162BCEB300EBCAB001B13CF /* PlusStore.swift */; };
+		4162BCEC300EC395001B13CF /* ChannelUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4162BCEB300EC395001B13CF /* ChannelUI.swift */; };
+		4162BCEE300EC3A2001B13CF /* VoiceMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4162BCED300EC3A2001B13CF /* VoiceMessages.swift */; };
+		4162BCF0300EC3B2001B13CF /* SocketClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4162BCEF300EC3B2001B13CF /* SocketClient.swift */; };
+		41A2BB7E2FDDF944006AA85C /* NewChatSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A2BB772FDDF944006AA85C /* NewChatSheet.swift */; };
+		41A2BB7F2FDDF944006AA85C /* ContactsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A2BB6D2FDDF944006AA85C /* ContactsService.swift */; };
+		41A2BB802FDDF944006AA85C /* AllineChatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A2BB792FDDF944006AA85C /* AllineChatApp.swift */; };
+		41A2BB812FDDF944006AA85C /* LiquidChatLogo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A2BB752FDDF944006AA85C /* LiquidChatLogo.swift */; };
+		41A2BB822FDDF944006AA85C /* ContactsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A2BB732FDDF944006AA85C /* ContactsView.swift */; };
+		41A2BB832FDDF944006AA85C /* SocketClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A2BB6F2FDDF944006AA85C /* SocketClient.swift */; };
+		41A2BB842FDDF944006AA85C /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A2BB762FDDF944006AA85C /* LoginView.swift */; };
+		41A2BB852FDDF944006AA85C /* LiquidGlassStyles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A2BB662FDDF944006AA85C /* LiquidGlassStyles.swift */; };
+		41A2BB862FDDF944006AA85C /* NetworkAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A2BB6E2FDDF944006AA85C /* NetworkAPI.swift */; };
+		41A2BB872FDDF944006AA85C /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A2BB742FDDF944006AA85C /* HomeView.swift */; };
+		41A2BB882FDDF944006AA85C /* ChatAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A2BB6C2FDDF944006AA85C /* ChatAPI.swift */; };
+		41A2BB892FDDF944006AA85C /* ChatModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A2BB682FDDF944006AA85C /* ChatModels.swift */; };
+		41A2BB8A2FDDF944006AA85C /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A2BB7A2FDDF944006AA85C /* AppState.swift */; };
+		41A2BB8C2FDDF944006AA85C /* ChatsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A2BB712FDDF944006AA85C /* ChatsListView.swift */; };
+		41A2BB8D2FDDF944006AA85C /* AuthStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A2BB6B2FDDF944006AA85C /* AuthStorage.swift */; };
+		41A2BB8E2FDDF944006AA85C /* User.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A2BB692FDDF944006AA85C /* User.swift */; };
+		41A2BB922FDDF944006AA85C /* UserDirectory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A2BB912FDDF944006AA85C /* UserDirectory.swift */; };
+		41AA01022FE72458008AE8B9 /* ImagePipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41AA01012FE72458008AE8B9 /* ImagePipeline.swift */; };
+		41AA02022FE72458008AE8B9 /* MediaLoadingBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41AA02012FE72458008AE8B9 /* MediaLoadingBox.swift */; };
+		41AA03022FE72458008AE8B9 /* OfflineCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41AA03012FE72458008AE8B9 /* OfflineCache.swift */; };
+		41BB0101022FE72458008AE8B9 /* ios/AllineChat/Models/StoryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41BB0101012FE72458008AE8B9 /* ios/AllineChat/Models/StoryModels.swift */; };
+		41BB0201022FE72458008AE8B9 /* ios/AllineChat/Networking/StoryAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41BB0201012FE72458008AE8B9 /* ios/AllineChat/Networking/StoryAPI.swift */; };
+		41BB0301022FE72458008AE8B9 /* ios/AllineChat/Stories/StoryFeedState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41BB0301012FE72458008AE8B9 /* ios/AllineChat/Stories/StoryFeedState.swift */; };
+		41BB0401022FE72458008AE8B9 /* ios/AllineChat/Stories/StoriesRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41BB0401012FE72458008AE8B9 /* ios/AllineChat/Stories/StoriesRow.swift */; };
+		41CC0101022FE72458008AE8B9 /* ios/AllineChat/Stories/StoryViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41CC0101012FE72458008AE8B9 /* ios/AllineChat/Stories/StoryViewer.swift */; };
+		41CC0201022FE72458008AE8B9 /* ios/AllineChat/Stories/StoryCommentsUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41CC0201012FE72458008AE8B9 /* ios/AllineChat/Stories/StoryCommentsUI.swift */; };
+		41DD0101022FE72458008AE8B9 /* ios/AllineChat/Plus/PhosphorIconData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41DD0101012FE72458008AE8B9 /* ios/AllineChat/Plus/PhosphorIconData.swift */; };
+		41DD0201022FE72458008AE8B9 /* ios/AllineChat/Plus/SVGPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41DD0201012FE72458008AE8B9 /* ios/AllineChat/Plus/SVGPath.swift */; };
+		41DD0301022FE72458008AE8B9 /* ios/AllineChat/Plus/AllinePlusMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41DD0301012FE72458008AE8B9 /* ios/AllineChat/Plus/AllinePlusMark.swift */; };
+		41DD0401022FE72458008AE8B9 /* ios/AllineChat/Plus/AllinePlusScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41DD0401012FE72458008AE8B9 /* ios/AllineChat/Plus/AllinePlusScreen.swift */; };
+		41DFE60C2FDEEC9B00EC2B7C /* E2ECrypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41DFE60A2FDEEC9B00EC2B7C /* E2ECrypto.swift */; };
+		41DFE60D2FDEEC9B00EC2B7C /* DeviceKeyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41DFE6092FDEEC9B00EC2B7C /* DeviceKeyStore.swift */; };
+		41DFE60E2FDEEC9B00EC2B7C /* CryptoSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41DFE6082FDEEC9B00EC2B7C /* CryptoSession.swift */; };
+		41DFE6102FDEF0A700EC2B7C /* assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 41DFE60F2FDEF0A700EC2B7C /* assets.xcassets */; };
+		41DFE6122FDEF18C00EC2B7C /* newapplogo 2.png in Resources */ = {isa = PBXBuildFile; fileRef = 41DFE6112FDEF18C00EC2B7C /* newapplogo 2.png */; };
+		41DFE6142FDEF4F300EC2B7C /* FullscreenImageViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41DFE6132FDEF4F300EC2B7C /* FullscreenImageViewer.swift */; };
+		41E082422FE45DA1003DBB65 /* GroupChatUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41E082412FE45DA1003DBB65 /* GroupChatUI.swift */; };
+		41EE0101022FE72458008AE8B9 /* ios/AllineChat/You/ProfileHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41EE0101012FE72458008AE8B9 /* ios/AllineChat/You/ProfileHeader.swift */; };
+		41EE0201022FE72458008AE8B9 /* ios/AllineChat/You/YouTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41EE0201012FE72458008AE8B9 /* ios/AllineChat/You/YouTab.swift */; };
+		41EE0202022FE72458008AE8B9 /* ios/AllineChat/You/PeerProfileAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41EE0202012FE72458008AE8B9 /* ios/AllineChat/You/PeerProfileAPI.swift */; };
+		41EE0203022FE72458008AE8B9 /* ios/AllineChat/You/UserProfilePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41EE0203012FE72458008AE8B9 /* ios/AllineChat/You/UserProfilePage.swift */; };
+		41F8BC4C2FDE00C400416232 /* SocketIO in Frameworks */ = {isa = PBXBuildFile; productRef = 41F8BC4B2FDE00C400416232 /* SocketIO */; };
+		41F8BC532FDEA55A00416232 /* ChatBubbleStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41F8BC522FDEA55A00416232 /* ChatBubbleStyle.swift */; };
+		41F8BC542FDEA55A00416232 /* ChatBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41F8BC512FDEA55A00416232 /* ChatBackground.swift */; };
+		41F8BC562FDEA5AB00416232 /* MessageAttachment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41F8BC552FDEA5AB00416232 /* MessageAttachment.swift */; };
+		41F8BC582FDEA5CA00416232 /* UploadAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41F8BC572FDEA5CA00416232 /* UploadAPI.swift */; };
+		41FF0101022FE72458008AE8B9 /* ios/AllineChat/You/ProfileAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41FF0101012FE72458008AE8B9 /* ios/AllineChat/You/ProfileAPI.swift */; };
+		41FF0201022FE72458008AE8B9 /* ios/AllineChat/You/EditProfilePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41FF0201012FE72458008AE8B9 /* ios/AllineChat/You/EditProfilePage.swift */; };
+		41FF0301022FE72458008AE8B9 /* ios/AllineChat/You/YouPieces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41FF0301012FE72458008AE8B9 /* ios/AllineChat/You/YouPieces.swift */; };
+		41FF0401022FE72458008AE8B9 /* ios/AllineChat/You/ProfileMusic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41FF0401012FE72458008AE8B9 /* ios/AllineChat/You/ProfileMusic.swift */; };
+		41MA0000000000000000B02 /* ios/AllineChat/MiniApps/MiniAppRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41MA0000000000000000A01 /* ios/AllineChat/MiniApps/MiniAppRegistry.swift */; };
+		41MA0001000000000000B02 /* ios/AllineChat/MiniApps/MiniAppTree.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41MA0001000000000000A01 /* ios/AllineChat/MiniApps/MiniAppTree.swift */; };
+		41MA0002000000000000002 /* ios/AllineChat/MiniApps/Assets in Resources */ = {isa = PBXBuildFile; fileRef = 41MA0001000000000000001 /* ios/AllineChat/MiniApps/Assets */; };
+		41MA0002000000000000B02 /* ios/AllineChat/MiniApps/MiniAppHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41MA0002000000000000A01 /* ios/AllineChat/MiniApps/MiniAppHost.swift */; };
+		41MA0003000000000000B02 /* ios/AllineChat/MiniApps/MiniAppAssets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41MA0003000000000000A01 /* ios/AllineChat/MiniApps/MiniAppAssets.swift */; };
+		41MA0004000000000000B02 /* ios/AllineChat/MiniApps/MiniAppCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41MA0004000000000000A01 /* ios/AllineChat/MiniApps/MiniAppCatalog.swift */; };
+		41MA0005000000000000B02 /* ios/AllineChat/MiniApps/MiniAppRender.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41MA0005000000000000A01 /* ios/AllineChat/MiniApps/MiniAppRender.swift */; };
+		41MA0006000000000000B02 /* ios/AllineChat/MiniApps/MiniAppScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41MA0006000000000000A01 /* ios/AllineChat/MiniApps/MiniAppScreen.swift */; };
+		41MA0007000000000000B02 /* ios/AllineChat/MiniApps/MiniAppStoreViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41MA0007000000000000A01 /* ios/AllineChat/MiniApps/MiniAppStoreViews.swift */; };
+		46AE9659DA4D4ACC9D17292A /* ios/AllineChat/Offline/NearbyTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = F91834A7304D4F5F99300654 /* ios/AllineChat/Offline/NearbyTransport.swift */; };
+		689DD7615A95427BB80941C7 /* OfflineMessagingSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F272484A681C4FDAA0045E8A /* OfflineMessagingSheet.swift */; };
+		7849DF983958436C8E39E608 /* ios/AllineChat/Offline/OfflineMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70FD7F13810D4D908B13197D /* ios/AllineChat/Offline/OfflineMessage.swift */; };
+		8ABCFB70EA7E40F2ABE27EB9 /* DisappearingMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAC706AA56624C209A131736 /* DisappearingMessages.swift */; };
+		D0BD86E7DC1F48EEAC65D97B /* ios/AllineChat/Offline/BluetoothTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81C7DC73C3EB42A4A543A19B /* ios/AllineChat/Offline/BluetoothTransport.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A275E4932FDC5DDE002726C2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A275E47D2FDC5DDC002726C2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A275E4842FDC5DDC002726C2;
+			remoteInfo = "alline-chat";
+		};
+		A275E49D2FDC5DDE002726C2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A275E47D2FDC5DDC002726C2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A275E4842FDC5DDC002726C2;
+			remoteInfo = "alline-chat";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		148E7277EA4B4F4F85E0792A /* CreateChannelSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateChannelSheet.swift; sourceTree = "<group>"; };
+		320B80770BAF40738FB8F5B4 /* ios/AllineChat/Offline/OfflineMesh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Offline/OfflineMesh.swift; sourceTree = SOURCE_ROOT; };
+		410101012458008AE8B9 /* ios/AllineChat/Settings/SettingsAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Settings/SettingsAPI.swift; sourceTree = SOURCE_ROOT; };
+		410201012458008AE8B9 /* ios/AllineChat/Settings/PrivacySettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Settings/PrivacySettings.swift; sourceTree = SOURCE_ROOT; };
+		410301012458008AE8B9 /* ios/AllineChat/Settings/AgeVerificationState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Settings/AgeVerificationState.swift; sourceTree = SOURCE_ROOT; };
+		410401012458008AE8B9 /* ios/AllineChat/Settings/SensitiveMedia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Settings/SensitiveMedia.swift; sourceTree = SOURCE_ROOT; };
+		410501012458008AE8B9 /* ios/AllineChat/Settings/FamilyState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Settings/FamilyState.swift; sourceTree = SOURCE_ROOT; };
+		410601012458008AE8B9 /* ios/AllineChat/Settings/MultiAccountStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Settings/MultiAccountStore.swift; sourceTree = SOURCE_ROOT; };
+		410701012458008AE8B9 /* ios/AllineChat/Settings/AccountSwitcherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Settings/AccountSwitcherView.swift; sourceTree = SOURCE_ROOT; };
+		410801012458008AE8B9 /* ios/AllineChat/Settings/QRLinkScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Settings/QRLinkScanner.swift; sourceTree = SOURCE_ROOT; };
+		410901012458008AE8B9 /* ios/AllineChat/Settings/AgeAndFamilyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Settings/AgeAndFamilyView.swift; sourceTree = SOURCE_ROOT; };
+		410A01012458008AE8B9 /* ios/AllineChat/Settings/SettingsBoundViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Settings/SettingsBoundViews.swift; sourceTree = SOURCE_ROOT; };
+		410B01012458008AE8B9 /* ios/AllineChat/You/SecretChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/You/SecretChat.swift; sourceTree = SOURCE_ROOT; };
+		411880532FE72430008AE8B9 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
+		411880552FE72449008AE8B9 /* FileBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileBubble.swift; sourceTree = "<group>"; };
+		411880562FE72449008AE8B9 /* GroupInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupInfoView.swift; sourceTree = "<group>"; };
+		411880572FE72449008AE8B9 /* GroupSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupSheets.swift; sourceTree = "<group>"; };
+		8643374170FA4C38BCD1A5A3 /* FeaturePrefs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Settings/FeaturePrefs.swift; sourceTree = SOURCE_ROOT; };
+		E5F6118FAD764F879B6207F2 /* AppearancePrefs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Settings/AppearancePrefs.swift; sourceTree = SOURCE_ROOT; };
+		411880582FE72449008AE8B9 /* LinkPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkPreviewView.swift; sourceTree = "<group>"; };
+		411880592FE72449008AE8B9 /* SharedContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedContentView.swift; sourceTree = "<group>"; };
+		4118805F2FE72458008AE8B9 /* GroupManagement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupManagement.swift; sourceTree = "<group>"; };
+		411880602FE72458008AE8B9 /* MuteStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MuteStore.swift; sourceTree = "<group>"; };
+		411880632FE73993008AE8B9 /* ImageCropperView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCropperView.swift; sourceTree = "<group>"; };
+		412A70B82FDED9FB00608D79 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; name = Info.plist; path = "alline-chat/Info.plist"; sourceTree = "<group>"; };
+		41388A402FF1850F002BE537 /* CreateGroupSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateGroupSheet.swift; sourceTree = "<group>"; };
+		41388A422FF1A5D3002BE537 /* GroupCallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupCallView.swift; sourceTree = "<group>"; };
+		41388A442FF1A5E0002BE537 /* GroupCallManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupCallManager.swift; sourceTree = "<group>"; };
+		41388A462FF1A9C2002BE537 /* SettingsScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsScreens.swift; sourceTree = "<group>"; };
+		41388A482FF1B5DA002BE537 /* MediaSaver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaSaver.swift; sourceTree = "<group>"; };
+		413F2AB82FDECCCA003EC717 /* CallManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallManager.swift; sourceTree = "<group>"; };
+		413F2AB92FDECCCA003EC717 /* WebRTCClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebRTCClient.swift; sourceTree = "<group>"; };
+		413F2ABD2FDECCF5003EC717 /* CallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallView.swift; sourceTree = "<group>"; };
+		413F2ABF2FDECD0F003EC717 /* CallSignaling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallSignaling.swift; sourceTree = "<group>"; };
+		4140124E2FDF377400B7B742 /* PushManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushManager.swift; sourceTree = "<group>"; };
+		414012532FDF37CD00B7B742 /* VideoSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoSupport.swift; sourceTree = "<group>"; };
+		414012552FDF38C900B7B742 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
+		4162BCDC300EB838001B13CF /* SocketClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocketClient.swift; sourceTree = "<group>"; };
+		4162BCDE300EB866001B13CF /* AccountAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountAPI.swift; sourceTree = "<group>"; };
+		4162BCE0300EB871001B13CF /* BannedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BannedView.swift; sourceTree = "<group>"; };
+		4162BCE2300EB87E001B13CF /* DiscoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverView.swift; sourceTree = "<group>"; };
+		4162BCE3300EB87E001B13CF /* SettingsFunctionalViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsFunctionalViews.swift; sourceTree = "<group>"; };
+		4162BCE9300EBCAB001B13CF /* AppLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLock.swift; sourceTree = "<group>"; };
+		4162BCEB300EBCAB001B13CF /* PlusStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlusStore.swift; sourceTree = "<group>"; };
+		4162BCEB300EC395001B13CF /* ChannelUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChannelUI.swift; sourceTree = "<group>"; };
+		4162BCED300EC3A2001B13CF /* VoiceMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceMessages.swift; sourceTree = "<group>"; };
+		4162BCEF300EC3B2001B13CF /* SocketClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocketClient.swift; sourceTree = "<group>"; };
+		41A2BB662FDDF944006AA85C /* LiquidGlassStyles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassStyles.swift; sourceTree = "<group>"; };
+		41A2BB682FDDF944006AA85C /* ChatModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatModels.swift; sourceTree = "<group>"; };
+		41A2BB692FDDF944006AA85C /* User.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = User.swift; sourceTree = "<group>"; };
+		41A2BB6B2FDDF944006AA85C /* AuthStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthStorage.swift; sourceTree = "<group>"; };
+		41A2BB6C2FDDF944006AA85C /* ChatAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatAPI.swift; sourceTree = "<group>"; };
+		41A2BB6D2FDDF944006AA85C /* ContactsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsService.swift; sourceTree = "<group>"; };
+		41A2BB6E2FDDF944006AA85C /* NetworkAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkAPI.swift; sourceTree = "<group>"; };
+		41A2BB6F2FDDF944006AA85C /* SocketClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocketClient.swift; sourceTree = "<group>"; };
+		41A2BB712FDDF944006AA85C /* ChatsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatsListView.swift; sourceTree = "<group>"; };
+		41A2BB732FDDF944006AA85C /* ContactsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsView.swift; sourceTree = "<group>"; };
+		41A2BB742FDDF944006AA85C /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		41A2BB752FDDF944006AA85C /* LiquidChatLogo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidChatLogo.swift; sourceTree = "<group>"; };
+		41A2BB762FDDF944006AA85C /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		41A2BB772FDDF944006AA85C /* NewChatSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewChatSheet.swift; sourceTree = "<group>"; };
+		41A2BB792FDDF944006AA85C /* AllineChatApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AllineChatApp.swift; sourceTree = "<group>"; };
+		41A2BB7A2FDDF944006AA85C /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		41A2BB7C2FDDF944006AA85C /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		41A2BB912FDDF944006AA85C /* UserDirectory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDirectory.swift; sourceTree = "<group>"; };
+		41AA01012FE72458008AE8B9 /* ImagePipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePipeline.swift; sourceTree = "<group>"; };
+		41AA02012FE72458008AE8B9 /* MediaLoadingBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaLoadingBox.swift; sourceTree = "<group>"; };
+		41AA03012FE72458008AE8B9 /* OfflineCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineCache.swift; sourceTree = "<group>"; };
+		41BB0101012FE72458008AE8B9 /* ios/AllineChat/Models/StoryModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Models/StoryModels.swift; sourceTree = SOURCE_ROOT; };
+		41BB0201012FE72458008AE8B9 /* ios/AllineChat/Networking/StoryAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Networking/StoryAPI.swift; sourceTree = SOURCE_ROOT; };
+		41BB0301012FE72458008AE8B9 /* ios/AllineChat/Stories/StoryFeedState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Stories/StoryFeedState.swift; sourceTree = SOURCE_ROOT; };
+		41BB0401012FE72458008AE8B9 /* ios/AllineChat/Stories/StoriesRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Stories/StoriesRow.swift; sourceTree = SOURCE_ROOT; };
+		41CC0101012FE72458008AE8B9 /* ios/AllineChat/Stories/StoryViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Stories/StoryViewer.swift; sourceTree = SOURCE_ROOT; };
+		41CC0201012FE72458008AE8B9 /* ios/AllineChat/Stories/StoryCommentsUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Stories/StoryCommentsUI.swift; sourceTree = SOURCE_ROOT; };
+		41DD0101012FE72458008AE8B9 /* ios/AllineChat/Plus/PhosphorIconData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Plus/PhosphorIconData.swift; sourceTree = SOURCE_ROOT; };
+		41DD0201012FE72458008AE8B9 /* ios/AllineChat/Plus/SVGPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Plus/SVGPath.swift; sourceTree = SOURCE_ROOT; };
+		41DD0301012FE72458008AE8B9 /* ios/AllineChat/Plus/AllinePlusMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Plus/AllinePlusMark.swift; sourceTree = SOURCE_ROOT; };
+		41DD0401012FE72458008AE8B9 /* ios/AllineChat/Plus/AllinePlusScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Plus/AllinePlusScreen.swift; sourceTree = SOURCE_ROOT; };
+		41DFE6082FDEEC9B00EC2B7C /* CryptoSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoSession.swift; sourceTree = "<group>"; };
+		41DFE6092FDEEC9B00EC2B7C /* DeviceKeyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceKeyStore.swift; sourceTree = "<group>"; };
+		41DFE60A2FDEEC9B00EC2B7C /* E2ECrypto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = E2ECrypto.swift; sourceTree = "<group>"; };
+		41DFE60F2FDEF0A700EC2B7C /* assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = assets.xcassets; sourceTree = "<group>"; };
+		41DFE6112FDEF18C00EC2B7C /* newapplogo 2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "newapplogo 2.png"; sourceTree = "<group>"; };
+		41DFE6132FDEF4F300EC2B7C /* FullscreenImageViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullscreenImageViewer.swift; sourceTree = "<group>"; };
+		41E082412FE45DA1003DBB65 /* GroupChatUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupChatUI.swift; sourceTree = "<group>"; };
+		41EE0101012FE72458008AE8B9 /* ios/AllineChat/You/ProfileHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/You/ProfileHeader.swift; sourceTree = SOURCE_ROOT; };
+		41EE0201012FE72458008AE8B9 /* ios/AllineChat/You/YouTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/You/YouTab.swift; sourceTree = SOURCE_ROOT; };
+		41EE0202012FE72458008AE8B9 /* ios/AllineChat/You/PeerProfileAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/You/PeerProfileAPI.swift; sourceTree = SOURCE_ROOT; };
+		41EE0203012FE72458008AE8B9 /* ios/AllineChat/You/UserProfilePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/You/UserProfilePage.swift; sourceTree = SOURCE_ROOT; };
+		41F8BC512FDEA55A00416232 /* ChatBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatBackground.swift; sourceTree = "<group>"; };
+		41F8BC522FDEA55A00416232 /* ChatBubbleStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatBubbleStyle.swift; sourceTree = "<group>"; };
+		41F8BC552FDEA5AB00416232 /* MessageAttachment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageAttachment.swift; sourceTree = "<group>"; };
+		41F8BC572FDEA5CA00416232 /* UploadAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadAPI.swift; sourceTree = "<group>"; };
+		41FF0101012FE72458008AE8B9 /* ios/AllineChat/You/ProfileAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/You/ProfileAPI.swift; sourceTree = SOURCE_ROOT; };
+		41FF0201012FE72458008AE8B9 /* ios/AllineChat/You/EditProfilePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/You/EditProfilePage.swift; sourceTree = SOURCE_ROOT; };
+		41FF0301012FE72458008AE8B9 /* ios/AllineChat/You/YouPieces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/You/YouPieces.swift; sourceTree = SOURCE_ROOT; };
+		41FF0401012FE72458008AE8B9 /* ios/AllineChat/You/ProfileMusic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/You/ProfileMusic.swift; sourceTree = SOURCE_ROOT; };
+		41MA0000000000000000A01 /* ios/AllineChat/MiniApps/MiniAppRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/MiniApps/MiniAppRegistry.swift; sourceTree = SOURCE_ROOT; };
+		41MA0001000000000000001 /* ios/AllineChat/MiniApps/Assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = ios/AllineChat/MiniApps/Assets; sourceTree = SOURCE_ROOT; };
+		41MA0001000000000000A01 /* ios/AllineChat/MiniApps/MiniAppTree.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/MiniApps/MiniAppTree.swift; sourceTree = SOURCE_ROOT; };
+		41MA0002000000000000A01 /* ios/AllineChat/MiniApps/MiniAppHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/MiniApps/MiniAppHost.swift; sourceTree = SOURCE_ROOT; };
+		41MA0003000000000000A01 /* ios/AllineChat/MiniApps/MiniAppAssets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/MiniApps/MiniAppAssets.swift; sourceTree = SOURCE_ROOT; };
+		41MA0004000000000000A01 /* ios/AllineChat/MiniApps/MiniAppCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/MiniApps/MiniAppCatalog.swift; sourceTree = SOURCE_ROOT; };
+		41MA0005000000000000A01 /* ios/AllineChat/MiniApps/MiniAppRender.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/MiniApps/MiniAppRender.swift; sourceTree = SOURCE_ROOT; };
+		41MA0006000000000000A01 /* ios/AllineChat/MiniApps/MiniAppScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/MiniApps/MiniAppScreen.swift; sourceTree = SOURCE_ROOT; };
+		41MA0007000000000000A01 /* ios/AllineChat/MiniApps/MiniAppStoreViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/MiniApps/MiniAppStoreViews.swift; sourceTree = SOURCE_ROOT; };
+		70FD7F13810D4D908B13197D /* ios/AllineChat/Offline/OfflineMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Offline/OfflineMessage.swift; sourceTree = SOURCE_ROOT; };
+		81C7DC73C3EB42A4A543A19B /* ios/AllineChat/Offline/BluetoothTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Offline/BluetoothTransport.swift; sourceTree = SOURCE_ROOT; };
+		9CF43DC3B3C04501AA5AF3A9 /* iPadHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iPadHomeView.swift; sourceTree = "<group>"; };
+		A275E4852FDC5DDC002726C2 /* alline-chat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "alline-chat.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A275E4922FDC5DDE002726C2 /* alline-chatTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "alline-chatTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A275E49C2FDC5DDE002726C2 /* alline-chatUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "alline-chatUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		EAC706AA56624C209A131736 /* DisappearingMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisappearingMessages.swift; sourceTree = "<group>"; };
+		F272484A681C4FDAA0045E8A /* OfflineMessagingSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineMessagingSheet.swift; sourceTree = "<group>"; };
+		F91834A7304D4F5F99300654 /* ios/AllineChat/Offline/NearbyTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ios/AllineChat/Offline/NearbyTransport.swift; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		A275E4952FDC5DDE002726C2 /* alline-chatTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "alline-chatTests";
+			sourceTree = "<group>";
+		};
+		A275E49F2FDC5DDE002726C2 /* alline-chatUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "alline-chatUITests";
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A275E4822FDC5DDC002726C2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				414012592FDF3B0700B7B742 /* FirebaseMessaging in Frameworks */,
+				41F8BC4C2FDE00C400416232 /* SocketIO in Frameworks */,
+				412A70B72FDED7E300608D79 /* WebRTC in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A275E48F2FDC5DDE002726C2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A275E4992FDC5DDE002726C2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		413F2ABA2FDECCCA003EC717 /* Calling */ = {
+			isa = PBXGroup;
+			children = (
+				41388A442FF1A5E0002BE537 /* GroupCallManager.swift */,
+				413F2AB82FDECCCA003EC717 /* CallManager.swift */,
+			);
+			path = Calling;
+			sourceTree = "<group>";
+		};
+		4140124F2FDF377400B7B742 /* Push */ = {
+			isa = PBXGroup;
+			children = (
+				4140124E2FDF377400B7B742 /* PushManager.swift */,
+			);
+			path = Push;
+			sourceTree = "<group>";
+		};
+		41A2BB672FDDF944006AA85C /* LiquidGlass */ = {
+			isa = PBXGroup;
+			children = (
+				413F2AB92FDECCCA003EC717 /* WebRTCClient.swift */,
+				41A2BB662FDDF944006AA85C /* LiquidGlassStyles.swift */,
+			);
+			path = LiquidGlass;
+			sourceTree = "<group>";
+		};
+		41A2BB6A2FDDF944006AA85C /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				41F8BC552FDEA5AB00416232 /* MessageAttachment.swift */,
+				41A2BB682FDDF944006AA85C /* ChatModels.swift */,
+				41A2BB692FDDF944006AA85C /* User.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		41A2BB702FDDF944006AA85C /* Networking */ = {
+			isa = PBXGroup;
+			children = (
+				4162BCEF300EC3B2001B13CF /* SocketClient.swift */,
+				4162BCDE300EB866001B13CF /* AccountAPI.swift */,
+				4162BCDC300EB838001B13CF /* SocketClient.swift */,
+				41388A482FF1B5DA002BE537 /* MediaSaver.swift */,
+				4118805F2FE72458008AE8B9 /* GroupManagement.swift */,
+				411880602FE72458008AE8B9 /* MuteStore.swift */,
+				41AA01012FE72458008AE8B9 /* ImagePipeline.swift */,
+				410101012458008AE8B9 /* ios/AllineChat/Settings/SettingsAPI.swift */,
+				410201012458008AE8B9 /* ios/AllineChat/Settings/PrivacySettings.swift */,
+				410301012458008AE8B9 /* ios/AllineChat/Settings/AgeVerificationState.swift */,
+				410401012458008AE8B9 /* ios/AllineChat/Settings/SensitiveMedia.swift */,
+				410501012458008AE8B9 /* ios/AllineChat/Settings/FamilyState.swift */,
+				410601012458008AE8B9 /* ios/AllineChat/Settings/MultiAccountStore.swift */,
+				410701012458008AE8B9 /* ios/AllineChat/Settings/AccountSwitcherView.swift */,
+				410801012458008AE8B9 /* ios/AllineChat/Settings/QRLinkScanner.swift */,
+				410901012458008AE8B9 /* ios/AllineChat/Settings/AgeAndFamilyView.swift */,
+				410A01012458008AE8B9 /* ios/AllineChat/Settings/SettingsBoundViews.swift */,
+				410B01012458008AE8B9 /* ios/AllineChat/You/SecretChat.swift */,
+				41FF0101012FE72458008AE8B9 /* ios/AllineChat/You/ProfileAPI.swift */,
+				41FF0201012FE72458008AE8B9 /* ios/AllineChat/You/EditProfilePage.swift */,
+				41FF0301012FE72458008AE8B9 /* ios/AllineChat/You/YouPieces.swift */,
+				41FF0401012FE72458008AE8B9 /* ios/AllineChat/You/ProfileMusic.swift */,
+				41EE0101012FE72458008AE8B9 /* ios/AllineChat/You/ProfileHeader.swift */,
+				41EE0201012FE72458008AE8B9 /* ios/AllineChat/You/YouTab.swift */,
+				41MA0000000000000000A01 /* ios/AllineChat/MiniApps/MiniAppRegistry.swift */,
+				41MA0001000000000000A01 /* ios/AllineChat/MiniApps/MiniAppTree.swift */,
+				41MA0002000000000000A01 /* ios/AllineChat/MiniApps/MiniAppHost.swift */,
+				41MA0003000000000000A01 /* ios/AllineChat/MiniApps/MiniAppAssets.swift */,
+				41MA0004000000000000A01 /* ios/AllineChat/MiniApps/MiniAppCatalog.swift */,
+				41MA0005000000000000A01 /* ios/AllineChat/MiniApps/MiniAppRender.swift */,
+				41MA0006000000000000A01 /* ios/AllineChat/MiniApps/MiniAppScreen.swift */,
+				41MA0007000000000000A01 /* ios/AllineChat/MiniApps/MiniAppStoreViews.swift */,
+				41EE0203012FE72458008AE8B9 /* ios/AllineChat/You/UserProfilePage.swift */,
+				41EE0202012FE72458008AE8B9 /* ios/AllineChat/You/PeerProfileAPI.swift */,
+				41DD0101012FE72458008AE8B9 /* ios/AllineChat/Plus/PhosphorIconData.swift */,
+				41DD0201012FE72458008AE8B9 /* ios/AllineChat/Plus/SVGPath.swift */,
+				41DD0301012FE72458008AE8B9 /* ios/AllineChat/Plus/AllinePlusMark.swift */,
+				41DD0401012FE72458008AE8B9 /* ios/AllineChat/Plus/AllinePlusScreen.swift */,
+				41CC0101012FE72458008AE8B9 /* ios/AllineChat/Stories/StoryViewer.swift */,
+				41CC0201012FE72458008AE8B9 /* ios/AllineChat/Stories/StoryCommentsUI.swift */,
+				41BB0101012FE72458008AE8B9 /* ios/AllineChat/Models/StoryModels.swift */,
+				41BB0201012FE72458008AE8B9 /* ios/AllineChat/Networking/StoryAPI.swift */,
+				41BB0301012FE72458008AE8B9 /* ios/AllineChat/Stories/StoryFeedState.swift */,
+				41BB0401012FE72458008AE8B9 /* ios/AllineChat/Stories/StoriesRow.swift */,
+				41AA03012FE72458008AE8B9 /* OfflineCache.swift */,
+				413F2ABF2FDECD0F003EC717 /* CallSignaling.swift */,
+				41F8BC572FDEA5CA00416232 /* UploadAPI.swift */,
+				41A2BB6B2FDDF944006AA85C /* AuthStorage.swift */,
+				41A2BB6C2FDDF944006AA85C /* ChatAPI.swift */,
+				41A2BB6D2FDDF944006AA85C /* ContactsService.swift */,
+				41A2BB912FDDF944006AA85C /* UserDirectory.swift */,
+				41A2BB6E2FDDF944006AA85C /* NetworkAPI.swift */,
+				41A2BB6F2FDDF944006AA85C /* SocketClient.swift */,
+			);
+			path = Networking;
+			sourceTree = "<group>";
+		};
+		41A2BB782FDDF944006AA85C /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				4162BCED300EC3A2001B13CF /* VoiceMessages.swift */,
+				4162BCEB300EC395001B13CF /* ChannelUI.swift */,
+				41AA02012FE72458008AE8B9 /* MediaLoadingBox.swift */,
+				4162BCE2300EB87E001B13CF /* DiscoverView.swift */,
+				4162BCE3300EB87E001B13CF /* SettingsFunctionalViews.swift */,
+				4162BCE0300EB871001B13CF /* BannedView.swift */,
+				41388A462FF1A9C2002BE537 /* SettingsScreens.swift */,
+				41388A422FF1A5D3002BE537 /* GroupCallView.swift */,
+				41388A402FF1850F002BE537 /* CreateGroupSheet.swift */,
+				411880632FE73993008AE8B9 /* ImageCropperView.swift */,
+				411880552FE72449008AE8B9 /* FileBubble.swift */,
+				411880562FE72449008AE8B9 /* GroupInfoView.swift */,
+				411880572FE72449008AE8B9 /* GroupSheets.swift */,
+				8643374170FA4C38BCD1A5A3 /* FeaturePrefs.swift */,
+				E5F6118FAD764F879B6207F2 /* AppearancePrefs.swift */,
+				F272484A681C4FDAA0045E8A /* OfflineMessagingSheet.swift */,
+				320B80770BAF40738FB8F5B4 /* ios/AllineChat/Offline/OfflineMesh.swift */,
+				81C7DC73C3EB42A4A543A19B /* ios/AllineChat/Offline/BluetoothTransport.swift */,
+				F91834A7304D4F5F99300654 /* ios/AllineChat/Offline/NearbyTransport.swift */,
+				70FD7F13810D4D908B13197D /* ios/AllineChat/Offline/OfflineMessage.swift */,
+				148E7277EA4B4F4F85E0792A /* CreateChannelSheet.swift */,
+				EAC706AA56624C209A131736 /* DisappearingMessages.swift */,
+				411880582FE72449008AE8B9 /* LinkPreviewView.swift */,
+				411880592FE72449008AE8B9 /* SharedContentView.swift */,
+				411880532FE72430008AE8B9 /* ChatView.swift */,
+				41E082412FE45DA1003DBB65 /* GroupChatUI.swift */,
+				414012532FDF37CD00B7B742 /* VideoSupport.swift */,
+				41DFE6132FDEF4F300EC2B7C /* FullscreenImageViewer.swift */,
+				413F2ABD2FDECCF5003EC717 /* CallView.swift */,
+				41F8BC512FDEA55A00416232 /* ChatBackground.swift */,
+				41F8BC522FDEA55A00416232 /* ChatBubbleStyle.swift */,
+				41A2BB712FDDF944006AA85C /* ChatsListView.swift */,
+				9CF43DC3B3C04501AA5AF3A9 /* iPadHomeView.swift */,
+				41A2BB732FDDF944006AA85C /* ContactsView.swift */,
+				41A2BB742FDDF944006AA85C /* HomeView.swift */,
+				41A2BB752FDDF944006AA85C /* LiquidChatLogo.swift */,
+				41A2BB762FDDF944006AA85C /* LoginView.swift */,
+				41A2BB772FDDF944006AA85C /* NewChatSheet.swift */,
+				414012552FDF38C900B7B742 /* ChatView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		41A2BB7B2FDDF944006AA85C /* AllineChat */ = {
+			isa = PBXGroup;
+			children = (
+				4162BCE9300EBCAB001B13CF /* AppLock.swift */,
+				4162BCEB300EBCAB001B13CF /* PlusStore.swift */,
+				41DFE60B2FDEEC9B00EC2B7C /* Crypto */,
+				413F2ABA2FDECCCA003EC717 /* Calling */,
+				41A2BB672FDDF944006AA85C /* LiquidGlass */,
+				41A2BB6A2FDDF944006AA85C /* Models */,
+				41A2BB702FDDF944006AA85C /* Networking */,
+				41A2BB782FDDF944006AA85C /* Views */,
+				41A2BB792FDDF944006AA85C /* AllineChatApp.swift */,
+				41A2BB7A2FDDF944006AA85C /* AppState.swift */,
+				4140124F2FDF377400B7B742 /* Push */,
+			);
+			path = AllineChat;
+			sourceTree = "<group>";
+		};
+		41A2BB7D2FDDF944006AA85C /* ios */ = {
+			isa = PBXGroup;
+			children = (
+				41A2BB7B2FDDF944006AA85C /* AllineChat */,
+				41A2BB7C2FDDF944006AA85C /* README.md */,
+			);
+			path = ios;
+			sourceTree = "<group>";
+		};
+		41A2BB912FDDFBB2006AA85C /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		41DFE60B2FDEEC9B00EC2B7C /* Crypto */ = {
+			isa = PBXGroup;
+			children = (
+				41DFE6082FDEEC9B00EC2B7C /* CryptoSession.swift */,
+				41DFE6092FDEEC9B00EC2B7C /* DeviceKeyStore.swift */,
+				41DFE60A2FDEEC9B00EC2B7C /* E2ECrypto.swift */,
+			);
+			path = Crypto;
+			sourceTree = "<group>";
+		};
+		41F8BC5A2FDEA61000416232 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		A275E47C2FDC5DDC002726C2 = {
+			isa = PBXGroup;
+			children = (
+				41DFE60F2FDEF0A700EC2B7C /* assets.xcassets */,
+				41DFE6112FDEF18C00EC2B7C /* newapplogo 2.png */,
+				41MA0001000000000000001 /* ios/AllineChat/MiniApps/Assets */,
+				412A70B82FDED9FB00608D79 /* Info.plist */,
+				41F8BC5A2FDEA61000416232 /* Resources */,
+				A275E4952FDC5DDE002726C2 /* alline-chatTests */,
+				A275E49F2FDC5DDE002726C2 /* alline-chatUITests */,
+				A275E4862FDC5DDC002726C2 /* Products */,
+				41A2BB7D2FDDF944006AA85C /* ios */,
+				41A2BB912FDDFBB2006AA85C /* Frameworks */,
+			);
+			sourceTree = "<group>";
+		};
+		A275E4862FDC5DDC002726C2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A275E4852FDC5DDC002726C2 /* alline-chat.app */,
+				A275E4922FDC5DDE002726C2 /* alline-chatTests.xctest */,
+				A275E49C2FDC5DDE002726C2 /* alline-chatUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A275E4842FDC5DDC002726C2 /* alline-chat */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A275E4A62FDC5DDE002726C2 /* Build configuration list for PBXNativeTarget "alline-chat" */;
+			buildPhases = (
+				A275E4812FDC5DDC002726C2 /* Sources */,
+				A275E4822FDC5DDC002726C2 /* Frameworks */,
+				A275E4832FDC5DDC002726C2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "alline-chat";
+			packageProductDependencies = (
+				41F8BC4B2FDE00C400416232 /* SocketIO */,
+				412A70B62FDED7E300608D79 /* WebRTC */,
+				414012582FDF3B0700B7B742 /* FirebaseMessaging */,
+			);
+			productName = "alline-chat";
+			productReference = A275E4852FDC5DDC002726C2 /* alline-chat.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A275E4912FDC5DDE002726C2 /* alline-chatTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A275E4A92FDC5DDE002726C2 /* Build configuration list for PBXNativeTarget "alline-chatTests" */;
+			buildPhases = (
+				A275E48E2FDC5DDE002726C2 /* Sources */,
+				A275E48F2FDC5DDE002726C2 /* Frameworks */,
+				A275E4902FDC5DDE002726C2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A275E4942FDC5DDE002726C2 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A275E4952FDC5DDE002726C2 /* alline-chatTests */,
+			);
+			name = "alline-chatTests";
+			packageProductDependencies = (
+			);
+			productName = "alline-chatTests";
+			productReference = A275E4922FDC5DDE002726C2 /* alline-chatTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A275E49B2FDC5DDE002726C2 /* alline-chatUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A275E4AC2FDC5DDE002726C2 /* Build configuration list for PBXNativeTarget "alline-chatUITests" */;
+			buildPhases = (
+				A275E4982FDC5DDE002726C2 /* Sources */,
+				A275E4992FDC5DDE002726C2 /* Frameworks */,
+				A275E49A2FDC5DDE002726C2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A275E49E2FDC5DDE002726C2 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A275E49F2FDC5DDE002726C2 /* alline-chatUITests */,
+			);
+			name = "alline-chatUITests";
+			packageProductDependencies = (
+			);
+			productName = "alline-chatUITests";
+			productReference = A275E49C2FDC5DDE002726C2 /* alline-chatUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A275E47D2FDC5DDC002726C2 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2650;
+				LastUpgradeCheck = 2650;
+				TargetAttributes = {
+					A275E4842FDC5DDC002726C2 = {
+						CreatedOnToolsVersion = 26.5;
+					};
+					A275E4912FDC5DDE002726C2 = {
+						CreatedOnToolsVersion = 26.5;
+						TestTargetID = A275E4842FDC5DDC002726C2;
+					};
+					A275E49B2FDC5DDE002726C2 = {
+						CreatedOnToolsVersion = 26.5;
+						TestTargetID = A275E4842FDC5DDC002726C2;
+					};
+				};
+			};
+			buildConfigurationList = A275E4802FDC5DDC002726C2 /* Build configuration list for PBXProject "alline-chat" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A275E47C2FDC5DDC002726C2;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				41F8BC4A2FDDFF1C00416232 /* XCRemoteSwiftPackageReference "socket" */,
+				412A70B52FDED7D700608D79 /* XCRemoteSwiftPackageReference "WebRTC" */,
+				414012572FDF3A3E00B7B742 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A275E4862FDC5DDC002726C2 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A275E4842FDC5DDC002726C2 /* alline-chat */,
+				A275E4912FDC5DDE002726C2 /* alline-chatTests */,
+				A275E49B2FDC5DDE002726C2 /* alline-chatUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A275E4832FDC5DDC002726C2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				41MA0002000000000000002 /* ios/AllineChat/MiniApps/Assets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A275E4902FDC5DDE002726C2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				41DFE6102FDEF0A700EC2B7C /* assets.xcassets in Resources */,
+				41DFE6122FDEF18C00EC2B7C /* newapplogo 2.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A275E49A2FDC5DDE002726C2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A275E4812FDC5DDC002726C2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				413F2ABE2FDECCF5003EC717 /* CallView.swift in Sources */,
+				41388A452FF1A5E0002BE537 /* GroupCallManager.swift in Sources */,
+				41388A492FF1B5DA002BE537 /* MediaSaver.swift in Sources */,
+				41F8BC562FDEA5AB00416232 /* MessageAttachment.swift in Sources */,
+				41A2BB7E2FDDF944006AA85C /* NewChatSheet.swift in Sources */,
+				4162BCF0300EC3B2001B13CF /* SocketClient.swift in Sources */,
+				41388A472FF1A9C2002BE537 /* SettingsScreens.swift in Sources */,
+				41A2BB7F2FDDF944006AA85C /* ContactsService.swift in Sources */,
+				41A2BB922FDDF944006AA85C /* UserDirectory.swift in Sources */,
+				411880542FE72430008AE8B9 /* ChatView.swift in Sources */,
+				4162BCE1300EB871001B13CF /* BannedView.swift in Sources */,
+				4162BCEC300EC395001B13CF /* ChannelUI.swift in Sources */,
+				41A2BB802FDDF944006AA85C /* AllineChatApp.swift in Sources */,
+				41A2BB812FDDF944006AA85C /* LiquidChatLogo.swift in Sources */,
+				41F8BC582FDEA5CA00416232 /* UploadAPI.swift in Sources */,
+				414012542FDF37CD00B7B742 /* VideoSupport.swift in Sources */,
+				413F2ABB2FDECCCA003EC717 /* WebRTCClient.swift in Sources */,
+				413F2ABC2FDECCCA003EC717 /* CallManager.swift in Sources */,
+				41A2BB822FDDF944006AA85C /* ContactsView.swift in Sources */,
+				413F2AC02FDECD0F003EC717 /* CallSignaling.swift in Sources */,
+				41A2BB832FDDF944006AA85C /* SocketClient.swift in Sources */,
+				41A2BB842FDDF944006AA85C /* LoginView.swift in Sources */,
+				4162BCDF300EB866001B13CF /* AccountAPI.swift in Sources */,
+				41A2BB852FDDF944006AA85C /* LiquidGlassStyles.swift in Sources */,
+				41A2BB862FDDF944006AA85C /* NetworkAPI.swift in Sources */,
+				414012502FDF377400B7B742 /* PushManager.swift in Sources */,
+				41A2BB872FDDF944006AA85C /* HomeView.swift in Sources */,
+				41F8BC532FDEA55A00416232 /* ChatBubbleStyle.swift in Sources */,
+				4162BCEE300EC3A2001B13CF /* VoiceMessages.swift in Sources */,
+				41F8BC542FDEA55A00416232 /* ChatBackground.swift in Sources */,
+				414012562FDF38C900B7B742 /* ChatView.swift in Sources */,
+				41A2BB882FDDF944006AA85C /* ChatAPI.swift in Sources */,
+				411880612FE72458008AE8B9 /* GroupManagement.swift in Sources */,
+				41388A432FF1A5D3002BE537 /* GroupCallView.swift in Sources */,
+				4162BCDD300EB838001B13CF /* SocketClient.swift in Sources */,
+				411880622FE72458008AE8B9 /* MuteStore.swift in Sources */,
+				41AA01022FE72458008AE8B9 /* ImagePipeline.swift in Sources */,
+				410101013458008AE8B9 /* ios/AllineChat/Settings/SettingsAPI.swift in Sources */,
+				410201013458008AE8B9 /* ios/AllineChat/Settings/PrivacySettings.swift in Sources */,
+				410301013458008AE8B9 /* ios/AllineChat/Settings/AgeVerificationState.swift in Sources */,
+				410401013458008AE8B9 /* ios/AllineChat/Settings/SensitiveMedia.swift in Sources */,
+				410501013458008AE8B9 /* ios/AllineChat/Settings/FamilyState.swift in Sources */,
+				410601013458008AE8B9 /* ios/AllineChat/Settings/MultiAccountStore.swift in Sources */,
+				410701013458008AE8B9 /* ios/AllineChat/Settings/AccountSwitcherView.swift in Sources */,
+				410801013458008AE8B9 /* ios/AllineChat/Settings/QRLinkScanner.swift in Sources */,
+				410901013458008AE8B9 /* ios/AllineChat/Settings/AgeAndFamilyView.swift in Sources */,
+				410A01013458008AE8B9 /* ios/AllineChat/Settings/SettingsBoundViews.swift in Sources */,
+				410B01013458008AE8B9 /* ios/AllineChat/You/SecretChat.swift in Sources */,
+				41FF0101022FE72458008AE8B9 /* ios/AllineChat/You/ProfileAPI.swift in Sources */,
+				41FF0201022FE72458008AE8B9 /* ios/AllineChat/You/EditProfilePage.swift in Sources */,
+				41FF0301022FE72458008AE8B9 /* ios/AllineChat/You/YouPieces.swift in Sources */,
+				41FF0401022FE72458008AE8B9 /* ios/AllineChat/You/ProfileMusic.swift in Sources */,
+				41EE0101022FE72458008AE8B9 /* ios/AllineChat/You/ProfileHeader.swift in Sources */,
+				41EE0201022FE72458008AE8B9 /* ios/AllineChat/You/YouTab.swift in Sources */,
+				41MA0000000000000000B02 /* ios/AllineChat/MiniApps/MiniAppRegistry.swift in Sources */,
+				41MA0001000000000000B02 /* ios/AllineChat/MiniApps/MiniAppTree.swift in Sources */,
+				41MA0002000000000000B02 /* ios/AllineChat/MiniApps/MiniAppHost.swift in Sources */,
+				41MA0003000000000000B02 /* ios/AllineChat/MiniApps/MiniAppAssets.swift in Sources */,
+				41MA0004000000000000B02 /* ios/AllineChat/MiniApps/MiniAppCatalog.swift in Sources */,
+				41MA0005000000000000B02 /* ios/AllineChat/MiniApps/MiniAppRender.swift in Sources */,
+				41MA0006000000000000B02 /* ios/AllineChat/MiniApps/MiniAppScreen.swift in Sources */,
+				41MA0007000000000000B02 /* ios/AllineChat/MiniApps/MiniAppStoreViews.swift in Sources */,
+				41EE0203022FE72458008AE8B9 /* ios/AllineChat/You/UserProfilePage.swift in Sources */,
+				41EE0202022FE72458008AE8B9 /* ios/AllineChat/You/PeerProfileAPI.swift in Sources */,
+				41DD0101022FE72458008AE8B9 /* ios/AllineChat/Plus/PhosphorIconData.swift in Sources */,
+				41DD0201022FE72458008AE8B9 /* ios/AllineChat/Plus/SVGPath.swift in Sources */,
+				41DD0301022FE72458008AE8B9 /* ios/AllineChat/Plus/AllinePlusMark.swift in Sources */,
+				41DD0401022FE72458008AE8B9 /* ios/AllineChat/Plus/AllinePlusScreen.swift in Sources */,
+				41CC0101022FE72458008AE8B9 /* ios/AllineChat/Stories/StoryViewer.swift in Sources */,
+				41CC0201022FE72458008AE8B9 /* ios/AllineChat/Stories/StoryCommentsUI.swift in Sources */,
+				41BB0101022FE72458008AE8B9 /* ios/AllineChat/Models/StoryModels.swift in Sources */,
+				41BB0201022FE72458008AE8B9 /* ios/AllineChat/Networking/StoryAPI.swift in Sources */,
+				41BB0301022FE72458008AE8B9 /* ios/AllineChat/Stories/StoryFeedState.swift in Sources */,
+				41BB0401022FE72458008AE8B9 /* ios/AllineChat/Stories/StoriesRow.swift in Sources */,
+				41AA03022FE72458008AE8B9 /* OfflineCache.swift in Sources */,
+				41AA02022FE72458008AE8B9 /* MediaLoadingBox.swift in Sources */,
+				41A2BB892FDDF944006AA85C /* ChatModels.swift in Sources */,
+				4162BCE4300EB87E001B13CF /* DiscoverView.swift in Sources */,
+				4162BCEA300EBCAB001B13CF /* AppLock.swift in Sources */,
+				4162BCEC300EBCAB001B13CF /* PlusStore.swift in Sources */,
+				4162BCE5300EB87E001B13CF /* SettingsFunctionalViews.swift in Sources */,
+				41E082422FE45DA1003DBB65 /* GroupChatUI.swift in Sources */,
+				411880642FE73993008AE8B9 /* ImageCropperView.swift in Sources */,
+				41A2BB8A2FDDF944006AA85C /* AppState.swift in Sources */,
+				41A2BB8C2FDDF944006AA85C /* ChatsListView.swift in Sources */,
+				1F4AFA04DBB24F189AFDF7DC /* iPadHomeView.swift in Sources */,
+				41DFE60C2FDEEC9B00EC2B7C /* E2ECrypto.swift in Sources */,
+				41388A412FF1850F002BE537 /* CreateGroupSheet.swift in Sources */,
+				41DFE60D2FDEEC9B00EC2B7C /* DeviceKeyStore.swift in Sources */,
+				41DFE60E2FDEEC9B00EC2B7C /* CryptoSession.swift in Sources */,
+				4118805A2FE72449008AE8B9 /* FileBubble.swift in Sources */,
+				4118805B2FE72449008AE8B9 /* SharedContentView.swift in Sources */,
+				4118805C2FE72449008AE8B9 /* GroupInfoView.swift in Sources */,
+				4118805D2FE72449008AE8B9 /* LinkPreviewView.swift in Sources */,
+				4118805E2FE72449008AE8B9 /* GroupSheets.swift in Sources */,
+				812DE50CFF0240ACB6C669EB /* FeaturePrefs.swift in Sources */,
+				D042F234619A42DF82C7C061 /* AppearancePrefs.swift in Sources */,
+				689DD7615A95427BB80941C7 /* OfflineMessagingSheet.swift in Sources */,
+				0B0A54ED6EF84191BF043EA3 /* ios/AllineChat/Offline/OfflineMesh.swift in Sources */,
+				D0BD86E7DC1F48EEAC65D97B /* ios/AllineChat/Offline/BluetoothTransport.swift in Sources */,
+				46AE9659DA4D4ACC9D17292A /* ios/AllineChat/Offline/NearbyTransport.swift in Sources */,
+				7849DF983958436C8E39E608 /* ios/AllineChat/Offline/OfflineMessage.swift in Sources */,
+				222FDE07BDC549CE8CD2D8F8 /* CreateChannelSheet.swift in Sources */,
+				8ABCFB70EA7E40F2ABE27EB9 /* DisappearingMessages.swift in Sources */,
+				41A2BB8D2FDDF944006AA85C /* AuthStorage.swift in Sources */,
+				41A2BB8E2FDDF944006AA85C /* User.swift in Sources */,
+				41DFE6142FDEF4F300EC2B7C /* FullscreenImageViewer.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A275E48E2FDC5DDE002726C2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A275E4982FDC5DDE002726C2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A275E4942FDC5DDE002726C2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A275E4842FDC5DDC002726C2 /* alline-chat */;
+			targetProxy = A275E4932FDC5DDE002726C2 /* PBXContainerItemProxy */;
+		};
+		A275E49E2FDC5DDE002726C2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A275E4842FDC5DDC002726C2 /* alline-chat */;
+			targetProxy = A275E49D2FDC5DDE002726C2 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A275E4A42FDC5DDE002726C2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = YUVG8ZX6SA;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A275E4A52FDC5DDE002726C2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = YUVG8ZX6SA;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A275E4A72FDC5DDE002726C2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "alline-chat/alline-chat.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9756689D39;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "alline-chat/Info.plist";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Alline Chat uses Bluetooth to reach nearby devices when you have no internet connection.";
+				INFOPLIST_KEY_NSBonjourServices = "_alline-chat._tcp _alline-chat._udp";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Alline Chat uses the camera for video calls.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Alline Chat uses Face ID to unlock secret chats and the app itself.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Alline Chat finds people near you on the same network so you can message them without internet.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Alline Chat uses the microphone for calls.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.pash.alline-chat";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A275E4A82FDC5DDE002726C2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "alline-chat/alline-chat.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9756689D39;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "alline-chat/Info.plist";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Alline Chat uses Bluetooth to reach nearby devices when you have no internet connection.";
+				INFOPLIST_KEY_NSBonjourServices = "_alline-chat._tcp _alline-chat._udp";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Alline Chat uses the camera for video calls.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Alline Chat uses Face ID to unlock secret chats and the app itself.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Alline Chat finds people near you on the same network so you can message them without internet.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Alline Chat uses the microphone for calls.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.pash.alline-chat";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A275E4AA2FDC5DDE002726C2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = YUVG8ZX6SA;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.alline-chatTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/alline-chat.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/alline-chat";
+			};
+			name = Debug;
+		};
+		A275E4AB2FDC5DDE002726C2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = YUVG8ZX6SA;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.alline-chatTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/alline-chat.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/alline-chat";
+			};
+			name = Release;
+		};
+		A275E4AD2FDC5DDE002726C2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = YUVG8ZX6SA;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.alline-chatUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "alline-chat";
+			};
+			name = Debug;
+		};
+		A275E4AE2FDC5DDE002726C2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = YUVG8ZX6SA;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.alline-chatUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "alline-chat";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A275E4802FDC5DDC002726C2 /* Build configuration list for PBXProject "alline-chat" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A275E4A42FDC5DDE002726C2 /* Debug */,
+				A275E4A52FDC5DDE002726C2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A275E4A62FDC5DDE002726C2 /* Build configuration list for PBXNativeTarget "alline-chat" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A275E4A72FDC5DDE002726C2 /* Debug */,
+				A275E4A82FDC5DDE002726C2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A275E4A92FDC5DDE002726C2 /* Build configuration list for PBXNativeTarget "alline-chatTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A275E4AA2FDC5DDE002726C2 /* Debug */,
+				A275E4AB2FDC5DDE002726C2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A275E4AC2FDC5DDE002726C2 /* Build configuration list for PBXNativeTarget "alline-chatUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A275E4AD2FDC5DDE002726C2 /* Debug */,
+				A275E4AE2FDC5DDE002726C2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		412A70B52FDED7D700608D79 /* XCRemoteSwiftPackageReference "WebRTC" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/alexpiezo/WebRTC";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 95.4638.0;
+			};
+		};
+		414012572FDF3A3E00B7B742 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.14.0;
+			};
+		};
+		41F8BC4A2FDDFF1C00416232 /* XCRemoteSwiftPackageReference "socket" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/socketio/socket.io-client-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 16.1.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		412A70B62FDED7E300608D79 /* WebRTC */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 412A70B52FDED7D700608D79 /* XCRemoteSwiftPackageReference "WebRTC" */;
+			productName = WebRTC;
+		};
+		414012582FDF3B0700B7B742 /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 414012572FDF3A3E00B7B742 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
+		};
+		41F8BC4B2FDE00C400416232 /* SocketIO */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 41F8BC4A2FDDFF1C00416232 /* XCRemoteSwiftPackageReference "socket" */;
+			productName = SocketIO;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A275E47D2FDC5DDC002726C2 /* Project object */;
+}

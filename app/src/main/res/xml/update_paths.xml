@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- FileProvider can hand out content:// URIs for files under getCacheDir()/updates/.
+         The downloaded APK lives there; FileProvider lets the system installer read it. -->
+    <cache-path name="updates" path="updates/" />
+    <!-- Image-picker captures: the camera intent writes the photo here. -->
+    <cache-path name="captures" path="captures/" />
+    <!-- Downloaded chat file attachments live here; FileProvider hands the
+         system a content:// URI so the user can open them in another app. -->
+    <cache-path name="downloads" path="downloads/" />
+</paths>

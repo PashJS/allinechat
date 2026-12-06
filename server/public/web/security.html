@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>Security — how Alline Chat protects you</title>
+  <meta name="description" content="How Alline Chat's end-to-end encryption works, what an attacker would actually see, and the controls you have over your devices and sessions." />
+  <link rel="canonical" href="https://allinechat.com/security" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/fonts/inter.css" />
+  <link rel="stylesheet" href="/legal.css?v=__V__" />
+  <script src="/glyphs.js?v=__V__" defer></script>
+  <script src="/legal.js?v=__V__" defer></script>
+</head>
+<body>
+  <header class="nav" id="nav">
+    <div class="wrap nav-in">
+      <a class="nav-logo" href="/welcome"><img src="/alline.svg?v=__V__" alt="Alline Chat" /></a>
+      <nav class="nav-links" aria-label="Pages">
+        <a href="/security" aria-current="page">Security</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/terms">Terms &amp; Conditions</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/refund">Refunds</a>
+      </nav>
+      <a class="nav-cta" href="/login">Open Alline</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <header class="page-head">
+      <h1>Security</h1>
+      <p class="lede">How your messages are protected, what an attacker would actually
+      see if they broke into our servers, and the controls you have over your own account.</p>
+      <p class="meta">Last updated 1 November 2026</p>
+    </header>
+    <article class="article">
+    <div class="box">
+      <p><strong>The one-sentence version.</strong> Your messages are encrypted on your device before
+        they are sent, and can only be decrypted by the devices you have personally approved. We run
+        the servers and we still cannot read your conversations — not because we promise not to, but
+        because we do not hold the keys.</p>
+    </div>
+
+    <h2>End-to-end encryption, in detail</h2>
+    <p>"End-to-end encrypted" is used loosely by a lot of apps. Here is precisely what happens when
+      you send a direct message in Alline Chat. It runs on our current encryption protocol, because
+      both devices move their keys forward together with every message. We call it
+      <strong>Alline Lockstep</strong>.</p>
+
+    <div class="step">
+      <div class="n">1</div>
+      <div>
+        <h3>Every device generates its own keys</h3>
+        <p>The first time you sign in on a device, it generates its keys <em>on the device itself</em>:
+          an RSA key pair, P-256 identity keys and signed prekeys, plus a batch of
+          <strong>ML-KEM-768</strong> post-quantum prekeys. Only the <strong>public</strong> halves are
+          uploaded so others can reach you. The <strong>private</strong> halves never leave the device —
+          they are not in your account, not in a backup we hold, and not recoverable by us.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="n">2</div>
+      <div>
+        <h3>Two devices agree on a secret, in two different ways</h3>
+        <p>A new session runs a classical key agreement (X3DH on P-256) and an ML-KEM-768 key
+          exchange, then combines both results. Breaking that shared secret means breaking
+          <strong>both</strong> kinds of cryptography, not just one.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="n">3</div>
+      <div>
+        <h3>The keys move forward with every message</h3>
+        <p>A <strong>Double Ratchet</strong> derives new keys as the conversation goes on and discards
+          the old ones. Each device pair has its own session, so a key taken from a device later
+          does not unlock the earlier messages in that session. Your message itself is encrypted with
+          a fresh random <strong>AES-256-GCM</strong> key, which also authenticates it: a single flipped
+          bit makes decryption fail outright rather than silently producing altered text.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="n">4</div>
+      <div>
+        <h3>Only the sealed package reaches us</h3>
+        <p>That message key is sealed separately for each approved device, through that device's own
+          session. Our server receives the encrypted body and the sealed keys, then stores and forwards
+          them. At no point does it hold anything that can open them, and there is no master key.</p>
+      </div>
+    </div>
+
+    <h3>What a message actually looks like on the wire</h3>
+    <p>This is the real format, with shortened example values. A message is transmitted as a tagged,
+      pipe-separated envelope. <code>[E2E3]</code> is the technical tag for Lockstep:</p>
+<pre><span class="c">// what your device sends, and exactly what our database stores</span>
+[E2E3]<span class="k">eyJ2IjoxLCJmcm9tIjoi...fQ==</span>|<span class="k">9pQ2vLm4Tz8fRk1XbN7w...</span>|<span class="k">Ht7Yq2Wb9Lx4Nc1v</span>
+       └─ sealed keys             └─ ciphertext        └─ IV</pre>
+
+    <p>Decoded, the first section names the sending device and holds one sealed copy of the message
+      key per device:</p>
+<pre>{
+  "v": 1,
+  "from": "dev-c05e81",
+  "to": {
+    "dev-a1f39c": { "h": <span class="k">{ ratchet header }</span>, "k": "<span class="k">rjnfu874e8BRfb...</span>", "i": "<span class="k">Qk9tZXNz...</span>" },   <span class="c">// her phone</span>
+    "dev-77b204": { "h": <span class="k">{ ratchet header }</span>, "k": "<span class="k">M2hlcldyYXBwZW...</span>", "i": "<span class="k">S2V5Zm9y...</span>" }    <span class="c">// her laptop</span>
+  }
+}</pre>
+    <p>Each entry opens only with the matching device's session keys, which exist nowhere else in
+      the world.</p>
+
+    <h2>Post-quantum protection</h2>
+    <p>A large enough quantum computer could break the mathematics behind today's public-key
+      encryption. Someone could record encrypted traffic now and try to open it years from now, an
+      attack known as <strong>"harvest now, decrypt later"</strong>. Messages sent today need to stay
+      private then too, so Lockstep adds post-quantum cryptography to the start of every new session.</p>
+
+    <div class="grid">
+      <div class="card">
+        <i data-ico="shieldFill"></i>
+        <h3>Hybrid by design</h3>
+        <p>ML-KEM-768, the FIPS 203 standard, is added on top of P-256 rather than replacing it. If
+          either one holds, the session secret holds.</p>
+      </div>
+      <div class="card">
+        <i data-ico="checkmarkCircleFill"></i>
+        <h3>Signed keys</h3>
+        <p>Every post-quantum prekey is signed by its device. A key whose signature fails ends the
+          session attempt instead of being quietly skipped.</p>
+      </div>
+      <div class="card">
+        <i data-ico="exclamationmarkTriangle"></i>
+        <h3>Downgrades are watched</h3>
+        <p>Post-quantum support is recorded in our public device log, and senders won't start a
+          classical Lockstep session with a device known to support it.</p>
+      </div>
+      <div class="card">
+        <i data-ico="eyeFill"></i>
+        <h3>See it yourself</h3>
+        <p>A chat's security code screen shows which protocol it uses and names any device holding
+          it back from Lockstep.</p>
+      </div>
+    </div>
+
+    <h3>Where it applies today</h3>
+    <ul class="rows">
+      <li><i data-ico="checkmarkCircle"></i><div><strong>Covered: new Lockstep direct chats.</strong> Both
+        sides need every device on Lockstep. This is built on Android and the web. Our iPhone and Windows
+        apps are still in testing.</div></li>
+      <li><i data-ico="exclamationmarkTriangle"></i><div><strong>Not covered: private groups.</strong>
+        Groups are end-to-end encrypted with our older protocol (RSA-OAEP and AES-256-GCM), which
+        is not post-quantum.</div></li>
+      <li><i data-ico="exclamationmarkTriangle"></i><div><strong>Not covered: chats with an older
+        device.</strong> If any device in a direct chat can't use Lockstep, the chat uses our older
+        protocol until that device is updated or removed. Messages already sent that way are not
+        upgraded.</div></li>
+      <li><i data-ico="exclamationmarkTriangle"></i><div><strong>Not covered: identity.</strong>
+        Device signatures and the device log still use classical cryptography. Our post-quantum work
+        protects recorded messages. It does not yet stop a future quantum attacker from impersonating a
+        device in a live conversation.</div></li>
+      <li><i data-ico="exclamationmarkTriangle"></i><div><strong>Limited after the handshake.</strong>
+        ML-KEM protects the secret a session starts from. The ratchet that follows uses P-256, so
+        ongoing key updates do not add fresh post-quantum protection.</div></li>
+      <li><i data-ico="exclamationmarkTriangle"></i><div><strong>Not independently audited yet.</strong>
+        The protocol has automated tests across our clients, but no outside firm has reviewed it.</div></li>
+    </ul>
+
+    <h2>What an attacker sees vs. what you see</h2>
+    <p>Suppose the worst case: someone steals our entire database — every file, every table. Here is
+      the same message from both sides.</p>
+
+    <div class="two">
+      <div class="bad">
+        <h3><i data-ico="lockFill"></i>What the attacker gets</h3>
+<pre>from : pavel
+to   : alisa
+sent : 2026-07-30T14:02:11Z
+body : [E2E3]eyJ2IjoxLCJm
+       cm9tIjoi...fQ==|9p
+       Q2vLm4Tz8fRk1XbN7w
+       Yc0aHj5sEuD3gI6oKp
+       ZtVrQ=|Ht7Yq2Wb9Lx</pre>
+        <p>Unreadable. To open it they would need keys that only sit on your devices. Brute force isn't
+          a realistic option: AES-256 has more possible keys than there are atoms in the observable
+          universe.</p>
+      </div>
+      <div class="good">
+        <h3><i data-ico="eyeFill"></i>What you see</h3>
+<pre>Pavel — 14:02
+
+  "Meeting moved to Thursday,
+   same place. Bring the
+   contract."
+
+        Delivered · Read 14:03</pre>
+        <p>Your device unwraps its own copy of the key and decrypts locally. The plaintext exists only
+          in your app's memory and on your screen — never on our servers.</p>
+      </div>
+    </div>
+
+    <h2>If someone tries to break into your account</h2>
+    <p>A stolen password is not enough to read your messages, because a password does not carry any
+      keys. An attacker signing in on their own device arrives as a <strong>brand-new, untrusted
+      device</strong> — and that is where they get stuck.</p>
+
+    <div class="step">
+      <div class="n">1</div>
+      <div>
+        <h3>The new device is quarantined</h3>
+        <p>It lands in a "waiting for approval" state. It cannot decrypt your history, because nothing
+          in your past messages was ever wrapped for its key. Old messages stay unreadable to it
+          permanently, even if it is later approved.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="n">2</div>
+      <div>
+        <h3>You are asked to approve it — on a device you already trust</h3>
+        <p>Your existing phone or desktop shows the request, with the device name, the location it is
+          signing in from, and a <strong>6-digit verification code</strong>. That code is derived from
+          a SHA-256 hash of the new device's public key, so it is unique to that exact key:</p>
+<pre>New device wants access
+
+  Windows PC · Yerevan, AM
+  Verification code   <span class="k">418 209</span>
+
+  [ Approve ]   [ Reject ]</pre>
+        <p>You approve only if the code on the new device matches the code shown here — ideally read
+          aloud to the person holding it. An attacker's device will show a different code, because it
+          has a different key.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="n">3</div>
+      <div>
+        <h3>Re-approving a device you previously revoked needs your password</h3>
+        <p>If a device was kicked out before, bringing it back requires your account password again,
+          with rate limiting and a lockout after repeated failures. Revoking is not something an
+          attacker can quietly undo.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="n">4</div>
+      <div>
+        <h3>Device proof for sensitive actions is rolling out</h3>
+        <p>We are moving sensitive actions to require the calling device to <em>prove</em> it holds its
+          private key: the server issues a random challenge, and the device returns a valid signature
+          over it. Copying a session token off a machine doesn't reproduce that signature. Clients
+          already support this, and enforcement is being phased in.</p>
+      </div>
+    </div>
+
+    <h2>The controls you have</h2>
+
+    <div class="grid">
+      <div class="card">
+        <i data-ico="display"></i>
+        <h3>See every device</h3>
+        <p>Settings → Devices lists every device that can decrypt your messages, with its key
+          fingerprint and approval state. Nothing can read your messages without appearing here.</p>
+      </div>
+      <div class="card">
+        <i data-ico="xmarkCircle"></i>
+        <h3>Revoke a device</h3>
+        <p>Remove a device instantly and it stops receiving new keys — future messages are never
+          wrapped for it again. Do this the moment a phone is lost.</p>
+      </div>
+      <div class="card">
+        <i data-ico="globe"></i>
+        <h3>Active sessions</h3>
+        <p>See where your account is signed in — device name, approximate location, and whether it's
+          on screen right now. Revoke any one, or all of them at once.</p>
+      </div>
+      <div class="card">
+        <i data-ico="handRaisedFill"></i>
+        <h3>Block a device's screen</h3>
+        <p>Remotely lock another device out of the app. It gets a full-screen block immediately, even
+          if the app is already open in someone's hands.</p>
+      </div>
+      <div class="card">
+        <i data-ico="bellFill"></i>
+        <h3>Sign-in alerts</h3>
+        <p>Get a push notification the moment a new device opens your account, tapping straight
+          through to the session list so you can act.</p>
+      </div>
+      <div class="card">
+        <i data-ico="lockFill"></i>
+        <h3>App Lock</h3>
+        <p>Require your fingerprint, face or device PIN to open Alline, and again for sensitive
+          actions — so an unlocked phone still isn't an open account.</p>
+      </div>
+      <div class="card">
+        <i data-ico="qrcode"></i>
+        <h3>Security codes</h3>
+        <p>Compare a security code in person to confirm you're really talking to each other. Alline
+          warns you if it changes.</p>
+      </div>
+      <div class="card">
+        <i data-ico="checkmarkCircleFill"></i>
+        <h3>A public device log</h3>
+        <p>Every device on an account goes into a public, signed log. The Android and web apps check
+          it, so a device can't be added to your account without leaving a record.</p>
+      </div>
+    </div>
+
+    <h2>Beyond message content</h2>
+    <ul class="rows">
+      <li><i data-ico="photo"></i><div><strong>Media encrypted at rest.</strong> Photos, voice messages, videos and files are
+        encrypted with AES-256-GCM on our servers, so the stored bytes are unreadable without the
+        server key. Photo delivery is additionally access-controlled — a leaked link alone isn't a
+        leaked photo. <em>The same access control for voice messages, videos and files is rolling
+        out;</em> until it lands they are protected by encryption at rest and unguessable random
+        filenames. Files uploaded before this change remain stored in their original form.</div></li>
+      <li><i data-ico="lockFill"></i><div><strong>Passwords are never stored.</strong> We keep only a bcrypt hash. We could not tell
+        you your password if we wanted to.</div></li>
+      <li><i data-ico="shieldFill"></i><div><strong>Transport security.</strong> Everything travels over TLS, so message envelopes are
+        encrypted in transit as well as at rest.</div></li>
+      <li><i data-ico="display"></i><div><strong>Multi-device by design.</strong> Adding a device grants access going forward, never
+        backwards — there is no key escrow and no way to retroactively open old messages.</div></li>
+    </ul>
+
+    <h2>What encryption does <em>not</em> protect — honestly</h2>
+    <p>Any security page that only lists strengths is selling something. These are the real limits:</p>
+    <ul class="rows">
+      <li><i data-ico="eye"></i><div><strong>Metadata is not hidden from us.</strong> To deliver a message we must know who sent
+        it, to whom, and when. Content is sealed; the envelope is not. See our
+        <a href="/privacy">privacy policy</a>.</div></li>
+      <li><i data-ico="exclamationmarkTriangle"></i><div><strong>A compromised device is compromised.</strong> If someone has your unlocked phone,
+        or malware on it, they see what you see. Encryption protects data in transit and at rest, not
+        a screen someone is looking at. Use App Lock.</div></li>
+      <li><i data-ico="person2Fill"></i><div><strong>Your recipient is a person.</strong> They can screenshot, copy or forward anything
+        you send. No app can prevent that.</div></li>
+      <li><i data-ico="photo"></i><div><strong>Uploaded images are automatically classified</strong> on our servers for adult and
+        violent content, to protect users from unwanted material. This applies to media, not to
+        end-to-end encrypted message text.</div></li>
+      <li><i data-ico="trash"></i><div><strong>Lose every device and your history is gone.</strong> This is the direct cost of us
+        not holding your keys. There is no recovery path, by design.</div></li>
+    </ul>
+
+    <div class="box">
+      <p><strong>Found a vulnerability?</strong> Please tell us before telling anyone else. Email
+        <a href="mailto:support@allinechat.com">support@allinechat.com</a> with the words "security
+        report" in the subject and we will reply within two business days. We will not pursue anyone
+        who reports a genuine issue in good faith and gives us reasonable time to fix it.</p>
+    </div>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-top">
+        <img src="/alline.svg?v=__V__" alt="Alline Chat" />
+        <div class="foot-links">
+          <a href="/welcome">Home</a>
+          <a href="/security">Security</a>
+          <a href="/pricing">Pricing</a>
+          <a href="/terms">Terms &amp; Conditions</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/refund">Refunds</a>
+          <a href="/login">Sign in</a>
+        </div>
+      </div>
+      <div class="legal">
+        Alline Chat is built and operated by the <strong>Alline Chat Team</strong>.<br />
+        Alline Plus is sold by Alisa Pashayan, sole trader — Nor Aresh 35th Street, Yerevan, Armenia —
+        acting as the legal seller of record.<br />
+        Contact: <a href="mailto:support@allinechat.com">support@allinechat.com</a><br />
+        Orders are fulfilled by Paddle.com Market Ltd, our authorised reseller and merchant of record.
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

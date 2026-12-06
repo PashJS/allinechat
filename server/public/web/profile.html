@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Alline</title>
+  <meta name="description" content="View this Alline Chat profile." />
+  <meta name="theme-color" content="#007aff" />
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/fonts/inter.css?v=__V__" />
+  <link rel="stylesheet" href="/profile.css?v=__V__" />
+</head>
+<body>
+  <!-- Late Night Delight doodle backdrop (light) -->
+  <div class="bg-base"></div>
+  <div class="bg-doodle"></div>
+
+  <!-- Loading -->
+  <div class="state" id="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Not found -->
+  <div class="state hidden" id="notfound">
+    <div class="card nf-card">
+      <div class="nf-ico">
+        <i data-ico="search"></i>
+      </div>
+      <h1>Profile not found</h1>
+      <p>There’s no Alline user at this link.</p>
+      <a class="btn primary" href="https://allinechat.com">Go to Alline Chat</a>
+    </div>
+  </div>
+
+  <!-- Profile -->
+  <main class="center hidden" id="profile">
+    <div class="card">
+      <div class="av-wrap" id="p-av-wrap">
+        <div class="avatar" id="p-avatar"></div>
+      </div>
+      <h1 class="name" id="p-name"></h1>
+      <div class="handle" id="p-handle"></div>
+      <p class="bio" id="p-bio"></p>
+
+      <a class="btn primary send" id="p-message" href="https://allinechat.com">
+        <i data-ico="bubbleLeftFill"></i>
+        <span>Send message</span>
+      </a>
+
+      <div class="mini-actions">
+        <button class="mini" id="p-share" type="button" title="Share" aria-label="Share">
+          <i data-ico="share"></i>
+        </button>
+        <button class="mini" id="p-copy" type="button" title="Copy link" aria-label="Copy link">
+          <i data-ico="link"></i>
+        </button>
+        <button class="mini" id="p-qr" type="button" title="QR code" aria-label="QR code">
+          <i data-ico="qrcode"></i>
+        </button>
+      </div>
+    </div>
+    <div class="foot"><a href="https://allinechat.com">Powered by <strong>Alline Chat</strong></a></div>
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- QR modal -->
+  <div class="overlay hidden" id="qr-overlay">
+    <div class="qr-modal">
+      <div class="qr-box" id="qr-box"></div>
+      <div class="qr-handle" id="qr-handle"></div>
+      <div class="qr-sub">Scan to open this profile</div>
+      <button class="btn ghost full" id="qr-close" type="button">Close</button>
+    </div>
+  </div>
+
+  <!-- Story viewer (only opens if the avatar ring is tapped) -->
+  <div class="sv hidden" id="story-viewer">
+    <div class="sv-window">
+      <div class="sv-top">
+        <div class="sv-bars" id="sv-bars"></div>
+        <div class="sv-head">
+          <div class="avatar sv-av" id="sv-av"></div>
+          <div class="sv-name" id="sv-name"></div>
+          <button class="sv-close" id="sv-close" type="button" aria-label="Close">
+            <i data-ico="close"></i>
+          </button>
+        </div>
+      </div>
+      <div class="sv-stage" id="sv-stage"></div>
+      <div class="sv-zone sv-prev" id="sv-prev"></div>
+      <div class="sv-zone sv-next" id="sv-next"></div>
+    </div>
+  </div>
+
+  <script src="/glyphs.js?v=__V__"></script>
+  <script src="/qrcode.min.js?v=__V__"></script>
+  <script src="/profile.js?v=__V__"></script>
+</body>
+</html>

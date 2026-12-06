@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alline Developer</title>
+<meta name="description" content="Build Mini Apps for Alline and add Alline APIs to your own app.">
+<meta name="theme-color" content="#f6f7f9">
+<link rel="icon" href="/dev-assets/favicon.svg?v=__V__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+<link rel="stylesheet" href="/dev-assets/tokens.css?v=__V__">
+<link rel="stylesheet" href="/dev-assets/base.css?v=__V__">
+<link rel="stylesheet" href="/dev-assets/site.css?v=__V__">
+<link rel="stylesheet" href="/dev-assets/landing.css?v=__V__">
+<link rel="stylesheet" href="/dev-assets/console.css?v=__V__">
+<link rel="stylesheet" href="/dev-assets/platform.css?v=__V__">
+<link rel="stylesheet" href="/dev-assets/analytics.css?v=__V__">
+<link rel="stylesheet" href="/dev-assets/simulator.css?v=__V__">
+<link rel="stylesheet" href="/dev-assets/monetization.css?v=__V__">
+<link rel="stylesheet" href="/dev-assets/docs.css?v=__V__">
+<link rel="stylesheet" href="/dev-assets/miniapps.css?v=__V__">
+<link rel="stylesheet" href="/dev-assets/bots.css?v=__V__">
+<script>
+  // Before first paint, so the page never flashes the wrong theme. Light is the
+  // default; dark only when the person chose it.
+  (function () {
+    try {
+      var t = localStorage.getItem("dev::theme");
+      if (t === "dark") {
+        document.documentElement.dataset.theme = "dark";
+        document.documentElement.classList.add("is-dark");
+      } else {
+        document.documentElement.dataset.theme = "light";
+      }
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- The Alline mark, drawn once and reused by every <use>. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="alline-mark" viewBox="0 0 5192 5192"><path transform="translate(0 443)" d="M3454.35 0C3658.57 0 3842.26 124.192 3918.35 313.703L4539.4 1860.5L5163.06 3639.05C5277.07 3964.19 5035.77 4304.5 4691.22 4304.5H3969.28C3744.28 4304.5 3547 4154.22 3487.24 3937.3L3340.69 3405.35C3292.64 3230.97 3342.53 3044.24 3471.13 2917.05L4539.4 1860.5L2117.72 4166.59C2024.75 4255.12 1901.29 4304.5 1772.92 4304.5H500.498C146.074 4304.5 -95.8311 3945.95 36.8643 3617.3L1371.1 312.802C1447.43 123.767 1630.87 0 1834.74 0H3454.35ZM2588.07 806.912C2459.32 713.546 2277.26 762.553 2212.78 907.937L1396.71 2747.82C1295.51 2975.97 1554.35 3195.26 1762.77 3057.95L3519.8 1900.4C3665.74 1804.25 3670.51 1591.85 3529.02 1489.25L2588.07 806.912Z"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/" aria-label="Alline Developer home">
+      <svg aria-hidden="true"><use href="#alline-mark"/></svg>
+      <span>Alline <b>Developer</b></span>
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/#products">Products</a>
+      <a href="/miniapps">Mini Apps</a>
+      <a href="/#apis">Alline APIs</a>
+      <a href="/pricing" data-view="pricing">Pricing</a>
+      <a href="/docs">Docs</a>
+    </nav>
+    <nav class="tabs end" id="tabs" hidden>
+      <a href="/apps" data-view="apps">My Mini Apps</a>
+      <a href="/create/mini-app" data-view="create">Publish</a>
+    </nav>
+    <div class="bar-right">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch theme">
+        <i class="ic-sun" data-sf="sun"></i><i class="ic-moon" data-sf="moon"></i>
+      </button>
+      <span class="pill" id="who-plan" hidden></span>
+      <button class="btn small ghost" id="login-btn" type="button">Log in</button>
+      <a class="btn small" id="dash-cta" href="/dashboard" hidden>Open console</a>
+      <button class="btn small quiet" id="logout-btn" type="button" hidden>Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="loading" id="boot">
+    <div class="spinner"></div>
+    <p>Signing you in…</p>
+  </div>
+</main>
+
+<!-- ── Console ────────────────────────────────────────────────────────── -->
+<template id="tpl-console">
+  <div class="console" id="console">
+    <aside class="side" id="side" aria-label="Console navigation">
+      <div class="side-head">
+        <a class="side-brand" href="/dashboard">
+          <svg aria-hidden="true"><use href="#alline-mark"/></svg>
+          <span>Alline <b>Developer</b></span>
+        </a>
+        <a class="icon-btn" href="/docs" aria-label="Documentation" title="Documentation"><i data-sf="book"></i></a>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch theme">
+          <i class="ic-sun" data-sf="sun"></i><i class="ic-moon" data-sf="moon"></i>
+        </button>
+        <button class="icon-btn side-close" id="side-close" type="button" aria-label="Close navigation">
+          <i data-sf="xmark"></i>
+        </button>
+      </div>
+      <nav class="side-nav" id="side-nav" aria-label="Sections"></nav>
+      <div class="side-foot">
+        <div class="acct" id="acct">
+          <div class="acct-av" id="acct-av" aria-hidden="true"></div>
+          <div class="acct-meta">
+            <b id="acct-name"></b>
+            <span id="acct-plan"></span>
+          </div>
+          <button class="icon-btn acct-out" id="acct-out" type="button" title="Sign out" aria-label="Sign out">
+            <i data-sf="signOut"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+    <div class="side-scrim" id="side-scrim"></div>
+    <div class="console-body">
+      <header class="console-top">
+        <button class="icon-btn side-open" id="side-open" type="button" aria-label="Open navigation"
+                aria-controls="side" aria-expanded="false">
+          <i data-sf="sidebar"></i>
+        </button>
+        <a class="side-brand" href="/dashboard">
+          <svg aria-hidden="true"><use href="#alline-mark"/></svg>
+          <span>Alline <b>Developer</b></span>
+        </a>
+      </header>
+      <section class="console-main" id="console-main" tabindex="-1" aria-live="polite"></section>
+    </div>
+  </div>
+</template>
+
+<!-- ── Log in ─────────────────────────────────────────────────────────── -->
+<template id="tpl-login">
+  <div class="modal-back" id="login-back">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="login-h">
+      <h2 id="login-h">Log in to Alline Developer</h2>
+      <p class="modal-sub">Your Alline account is your developer account.</p>
+      <ol class="steps">
+        <li>Open Alline</li>
+        <li>Go to <code>Settings → Account</code></li>
+        <li>Tap <code>User ID</code> to copy it</li>
+      </ol>
+      <label for="login-id">Alline user ID</label>
+      <input id="login-id" placeholder="e.g. a1b2c3d4e5f60718" spellcheck="false" autocomplete="off">
+      <p class="err" id="login-err" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button class="btn ghost" id="login-cancel" type="button">Cancel</button>
+        <button class="btn" id="login-go" type="button">Log in</button>
+      </div>
+      <p class="fine">Your ID signs you in here. Sessions appear in Alline under
+        <code>Settings → Active Sessions</code> and can be revoked at any time.</p>
+    </div>
+  </div>
+</template>
+
+<!-- ── Landing ────────────────────────────────────────────────────────── -->
+<template id="tpl-landing">
+<div class="lp">
+  <!-- ── Hero ── -->
+  <section class="lp-hero">
+    <div class="lp-wrap">
+      <h1 class="lp-display rv">Build where people<br>already talk.</h1>
+      <p class="lp-lede rv d1">Ship Mini Apps that live in the Alline chat list, or give your own app
+        Alline's sign-in, messaging and storage. One account. One console.</p>
+      <div class="lp-cta rv d2">
+        <a class="btn big" href="/dashboard">Start building</a>
+        <a class="lp-link" href="/docs">Read the docs <i data-sf="arrowRight"></i></a>
+      </div>
+      <p class="lp-fine rv d2">Free to build and publish. Your Alline account is your developer account.</p>
+
+      <!-- Your file, and what Alline draws from it. -->
+      <div class="lp-stage rv d3" aria-label="Example Mini App code and the result in Alline">
+        <div class="lp-editor">
+          <div class="lp-editor-bar">
+            <span class="lp-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="lp-tab"><i data-sf="doc"></i>app.js</span>
+            <span class="lp-live"><span></span>Live</span>
+          </div>
+<pre class="lp-code"><code><span class="c-c">// You describe it. Alline draws it, natively.</span>
+<span class="c-k">const</span> chart = <span class="c-k">new</span> <span class="c-f">AllineChart</span>({
+  type:   <span class="c-s">'bar'</span>,
+  values: [<span class="c-n">12</span>, <span class="c-n">28</span>, <span class="c-n">19</span>, <span class="c-n">34</span>],
+  labels: [<span class="c-s">'M'</span>, <span class="c-s">'T'</span>, <span class="c-s">'W'</span>, <span class="c-s">'T'</span>],
+});
+
+Alline.root.<span class="c-f">add</span>(
+  <span class="c-k">new</span> <span class="c-f">AllineCard</span>({ title: <span class="c-s">'This week'</span> })
+    .<span class="c-f">add</span>(chart),
+);</code></pre>
+        </div>
+        <div class="lp-phone" aria-hidden="true">
+          <div class="lp-phone-screen">
+            <div class="lp-phone-top"><i data-sf="chevronLeft"></i><b>Weekly</b><span></span></div>
+            <div class="lp-mcard">
+              <div class="lp-mcard-t">This week</div>
+              <div class="lp-bars"><span style="height:35%"></span><span style="height:82%"></span><span style="height:56%"></span><span style="height:100%"></span></div>
+              <div class="lp-blabels"><span>M</span><span>T</span><span>W</span><span>T</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Facts ── -->
+  <section class="lp-facts" aria-label="At a glance">
+    <div class="lp-wrap lp-facts-row">
+      <div class="rv"><b>1</b><span>bundle for Android, iOS,<br>web and Windows<sup><a href="#fn-1">1</a></sup></span></div>
+      <div class="rv d1"><b>15</b><span>native components,<br>drawn by Alline</span></div>
+      <div class="rv d2"><b>6</b><span>backend services<br>behind two keys<sup><a href="#fn-5">5</a></sup></span></div>
+      <div class="rv d3"><b>$0</b><span>to build<br>and publish<sup><a href="#fn-6">6</a></sup></span></div>
+    </div>
+  </section>
+
+  <!-- ── Products ── -->
+  <section class="lp-sec" id="products">
+    <div class="lp-wrap">
+      <h2 class="lp-h2 center rv">Two ways to build.</h2>
+      <p class="lp-intro center rv d1">They share an account and a console. Pick the one that fits where your code runs.</p>
+      <div class="lp-duo">
+        <a class="lp-door rv" href="/miniapps">
+          <span class="lp-door-ic"><i data-sf="stack3d"></i></span>
+          <h3>Mini Apps</h3>
+          <p>JavaScript apps that run inside Alline, in the chat list, on every client.</p>
+          <span class="lp-link">Explore Mini Apps <i data-sf="arrowRight"></i></span>
+        </a>
+        <a class="lp-door rv d1" href="#apis">
+          <span class="lp-door-ic"><i data-sf="serverRack"></i></span>
+          <h3>Alline APIs</h3>
+          <p>Auth, users, messaging, storage, a database and notifications for your own app.</p>
+          <span class="lp-link">See the APIs <i data-sf="arrowRight"></i></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Mini Apps: feature rows ── -->
+  <section class="lp-sec lp-mist" id="mini-apps">
+    <div class="lp-wrap">
+      <p class="lp-eyebrow rv">Mini Apps</p>
+      <h2 class="lp-h2 rv d1">Not a website in a frame.</h2>
+      <p class="lp-intro rv d2">Your code renders nothing itself. Each client draws your app with its own
+        native components, so it looks like the app it runs inside.</p>
+
+      <div class="lp-row rv">
+        <div class="lp-row-copy">
+          <h3>Written once. Native everywhere.</h3>
+          <p>The same bundle runs on Android, iOS, web and Windows. Your app inherits the platform's look,
+            the person's theme, their text size and their language, without a line of code for it.</p>
+          <a class="lp-link" href="/docs/mini-apps/components">Browse the components <i data-sf="arrowRight"></i></a>
+        </div>
+        <div class="lp-visual">
+          <div class="lp-platforms">
+            <span><i data-sf="iphone"></i>Android</span>
+            <span><i data-sf="iphone"></i>iOS</span>
+            <span><i data-sf="globe"></i>Web</span>
+            <span><i data-sf="desktop"></i>Windows</span>
+          </div>
+          <div class="lp-comps">
+            <span>AllineText</span><span>AllineButton</span><span>AllineField</span><span>AllineImage</span>
+            <span>AllineChart</span><span>AllineDropdown</span><span>AllineCard</span><span>AllineList</span>
+            <span>AllineRow</span><span>AllineColumn</span><span>AllineModal</span><span>AllineFooter</span>
+            <span>AllineVideo</span><span>AllineSpacer</span><span>AllineBackButton</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lp-row flip rv">
+        <div class="lp-row-copy">
+          <h3>See it while you type.</h3>
+          <p>With the VS Code extension, your app runs on the real runtime beside your editor and relaunches
+            on every save. A compile error names the file, line and column instead of leaving a blank panel.<sup><a href="#fn-2">2</a></sup></p>
+          <a class="lp-link" href="https://marketplace.visualstudio.com/items?itemName=AllineChat.alline-dev" target="_blank" rel="noopener">Get the extension <i data-sf="arrowUpRight"></i></a>
+        </div>
+        <div class="lp-visual">
+          <div class="lp-save">
+            <div class="lp-save-lines"><span style="width:62%"></span><span class="hl" style="width:44%"></span><span style="width:74%"></span><span style="width:38%"></span></div>
+            <div class="lp-toast"><i data-sf="checkmarkCircleFill"></i>Saved. Relaunched on the real runtime.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lp-row rv">
+        <div class="lp-row-copy">
+          <h3>A sandbox people can trust.</h3>
+          <p>Mini Apps run in an isolated frame with no network access and no reach into the page around them.
+            Every capability is declared in your manifest and granted by the person using your app, in a prompt
+            Alline draws, not you.<sup><a href="#fn-3">3</a></sup></p>
+          <a class="lp-link" href="/docs/mini-apps/sdk">How permissions work <i data-sf="arrowRight"></i></a>
+        </div>
+        <div class="lp-visual">
+          <div class="lp-sheet">
+            <span class="lp-sheet-ic"><i data-sf="person2Fill"></i></span>
+            <b>Allow “Calculator” to see your Alline contacts?</b>
+            <p>You can change this at any time in Settings.</p>
+            <div class="lp-sheet-btns"><span>Don't Allow</span><span class="on">Allow</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lp-row flip rv">
+        <div class="lp-row-copy">
+          <h3>It lives in the chat list.</h3>
+          <p>An added Mini App sits where conversations do, not behind a tab nobody opens. Push a debug build
+            from your editor and it appears on your own phone in seconds, marked Debug and visible only to you.</p>
+          <a class="lp-link" href="/create/mini-app">Publish a Mini App <i data-sf="arrowRight"></i></a>
+        </div>
+        <div class="lp-visual">
+          <div class="lp-list">
+            <div class="lp-list-row"><span class="lp-app"><i data-sf="stack3d"></i></span><div><b>Calculator</b><i>Mini App</i></div><span class="lp-tag">Debug</span></div>
+            <div class="lp-list-row dim"><span class="lp-ph"></span><div><b class="ph" style="width:46%"></b><i class="ph" style="width:64%"></i></div></div>
+            <div class="lp-list-row dim"><span class="lp-ph"></span><div><b class="ph" style="width:38%"></b><i class="ph" style="width:56%"></i></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── APIs (dark) ── -->
+  <section class="lp-sec lp-night" id="apis">
+    <div class="lp-wrap">
+      <p class="lp-eyebrow rv">Alline APIs</p>
+      <h2 class="lp-h2 rv d1">The backend your app<br>was going to need anyway.</h2>
+      <p class="lp-intro rv d2">Create a project, take its keys, and call any service. Use the SDK, or plain HTTP from any language.</p>
+
+      <div class="lp-api rv">
+        <div class="lp-term">
+          <div class="lp-term-bar"><span class="lp-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>client.js</span></div>
+<pre class="lp-code"><code><span class="c-k">import</span> { Alline } <span class="c-k">from</span> <span class="c-s">"@alline/sdk"</span>;
+
+<span class="c-k">const</span> alline = <span class="c-k">new</span> <span class="c-f">Alline</span>({ publicKey: <span class="c-s">"alline_pk_live_…"</span> });
+alline.auth.<span class="c-f">setToken</span>(token);
+
+<span class="c-k">const</span> chat = <span class="c-k">await</span> alline.messages.<span class="c-f">createConversation</span>({
+  participants: [<span class="c-s">"usr_…"</span>],
+});
+<span class="c-k">await</span> chat.<span class="c-f">send</span>(<span class="c-s">"Hello!"</span>);</code></pre>
+        </div>
+        <ul class="lp-svcs">
+          <li><i data-sf="lock"></i><div><b>Auth</b><span>Sign your users in and mint the tokens your client holds.</span></div></li>
+          <li><i data-sf="person2"></i><div><b>Users</b><span>Profiles, avatars and your own metadata.</span></div></li>
+          <li><i data-sf="bubbleLeft"></i><div><b>Messages</b><span>Conversations, history and realtime delivery.</span></div></li>
+          <li><i data-sf="folder"></i><div><b>Storage</b><span>Files and images, private or behind an unguessable URL.</span></div></li>
+          <li><i data-sf="database"></i><div><b>Database</b><span>A document store scoped to your project.</span></div></li>
+          <li><i data-sf="bell"></i><div><b>Notifications</b><span>Send to one user or many.</span></div></li>
+        </ul>
+      </div>
+      <div class="lp-cta left rv">
+        <a class="btn big" href="/platform/projects">Create a project</a>
+        <a class="lp-link" href="/docs">API reference <i data-sf="arrowRight"></i></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Publishing ── -->
+  <section class="lp-sec">
+    <div class="lp-wrap">
+      <h2 class="lp-h2 center rv">From folder to Discover.</h2>
+      <ol class="lp-steps">
+        <li class="rv"><span>1</span><h4>Write it</h4><p>An <code>alline.json</code> naming your entry file and the permissions you need.</p></li>
+        <li class="rv d1"><span>2</span><h4>Preview it</h4><p>Run it beside your code in VS Code, signed in as your real account.</p></li>
+        <li class="rv d2"><span>3</span><h4>Submit it</h4><p>Add an icon, a description and screenshots. Your manifest fills in the rest.</p></li>
+        <li class="rv d3"><span>4</span><h4>Ship it</h4><p>A reviewer reads the source. Approved apps appear in Discover on every client.<sup><a href="#fn-4">4</a></sup></p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ── Plans ── -->
+  <section class="lp-sec lp-mist" id="plans">
+    <div class="lp-wrap">
+      <h2 class="lp-h2 center rv">Building is free.</h2>
+      <p class="lp-intro center rv d1">Developer+, Developer Pro and Developer Max add the tools, the headroom and a head start.</p>
+      <div class="lp-plans">
+        <article class="lp-plan rv">
+          <h3>Free</h3>
+          <p class="lp-price">$0</p>
+          <p class="lp-plan-line">Publish to Discover, with the full SDK, the docs, Alline Chat inside VS Code and <code>ALLINE_SKILL.md</code> for your AI assistant.</p>
+          <a class="btn big ghost" href="/create/mini-app">Start free</a>
+        </article>
+        <article class="lp-plan rv d1">
+          <h3>Developer+, Pro and Max</h3>
+          <p class="lp-price"><span>from </span>$19.99<span> / month</span></p>
+          <p class="lp-plan-line">Live preview, debug builds, analytics and private Mini Apps. Pro and Max multiply every limit by five and twenty, add priority review, and include Alline Plus.</p>
+          <a class="btn big" href="/pricing">Compare plans</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Questions ── -->
+  <section class="lp-sec">
+    <div class="lp-wrap lp-narrow">
+      <h2 class="lp-h2 center rv">Questions.</h2>
+      <div class="lp-faq rv">
+        <details><summary>What language do I write in?<i data-sf="plus"></i></summary>
+          <p>JavaScript or TypeScript. The extension bundles multi-file projects with esbuild; a published app is a single bundle, which is what the reviewer reads.</p></details>
+        <details><summary>Can my Mini App call my own server?<i data-sf="plus"></i></summary>
+          <p>Not yet. The sandbox has no network access by design, which is the safety property people rely on. A reviewed HTTP capability is on the roadmap.</p></details>
+        <details><summary>How long does review take?<i data-sf="plus"></i></summary>
+          <p>Usually a few days. A reviewer reads your source and accepts it, or rejects it with a note saying what to change. Resubmitting is a new version of the same app, not a second listing.</p></details>
+        <details><summary>Do I need Developer+ to publish?<i data-sf="plus"></i></summary>
+          <p>No. Publishing is free. Developer+ adds live preview and debug builds, the tools that let you skip a device and a deploy on every change.</p></details>
+        <details><summary>Where does my app appear?<i data-sf="plus"></i></summary>
+          <p>In Discover on every Alline client, and in the chat list of anyone who adds it.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Closing ── -->
+  <section class="lp-close">
+    <div class="lp-wrap">
+      <h2 class="lp-display sm rv">Bring a folder<br>and an idea.</h2>
+      <div class="lp-cta rv d1">
+        <a class="btn big" href="/dashboard">Open the console</a>
+        <a class="lp-link" href="https://marketplace.visualstudio.com/items?itemName=AllineChat.alline-dev" target="_blank" rel="noopener">VS Code extension <i data-sf="arrowUpRight"></i></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-notes" aria-label="Footnotes">
+    <div class="lp-wrap">
+      <ol>
+        <li id="fn-1">A Mini App is one JavaScript bundle; each Alline client draws it with its own components. Some clients are still gaining features, so individual APIs can arrive on one platform before another. The documentation lists what each API supports.</li>
+        <li id="fn-2">Live preview and debug builds use the Alline VS Code extension and are part of Developer+, Developer Pro and Developer Max. A debug build is visible only to the account that pushed it.</li>
+        <li id="fn-3">Mini Apps run in an isolated frame with no network access. Each permission is declared in the app's manifest and asked for in a prompt drawn by Alline; people can revoke it at any time.</li>
+        <li id="fn-4">Every submission is read by a person before it is listed in Discover. Review usually takes a few days and has no guaranteed turnaround.</li>
+        <li id="fn-5">Alline APIs limits depend on your plan and are counted per project. Authentication calls are never metered. See <a href="/pricing#compare">every limit</a>.</li>
+        <li id="fn-6">Building and publishing are free. Developer+ is $19.99, Developer Pro $59.99 and Developer Max $129.99 a month, in US dollars, billed monthly until you cancel. Taxes are calculated at checkout.</li>
+      </ol>
+    </div>
+  </section>
+</div>
+</template>
+
+<template id="tpl-devfoot">
+<footer class="lp-foot">
+  <div class="lp-wrap">
+    <div class="lp-foot-top">
+      <a class="lp-foot-brand" href="/" aria-label="Alline Developer home"><svg aria-hidden="true"><use href="#alline-mark"/></svg><span>Alline <b>Developer</b></span></a>
+      <nav class="lp-foot-links" aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="/miniapps">Mini Apps</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/docs">Docs</a>
+        <a href="https://marketplace.visualstudio.com/items?itemName=AllineChat.alline-dev" target="_blank" rel="noopener">VS Code extension</a>
+        <a href="https://allinechat.com/terms">Terms &amp; Conditions</a>
+        <a href="https://allinechat.com/privacy">Privacy</a>
+        <a href="https://allinechat.com/refund">Refunds</a>
+        <a href="https://advice.allinechat.com">Support</a>
+      </nav>
+    </div>
+    <div class="lp-legal">
+      Alline Developer is part of Alline Chat, built and operated by the Alline Chat Team.<br>
+      Developer plans are sold by Alisa Pashayan, sole trader &mdash; Nor Aresh 35th Street, Yerevan, Armenia &mdash;
+      acting as the legal seller of record.<br>
+      Contact: <a href="mailto:support@allinechat.com">support@allinechat.com</a><br>
+      Orders are fulfilled by Paddle.com Market Ltd, our authorised reseller and merchant of record.
+    </div>
+  </div>
+</footer>
+</template>
+
+<!-- ── Sign-in gate ───────────────────────────────────────────────────── -->
+<template id="tpl-signedout">
+  <section class="gate">
+    <div class="gate-card">
+      <span class="tile-ic xl t-blue gate-tile"><i data-sf="lock"></i></span>
+      <h1>Log in to continue</h1>
+      <p class="lede">This part of Alline Developer belongs to your account. Your Alline
+        account is your developer account — there is nothing else to sign up for.</p>
+      <p class="err" id="signedout-why" role="alert" hidden></p>
+      <div class="gate-actions">
+        <button class="btn big" id="gate-login" type="button">Log in</button>
+        <a class="btn big ghost" href="/">Back to the front page</a>
+      </div>
+    </div>
+  </section>
+</template>
+
+<!-- ── Publish ────────────────────────────────────────────────────────── -->
+<template id="tpl-create">
+  <div class="page-head">
+    <div class="view-head">
+      <h1>Publish a Mini App</h1>
+      <p>Submit a build for review. The listing is exactly what people see in Discover.</p>
+    </div>
+  </div>
+
+  <div class="publish">
+    <form id="pub-form" class="publish-form" novalidate>
+
+      <!-- 1 · Build -->
+      <section class="form-sect" aria-labelledby="sect-build">
+        <header class="fs-head">
+          <span class="fs-num" id="num-build" data-n="1">1</span>
+          <div><h2 id="sect-build">Build</h2><p>The folder that contains <code>alline.json</code>.</p></div>
+        </header>
+        <div class="pub-update" id="pub-update" hidden></div>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-describedby="drop-help">
+          <input type="file" id="drop-input" webkitdirectory directory multiple hidden>
+          <div class="drop-idle" id="drop-idle">
+            <span class="drop-ic"><i data-sf="folder"></i></span>
+            <strong>Choose your Mini App folder</strong>
+            <span>Click to browse, or drag the folder here</span>
+          </div>
+        </div>
+        <div class="build" id="build" hidden></div>
+        <p class="help" id="drop-help">Everything in the folder is read in your browser first. Build output,
+          <code>node_modules</code> and version control are skipped. Up to 200 files and 8 MB.</p>
+      </section>
+
+      <!-- 2 · Listing -->
+      <section class="form-sect" aria-labelledby="sect-listing">
+        <header class="fs-head">
+          <span class="fs-num" id="num-listing" data-n="2">2</span>
+          <div><h2 id="sect-listing">Listing</h2><p>How your app is named and described in Discover.</p></div>
+        </header>
+        <div class="row">
+          <div class="field">
+            <div class="lbl"><label for="f-name">Name</label><span class="count" id="name-count">0 / 40</span></div>
+            <input id="f-name" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Shown on the store and in the chat list">
+          </div>
+          <div class="field narrow">
+            <div class="lbl"><label for="f-category">Category</label></div>
+            <select id="f-category"></select>
+          </div>
+        </div>
+        <div class="field">
+          <div class="lbl"><label for="f-desc">Description</label><span class="count" id="desc-count">0 / 1200</span></div>
+          <textarea id="f-desc" rows="6" maxlength="1200" aria-describedby="desc-help"
+                    placeholder="What it does and who it is for. Lead with the point — the first lines are what people read in Discover."></textarea>
+          <p class="help" id="desc-help">Plain text. Line breaks are kept.</p>
+        </div>
+      </section>
+
+      <!-- 3 · Icon and screenshots -->
+      <section class="form-sect" aria-labelledby="sect-media">
+        <header class="fs-head">
+          <span class="fs-num" id="num-media" data-n="3">3</span>
+          <div><h2 id="sect-media">Icon and screenshots</h2><p>The icon is required; screenshots are optional but sell the app.</p></div>
+        </header>
+        <div class="icon-row">
+          <div class="icon-slot" id="icon-slot" tabindex="0" role="button" aria-label="Choose an app icon" aria-describedby="icon-help">
+            <input type="file" id="icon-input" accept="image/png,image/jpeg,image/webp" hidden>
+            <span class="icon-empty" id="icon-empty"><i data-sf="plus"></i></span>
+          </div>
+          <div class="icon-info">
+            <b>App icon</b>
+            <p class="help" id="icon-help">Square PNG or JPG, at least 512 × 512, no transparent corners — Alline rounds it for you.</p>
+            <div class="icon-sizes" id="icon-sizes" hidden>
+              <figure><span class="ic-64" id="ic-64"></span><figcaption>Discover</figcaption></figure>
+              <figure><span class="ic-40" id="ic-40"></span><figcaption>Chat list</figcaption></figure>
+            </div>
+            <div class="icon-actions">
+              <button type="button" class="btn ghost small" id="icon-pick">Choose image</button>
+              <button type="button" class="btn quiet small" id="icon-clear" hidden>Remove</button>
+            </div>
+          </div>
+        </div>
+        <div class="field shots-field">
+          <div class="lbl"><label for="prev-input">Screenshots <span class="opt">Optional</span></label><span class="count" id="shot-count">0 / 6</span></div>
+          <input type="file" id="prev-input" accept="image/png,image/jpeg,image/webp" multiple hidden>
+          <div class="shots" id="previews"></div>
+          <p class="help">Portrait phone screenshots work best. Up to 6, shown in this order.</p>
+        </div>
+      </section>
+
+      <!-- 4 · Release -->
+      <section class="form-sect" aria-labelledby="sect-release">
+        <header class="fs-head">
+          <span class="fs-num" id="num-release" data-n="4">4</span>
+          <div><h2 id="sect-release">Release</h2><p>Which version this is, and what changed in it.</p></div>
+        </header>
+        <div class="field version-field">
+          <div class="lbl"><label for="f-version">Version</label></div>
+          <input id="f-version" autocomplete="off" spellcheck="false" inputmode="decimal" placeholder="1.0.0" aria-describedby="version-help">
+          <p class="help" id="version-help">Major.minor.patch, e.g. 1.0.0. Filled in from your manifest.</p>
+        </div>
+        <div class="field">
+          <div class="lbl"><label for="f-changelog">Release notes <span class="opt">Optional</span></label></div>
+          <textarea id="f-changelog" rows="3" placeholder="What changed in this version. Reviewers read this first on an update."></textarea>
+        </div>
+      </section>
+
+      <!-- 5 · Agreement -->
+      <section class="form-sect" aria-labelledby="sect-terms">
+        <header class="fs-head">
+          <span class="fs-num" id="num-terms" data-n="5">5</span>
+          <div><h2 id="sect-terms">Agreement</h2><p>Recorded with the submission.</p></div>
+        </header>
+        <div class="checks">
+          <label class="check">
+            <input type="checkbox" id="f-terms">
+            <span>I have read the <a href="https://allinechat.com/terms" target="_blank" rel="noopener">Terms of Service</a> and accept them.</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="f-age">
+            <span>I am 18 or older, or a guardian controls this account.</span>
+          </label>
+        </div>
+      </section>
+
+      <div class="pub-submit">
+        <p class="err" id="pub-err" role="alert" hidden></p>
+        <div class="pub-submit-row">
+          <button type="submit" class="btn big" id="pub-btn">Submit for review</button>
+          <span class="fine" id="pub-draft">Review usually takes a few days.</span>
+        </div>
+      </div>
+    </form>
+
+    <aside class="publish-rail" aria-label="Preview and readiness">
+      <div class="panel store-card" aria-label="Discover preview">
+        <span class="rail-label">Discover preview</span>
+        <div class="sc-head">
+          <span class="sc-icon" id="sc-icon"></span>
+          <div><b id="sc-name">Your app</b><span id="sc-meta">Utilities</span></div>
+          <span class="sc-get">Add</span>
+        </div>
+        <p class="sc-desc" id="sc-desc">Your description appears here.</p>
+        <div class="sc-shots" id="sc-shots"></div>
+      </div>
+      <div class="panel ready-card">
+        <div class="ready-top"><span class="rail-label">Ready to submit</span><b id="ready-n">0 / 7</b></div>
+        <div class="ready-bar"><i id="ready-bar"></i></div>
+        <ul class="req-list" id="req-list"></ul>
+      </div>
+    </aside>
+  </div>
+</template>
+
+<!-- ── My Mini Apps ───────────────────────────────────────────────────── -->
+<template id="tpl-apps">
+  <section class="pane">
+    <div class="pane-head">
+      <div>
+        <h1>My Mini Apps</h1>
+        <p class="lede" id="apps-lede"></p>
+      </div>
+      <a class="btn" href="/create/mini-app"><i data-sf="plus"></i> New Mini App</a>
+    </div>
+
+    <div class="stats" id="apps-stats"></div>
+
+    <div class="table-wrap">
+      <table class="apps">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Version</th>
+            <th scope="col">Status</th>
+            <th scope="col">Updated</th>
+            <th scope="col">Availability</th>
+            <th scope="col">Rating</th>
+            <th scope="col" class="num">Installs</th>
+          </tr>
+        </thead>
+        <tbody id="apps-rows"></tbody>
+      </table>
+    </div>
+
+    <div class="empty" id="apps-empty" hidden>
+      <strong>Nothing submitted yet</strong>
+      <p>Publish your first Mini App and it will show up here with its review status.</p>
+      <a class="btn" href="/create/mini-app">Publish a Mini App</a>
+    </div>
+  </section>
+</template>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="/dev-assets/sficons.js?v=__V__"></script>
+<script src="/dev-assets/console.js?v=__V__"></script>
+<script src="/dev-assets/platform.js?v=__V__"></script>
+<script src="/dev-assets/analytics.js?v=__V__"></script>
+<script src="/dev-assets/simulator.js?v=__V__"></script>
+<script src="/dev-assets/monetization.js?v=__V__"></script>
+<script src="/dev-assets/pricing.js?v=__V__"></script>
+<script src="/dev-assets/docs-data.js?v=__V__"></script>
+<script src="/dev-assets/docs.js?v=__V__"></script>
+<script src="/dev-assets/miniapps.js?v=__V__"></script>
+<script src="/dev-assets/bots.js?v=__V__"></script>
+<script src="/dev-assets/dev.js?v=__V__"></script>
+</body>
+</html>

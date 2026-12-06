@@ -1,0 +1,6 @@
+node_modules/**
+# esbuild-wasm compiles the Mini App in LIVE preview, so it has to ship. The
+# WASM build is platform-independent — one .vsix works on every OS.
+!node_modules/esbuild-wasm/**
+*.vsix
+.vscode-test/

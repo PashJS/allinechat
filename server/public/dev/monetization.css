@@ -1,0 +1,139 @@
+/* Alline Dev — Monetization. Console tokens only. Stat tiles reuse .an-tile
+   from analytics.css rather than defining a second set that drifts. */
+
+.mon-loading { color: var(--ink-2); padding: 24px 0; }
+
+/* ── Not-live banner ────────────────────────────────────────────────────── */
+.mon-status h3 { display: flex; align-items: center; gap: 9px; }
+/* Amber, not red: nothing is broken — the feature simply is not open yet. */
+.mon-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--warn); flex: 0 0 auto;
+}
+.mon-blockers { margin: 6px 0 10px; padding-left: 20px; color: var(--ink-2); font-size: 13.5px; }
+.mon-blockers li { margin: 3px 0; }
+.mon-mor { font-size: 12.5px; opacity: 0.85; }
+
+.mon-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+
+/* ── Price list ─────────────────────────────────────────────────────────── */
+.mon-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.mon-row {
+  display: grid;
+  grid-template-columns: 1fr 120px 90px auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.mon-row:first-child { border-top: 0; }
+
+.mon-app { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mon-app strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mon-sub { color: var(--ink-2); font-size: 12.5px; }
+
+.mon-price { display: flex; align-items: center; gap: 4px; }
+.mon-cur { color: var(--ink-2); font-size: 14px; }
+.mon-input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-1);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  /* A column of prices whose digits shift width reads as jittering. */
+  font-variant-numeric: tabular-nums;
+}
+.mon-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft-strong); }
+/* Invalid input is marked on the field itself AND keeps the typed text, so the
+   person can see what they typed and fix it rather than losing it. */
+.mon-input.mon-bad { border-color: var(--bad); background: var(--bad-bg); }
+
+.mon-tag { color: var(--ink-2); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+
+/* ── Earnings table ─────────────────────────────────────────────────────── */
+.mon-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13.5px; }
+.mon-table th, .mon-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+.mon-table th { color: var(--ink-2); font-weight: 600; }
+.mon-table td:not(:first-child):not(:nth-child(2)) { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 720px) {
+  .mon-row { grid-template-columns: 1fr 100px auto; }
+  /* The formatted tag is the first thing to go: the input beside it already
+     says the same number. */
+  .mon-tag { display: none; }
+}
+
+/* ── Sponsorship ────────────────────────────────────────────────────────── */
+.sp-panel { margin-top: 18px; }
+.sp-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-top: 14px;
+}
+.sp-col h4 { margin: 0 0 10px; font-size: 14px; }
+
+/* Tiers are radio buttons wearing cards: one choice, and the native input
+   keeps keyboard and screen-reader behaviour without reimplementing it. */
+.sp-tiers { display: flex; flex-direction: column; gap: 8px; }
+.sp-tier { display: block; cursor: pointer; }
+.sp-tier input { position: absolute; opacity: 0; pointer-events: none; }
+.sp-tier-body {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--s-sunken);
+}
+.sp-tier input:checked + .sp-tier-body {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+/* Focus has to be visible when the real input is hidden, or the card becomes
+   a keyboard trap you cannot see. */
+.sp-tier input:focus-visible + .sp-tier-body { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sp-tier-min { color: var(--accent-text); font-size: 13px; font-weight: 600; }
+.sp-tier-blurb { color: var(--ink-2); font-size: 12.5px; }
+
+.sp-note {
+  width: 100%; margin-top: 10px; padding: 10px 12px;
+  border-radius: var(--r-md); border: 1px solid var(--line);
+  background: var(--s-sunken); color: inherit; font: inherit; font-size: 13.5px;
+  resize: vertical;
+}
+.sp-note:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft-strong); }
+
+.sp-amt-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.sp-amt-row .mon-input { flex: 1 1 auto; }
+
+.sp-msg { margin-top: 8px; font-size: 13px; min-height: 18px; }
+.sp-msg-ok { color: var(--good); }
+.sp-msg-bad { color: var(--bad); }
+
+.sp-cos { display: flex; flex-direction: column; gap: 10px; }
+.sp-co { border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--sp-4); }
+.sp-co-head { display: flex; align-items: baseline; gap: 8px; }
+.sp-co-link { font-size: 12.5px; color: var(--accent-text); text-decoration: none; }
+.sp-co-blurb { color: var(--ink-2); font-size: 13px; margin: 4px 0 10px; }
+.sp-co-act { display: flex; align-items: center; gap: 8px; }
+.sp-co-act .mon-input { flex: 1 1 auto; }
+.sp-empty { margin: 0; }
+
+.sp-mine-h { margin: 20px 0 0; font-size: 14px; }
+
+/* Status is never colour alone — the word itself is the label. */
+.sp-state {
+  font-size: 12px; font-weight: 600; padding: 2px 9px;
+  border-radius: 999px; text-transform: capitalize;
+}
+.sp-requested { background: var(--warn-bg); color: var(--warn); }
+.sp-active { background: var(--good-bg); color: var(--good); }
+.sp-declined { background: var(--bad-bg); color: var(--bad); }

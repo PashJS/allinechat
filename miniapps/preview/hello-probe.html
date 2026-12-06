@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alline Mini App Preview</title>
+<link rel="stylesheet" href="../dist/alline-runtime.css">
+<style>
+  /*
+   * The preview shell — Alline Dev's live preview in its earliest form.
+   * Everything outside `#stage` is chrome and never reaches a real client.
+   */
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; gap: 32px;
+    align-items: center; justify-content: center; flex-wrap: wrap;
+    padding: 32px; background: #e9e7f2;
+    font: 14px/1.5 ui-rounded, -apple-system, 'Segoe UI', Roboto, system-ui, sans-serif;
+    color: #16151c;
+  }
+  .phone {
+    width: 390px; height: 780px; max-height: 88vh;
+    display: flex; flex-direction: column;
+    border-radius: 44px; background: #fff; overflow: hidden;
+    box-shadow: 0 32px 80px rgba(0,0,0,.22), 0 0 0 10px #17171b;
+  }
+  .bar {
+    display: flex; align-items: center; gap: 10px; padding: 14px 18px 10px;
+    background: #17171b; color: #f3f2f7; font-weight: 700; font-size: 15px;
+  }
+  .bar button {
+    margin-left: auto; appearance: none; border: 0; cursor: pointer;
+    padding: 5px 12px; border-radius: 999px; font: inherit; font-size: 12px;
+    background: rgba(255,255,255,.14); color: inherit;
+  }
+  #stage { flex: 1; overflow-y: auto; position: relative; }
+  .panel { width: 320px; }
+  .panel h1 { font-size: 18px; margin: 0 0 4px; }
+  .panel p { margin: 0 0 16px; opacity: .7; }
+  .log {
+    height: 300px; overflow-y: auto; padding: 12px; border-radius: 14px;
+    background: #17171b; color: #b9f5c9; font: 12px/1.6 ui-monospace, Menlo, Consolas, monospace;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .log .err { color: #ff9aa0; }
+  .log .call { color: #9ec5ff; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #17161d; color: #f3f2f7; }
+    .phone { background: #0d0d10; }
+  }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="bar">
+    <span id="title">Mini App</span>
+    <button id="theme">Theme</button>
+  </div>
+  <div id="stage"></div>
+</div>
+
+<div class="panel">
+  <h1>Alline Mini App Preview</h1>
+  <p>The <code>hello</code> example, running through the real SDK, the real sandbox and the real renderer.</p>
+  <div class="log" id="log"></div>
+</div>
+
+<script src="../dist/alline-runtime.js"></script>
+<script>
+/*
+ * Preview host adapter.
+ *
+ * Implements the same HostAdapter contract the Android/iOS clients implement, backed
+ * by browser stand-ins. Deliberately the SAME code path as production: the preview
+ * differs only in what sits behind `invoke`, so a Mini App that works here works
+ * unchanged in Alline. That is the property that makes live preview worth having.
+ */
+const logEl = document.getElementById('log');
+function log(msg, cls) {
+  const line = document.createElement('div');
+  if (cls) line.className = cls;
+  line.textContent = msg;
+  logEl.append(line);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+const store = new Map(JSON.parse(localStorage.getItem('alline.preview.store') || '[]'));
+const persist = () => localStorage.setItem('alline.preview.store', JSON.stringify([...store]));
+
+// Stand-in account. A real client fills these from the signed-in user.
+const USER = { id: 'preview-user', username: 'pavel', displayName: 'Pavel', avatar: null, language: 'en' };
+
+let theme = 'light';
+let host = null;
+
+const adapter = {
+  platform: 'preview',
+  get theme() { return theme; },
+  language: USER.language,
+  insets: { top: 0, bottom: 0, left: 0, right: 0 },
+
+  isGranted: () => true,          // the preview grants everything the manifest declared
+  requestPermission: async () => true,
+
+  onError: (err, where) => log(`${where}: ${err && err.message || err}`, 'err'),
+  onClose: () => log('Mini App closed'),
+
+  async invoke(api, args) {
+    log(`→ ${api}(${args.map((a) => JSON.stringify(a)).join(', ')})`, 'call');
+    switch (api) {
+      case 'User.getUserId':      return USER.id;
+      case 'User.getUsername':    return USER.username;
+      case 'User.getDisplayName': return USER.displayName;
+      case 'User.getAvatar':      return USER.avatar;
+      case 'User.getLanguage':    return USER.language;
+      case 'User.getTheme':       return theme;
+
+      case 'Storage.get':    return store.get(String(args[0]));
+      case 'Storage.set':    store.set(String(args[0]), args[1]); persist(); return undefined;
+      case 'Storage.remove': store.delete(String(args[0])); persist(); return undefined;
+      case 'Storage.keys':   return [...store.keys()];
+
+      case 'Notifications.throw': log(`🔔 ${args[0]}`); return undefined;
+      case 'Contacts.getList':    return [];
+
+      case 'UI.setTitle': document.getElementById('title').textContent = String(args[0]); return undefined;
+      case 'UI.alert':    window.alert(String(args[0])); return undefined;
+      case 'UI.confirm':  return window.confirm(String(args[0]));
+      case 'UI.close':    host && host.stop(); return undefined;
+
+      default: {
+        // Unreachable in practice — MiniAppHost rejects unknown APIs before they get
+        // here — but an adapter must never silently resolve something it cannot do.
+        const err = new Error(`${api} is not implemented in the preview host.`);
+        err.code = 'failed';
+        throw err;
+      }
+    }
+  },
+};
+
+async function launch() {
+  const [sdkBundle, bundle, manifest] = await Promise.all([
+    fetch('../dist/alline-sdk.js').then((r) => r.text()),
+    fetch('../dist/examples/hello.js').then((r) => r.text()),
+    fetch('../examples/hello/alline.json').then((r) => r.json()),
+  ]);
+
+  host = AllineRuntime.launchMiniApp({
+    manifest: {
+      id: manifest.id,
+      name: manifest.name,
+      version: manifest.version,
+      sdk: manifest.sdk,
+      permissions: manifest.permissions || [],
+      bundleHash: 'preview',   // real clients verify this against the approved hash
+    },
+    bundle,
+    sdkBundle,
+    adapter,
+    container: document.getElementById('stage'),
+  });
+  log(`launched ${manifest.name} v${manifest.version} (sdk ${manifest.sdk})`);
+  log(`permissions: ${(manifest.permissions || []).join(', ') || 'none'}`);
+}
+
+document.getElementById('theme').addEventListener('click', () => {
+  theme = theme === 'light' ? 'dark' : 'light';
+  if (host) host.stop();
+  logEl.replaceChildren();
+  launch();
+});
+
+launch().catch((err) => log(String(err), 'err'));
+</script>
+
+<script>
+setTimeout(() => {
+  var stage = document.getElementById('stage');
+  document.title = 'PROBE ' + JSON.stringify({ children: stage.querySelectorAll('*').length });
+}, 4000);
+</script>
+</body>
+</html>

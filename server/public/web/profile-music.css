@@ -1,0 +1,341 @@
+/* Profile music (profile-music.js): the song pill, the playlist sheet and the
+   mini player. Motion is short and springy, and only says what changed: the
+   sheet rises in, rows arrive one after another, the playing song's bars
+   bounce, play/pause swap in place, removed songs fold away. */
+
+:root {
+  --pm-spring: cubic-bezier(0.2, 0.9, 0.25, 1.06);
+  --pm-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pm-slot:empty { display: none; }
+.you-music { display: flex; justify-content: center; margin: 6px 0 4px; }
+.pp-music { display: flex; justify-content: center; margin: 8px 0 2px; }
+
+/* ── Pill ─────────────────────────────────────────────────────────────── */
+.pm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: min(320px, 100%);
+  padding: 6px 11px 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--s-card);
+  color: var(--accent);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s var(--pm-ease), transform 0.2s var(--pm-spring), border-color 0.15s;
+}
+.pm-pill:hover { background: var(--s-subtle); border-color: rgba(var(--accent-rgb), 0.35); }
+.pm-pill:active { transform: scale(0.96); }
+.pm-pill-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pm-pill .pm-pill-ic { width: 15px; height: 15px; flex: none; color: var(--accent); fill: var(--accent); }
+.pm-pill .pm-pill-chev { width: 11px; height: 11px; flex: none; opacity: 0.7; color: var(--accent); fill: var(--accent); transition: transform 0.2s var(--pm-spring); }
+.pm-pill:hover .pm-pill-chev { transform: translateX(2px); }
+.pm-pill.pm-in { animation: pm-pop 0.32s var(--pm-spring) both; }
+
+/* ── Sheet ────────────────────────────────────────────────────────────── */
+.pm-overlay { animation: pm-fade 0.2s var(--pm-ease) both; }
+.pm-overlay .pm-modal { animation: pm-rise 0.36s var(--pm-spring) both; }
+.pm-overlay.pm-out { animation: pm-fade-out 0.2s var(--pm-ease) both; pointer-events: none; }
+.pm-overlay.pm-out .pm-modal { animation: pm-sink 0.2s var(--pm-ease) both; }
+
+.pm-modal { max-width: 440px; }
+.pm-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.pm-title { flex: 1; min-width: 0; margin: 0 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pm-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 13px 7px 11px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.2s var(--pm-spring);
+}
+.pm-add svg { width: 14px; height: 14px; color: #fff; fill: #fff; }
+.pm-add:hover { background: var(--accent-strong); }
+.pm-add:active { transform: scale(0.95); }
+
+/* Now playing: the row height animates open (0fr → 1fr), so it pushes the
+   list down smoothly instead of jumping in. */
+.pm-now-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.34s var(--pm-ease), opacity 0.24s var(--pm-ease), margin 0.34s var(--pm-ease);
+}
+.pm-now-wrap.open { grid-template-rows: 1fr; opacity: 1; margin-bottom: 10px; }
+.pm-now {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 16px;
+  background: var(--s-subtle);
+}
+.pm-now-wrap.open .pm-now { padding: 10px 10px 10px 12px; }
+.pm-now-art { width: 52px; height: 52px; border-radius: 11px; }
+.pm-now-mid { flex: 1; min-width: 0; }
+.pm-bar {
+  position: relative;
+  height: 4px;
+  margin: 9px 0 5px;
+  border-radius: 2px;
+  background: var(--line-3);
+  cursor: pointer;
+  touch-action: none;
+  transition: height 0.15s var(--pm-ease);
+}
+.pm-bar::before { content: ""; position: absolute; inset: -9px 0; }   /* a bigger target */
+.pm-bar:hover, .pm-bar.drag { height: 6px; }
+.pm-bar-fill { height: 100%; width: 0; border-radius: inherit; background: var(--accent); }
+.pm-time { font-size: 11.5px; color: var(--t-4); font-variant-numeric: tabular-nums; }
+.pm-ctl { display: flex; align-items: center; gap: 2px; flex: none; }
+.pm-ctl-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.2s var(--pm-spring);
+}
+.pm-ctl-btn svg { width: 18px; height: 18px; color: var(--t-1); fill: var(--t-1); }
+.pm-ctl-btn:hover { background: var(--wash); }
+.pm-ctl-btn:active { transform: scale(0.88); }
+
+/* Play / pause: both icons stacked, one fades and scales into the other. */
+.pm-pp {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.2s var(--pm-spring);
+}
+.pm-pp:active { transform: scale(0.88); }
+.pm-pp-ic {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.18s var(--pm-ease), transform 0.26s var(--pm-spring);
+}
+.pm-pp .pause { opacity: 0; transform: scale(0.5) rotate(-30deg); }
+.pm-pp.is-playing .play { opacity: 0; transform: scale(0.5) rotate(30deg); }
+.pm-pp.is-playing .pause { opacity: 1; transform: none; }
+.pm-pp.main { width: 42px; height: 42px; background: var(--accent); margin: 0 2px; }
+.pm-pp.main:hover { background: var(--accent-strong); }
+.pm-pp.main svg { width: 18px; height: 18px; color: #fff; fill: #fff; }
+.pm-pp.main .play svg { margin-left: 2px; }   /* optical centre of the triangle */
+
+/* ── Tracks ───────────────────────────────────────────────────────────── */
+.pm-list { flex: 1; overflow-y: auto; min-height: 120px; margin: 0 -4px; padding: 0 4px; }
+.pm-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 12px;
+  padding-right: 4px;
+  overflow: hidden;
+  transition: background 0.15s var(--pm-ease), height 0.2s var(--pm-ease), opacity 0.18s var(--pm-ease), transform 0.2s var(--pm-ease);
+}
+.pm-row:hover { background: var(--s-subtle); }
+.pm-row.pm-in { animation: pm-row-in 0.38s var(--pm-spring) both; }
+.pm-row.pm-new { animation: pm-row-in 0.38s var(--pm-spring) both, pm-flash 1.2s var(--pm-ease) 0.2s both; }
+.pm-row.pm-gone { height: 0 !important; opacity: 0; transform: translateX(-12px); pointer-events: none; }
+.pm-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 8px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.pm-row-main:active .pm-art { transform: scale(0.94); }
+.pm-art, .pm-now-art, .pm-mini-art {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--s-muted);
+  transition: transform 0.2s var(--pm-spring);
+}
+.pm-now-art { width: 52px; height: 52px; border-radius: 11px; }
+.pm-art img, .pm-now-art img, .pm-mini-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.25s var(--pm-ease);
+}
+.pm-art img.ready, .pm-now-art img.ready, .pm-mini-art img.ready { opacity: 1; }
+.pm-art svg, .pm-now-art svg, .pm-mini-art svg { width: 20px; height: 20px; color: var(--t-4); fill: var(--t-4); }
+.pm-row-text { min-width: 0; }
+.pm-row-title, .pm-row-artist { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pm-row-title { font-size: 15px; font-weight: 600; color: var(--t-1); transition: color 0.2s; }
+.pm-row-artist { font-size: 13px; color: var(--t-4); margin-top: 1px; }
+.pm-row.playing .pm-row-title { color: var(--accent); }
+
+/* The playing song: its cover dims and three bars bounce over it. */
+.pm-eq {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: rgba(0, 0, 0, 0.42);
+  opacity: 0;
+  transition: opacity 0.2s var(--pm-ease);
+}
+.pm-eq i { width: 3px; height: 14px; border-radius: 2px; background: #fff; transform-origin: 50% 100%; transform: scaleY(0.3); }
+.pm-row.playing .pm-eq { opacity: 1; }
+.pm-row.playing .pm-eq i { animation: pm-bounce 0.9s ease-in-out infinite; }
+.pm-row.playing .pm-eq i:nth-child(2) { animation-duration: 0.7s; animation-delay: -0.3s; }
+.pm-row.playing .pm-eq i:nth-child(3) { animation-duration: 1.05s; animation-delay: -0.55s; }
+.pm-row.playing.paused .pm-eq i { animation-play-state: paused; }
+
+.pm-feat {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--tint-accent);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 700;
+  animation: pm-pop 0.3s var(--pm-spring) both;
+}
+.pm-icon-btn {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: background 0.15s, opacity 0.15s, transform 0.2s var(--pm-spring);
+}
+.pm-icon-btn svg { width: 17px; height: 17px; color: var(--t-4); fill: var(--t-4); transition: color 0.15s, fill 0.15s; }
+.pm-row:hover .pm-icon-btn, .pm-icon-btn:focus-visible { opacity: 1; }
+.pm-icon-btn:hover { background: var(--wash); }
+.pm-icon-btn:hover svg { color: var(--accent); fill: var(--accent); }
+.pm-icon-btn.danger:hover svg { color: var(--danger); fill: var(--danger); }
+.pm-icon-btn:active { transform: scale(0.88); }
+
+.pm-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pm-empty svg { width: 34px; height: 34px; color: var(--t-4); fill: var(--t-4); opacity: 0.7; }
+
+/* ── Mini player ──────────────────────────────────────────────────────── */
+.pm-mini {
+  position: fixed;
+  z-index: 340;
+  left: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: min(340px, calc(100vw - 32px));
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 6px 7px 7px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--s-card);
+  box-shadow: 0 10px 30px rgba(20, 16, 40, 0.16);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(18px) scale(0.96);
+  transition: opacity 0.22s var(--pm-ease), transform 0.34s var(--pm-spring);
+}
+.pm-mini.in { opacity: 1; transform: none; }
+.pm-mini-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+}
+.pm-mini-art-slot { flex: none; }
+.pm-mini-art { width: 40px; height: 40px; border-radius: 9px; }
+.pm-mini-text { min-width: 0; }
+.pm-mini .pm-row-title { font-size: 14px; }
+.pm-mini .pm-row-artist { font-size: 12px; }
+.pm-pp.mini { width: 36px; height: 36px; background: transparent; }
+.pm-pp.mini:hover { background: var(--wash); }
+.pm-pp.mini svg { width: 18px; height: 18px; color: var(--t-1); fill: var(--t-1); }
+.pm-mini-x {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.2s var(--pm-spring);
+}
+.pm-mini-x svg { width: 13px; height: 13px; color: var(--t-4); fill: var(--t-4); }
+.pm-mini-x:hover { background: var(--wash); }
+.pm-mini-x:active { transform: scale(0.88); }
+.pm-mini-line { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: transparent; }
+@media (max-width: 720px) {
+  /* Clear the tab bar on phones. */
+  .pm-mini { left: 12px; right: 12px; width: auto; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ── Keyframes ────────────────────────────────────────────────────────── */
+@keyframes pm-fade { from { opacity: 0; } }
+@keyframes pm-fade-out { to { opacity: 0; } }
+@keyframes pm-rise { from { opacity: 0; transform: translateY(22px) scale(0.97); } }
+@keyframes pm-sink { to { opacity: 0; transform: translateY(14px) scale(0.98); } }
+@keyframes pm-row-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes pm-pop { from { opacity: 0; transform: scale(0.85); } }
+@keyframes pm-flash { 0% { background: rgba(var(--accent-rgb), 0.14); } 100% { background: transparent; } }
+@keyframes pm-bounce {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-overlay, .pm-overlay .pm-modal, .pm-overlay.pm-out, .pm-overlay.pm-out .pm-modal,
+  .pm-row.pm-in, .pm-row.pm-new, .pm-pill.pm-in, .pm-feat { animation: none; }
+  .pm-row.playing .pm-eq i { animation: none; transform: scaleY(0.7); }
+  .pm-mini, .pm-now-wrap, .pm-row, .pm-pp-ic, .pm-pill, .pm-art { transition: none; }
+}

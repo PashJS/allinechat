@@ -1,0 +1,64 @@
+Alline Chat Source-Available License, version 1.0
+
+Copyright (c) 2026 Pavel Melkonyan. All rights reserved except as granted below.
+
+"The Software" means the source code, assets and documentation in this
+repository, other than the third-party components described in section 6.
+"Alline Marks" means the names "Alline" and "Alline Chat", the Alline logo and
+app icons, and any confusingly similar names or marks.
+
+1. What you may do
+
+   You may view, study, build and run the Software, modify it, and share your
+   modifications (for example in a fork or a pull request), provided you follow
+   every condition in sections 2 to 4.
+
+2. Credit
+
+   a. Keep this license and the copyright notice above in every copy of the
+      Software and of any substantial portion of it.
+
+   b. Anything you make publicly available that is based on the Software,
+      including a hosted service, must say clearly where users will see it:
+      "Based on Alline Chat by Pavel Melkonyan", with a link to the original
+      repository.
+
+3. No passing it off as your own
+
+   a. You may not present the Software, or any work based on it, as your own
+      original work, or remove or obscure where it came from.
+
+   b. You may not publish, distribute or offer the Software, or a version of it
+      with only minor changes (such as renaming, rebranding, changing colours,
+      icons or text, or other cosmetic edits), as a separate product or project
+      under a different name.
+
+4. Names and logos
+
+   This license grants no rights to the Alline Marks, except to say truthfully
+   that your work is based on Alline Chat as required by section 2. You may not
+   use the Alline Marks as the name, logo or branding of your own product,
+   service or project, or in any way that suggests it is made or endorsed by
+   Alline Chat.
+
+5. Ending the license
+
+   If you break any condition of this license, your rights under it end
+   automatically. They are restored if you fix the breach within 30 days of
+   being told about it, unless it is the second time.
+
+6. Third-party components
+
+   Parts of this repository were written by others and keep their own
+   licenses, for example AndroidLiquidGlass-master/ (Apache License 2.0, see
+   its LICENSE file) and the bundled JavaScript libraries, which carry their
+   licenses in their headers. Nothing in this license changes those terms.
+
+7. No warranty
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+   FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.

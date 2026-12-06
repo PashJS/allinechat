@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Alline Music. The Alline "A" (the stroke from alline.svg) in white on
+       Alline's blue-to-magenta squircle, with sound rippling off its tail. -->
+  <defs>
+    <linearGradient id="bg" x1="96" y1="64" x2="928" y2="960" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1A6BFF"/><stop offset="0.55" stop-color="#7A3CFF"/><stop offset="1" stop-color="#E01EFF"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="300" cy="230" r="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.36"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="depth" cx="860" cy="900" r="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2A0060" stop-opacity="0.35"/><stop offset="1" stop-color="#2A0060" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="lift" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#2A0060" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="232" fill="url(#bg)"/>
+  <rect width="1024" height="1024" rx="232" fill="url(#depth)"/>
+  <rect width="1024" height="1024" rx="232" fill="url(#glow)"/>
+  <g filter="url(#lift)" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(112 168) scale(4.3)">
+      <path d="M3.50123 112.86C3.50123 112.86 36.9071 33.6035 54.4556 18.8033M54.4556 18.8033C54.5401 21.0312 54.4977 18.8652 54.4204 21.7804M54.4556 18.8033C79.7692 -4.42708 124.748 43.3732 78.3429 83.7938C73.4322 88.0712 69.4789 91.5223 66.3296 94.279M54.4556 18.8033C54.3417 21.0805 54.3058 18.9124 54.4204 21.7804M54.4204 21.7804C53.8538 43.146 49.1387 81.3495 43.1777 112.635M54.4204 21.7804C55.1413 39.8281 60.1412 68.4999 66.3296 94.279M43.1777 112.635C39.5736 131.551 35.514 147.937 31.6405 156.543C20.4867 181.325 -6.56772 141.53 16.3574 128.403C27.8856 121.802 35.8241 117.392 43.1777 112.635ZM43.1777 112.635C47.2977 109.969 51.2342 107.195 55.5154 103.865M55.5154 103.865C56.401 103.176 57.3013 102.464 58.221 101.723M55.5154 103.865C54.9248 104.446 56.2777 103.344 58.221 101.723M55.5154 103.865C56.1654 103.225 59.169 100.547 66.3296 94.279M58.221 101.723C60.7008 99.7276 63.3219 97.5304 66.1759 95.0544C66.2959 94.9503 66.389 94.8692 66.4572 94.8094M58.221 101.723C61.2102 99.2303 65.5961 95.5094 66.4544 94.7978M66.4572 94.8094C66.6613 94.6304 66.6429 94.6415 66.4544 94.7978M66.4572 94.8094C66.4563 94.8055 66.4553 94.8017 66.4544 94.7978M66.4572 94.8094C71.4757 115.628 77.258 134.493 82.1687 144.253C94.1572 168.079 105.178 157.413 111.465 146.715C117.752 136.017 137.526 86.7912 137.526 86.7912M66.4544 94.7978C66.4128 94.625 66.3712 94.4521 66.3296 94.279" stroke-width="10"/>
+    </g>
+    <path d="M770 474 Q810 538 770 602" stroke-width="40"/>
+    <path d="M838 424 Q910 538 838 652" stroke-width="40" stroke-opacity="0.75"/>
+  </g>
+  <rect x="6" y="6" width="1012" height="1012" rx="227" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="4"/>
+</svg>

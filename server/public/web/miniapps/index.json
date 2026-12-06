@@ -1,0 +1,61 @@
+{
+  "apps": [
+    {
+      "slug": "calculator",
+      "id": "com.alline.absurdcalculator",
+      "name": "Absurd Calculator",
+      "version": "1.0.0",
+      "tagline": "A calculator that tests everything",
+      "category": "Utilities",
+      "description": "A calculator that touches every component, every API and every guardrail in the Alline SDK. It adds numbers, divides by the length of your username, multiplies by how many contacts you have, and notifies you about all of it. The Diagnostics card runs every Alline API on your device and reports what passed.\n\nDeliberately excessive. It exists to prove the runtime works, not to add numbers.",
+      "permissions": [
+        "storage",
+        "notifications",
+        "contacts"
+      ],
+      "screenshots": []
+    },
+    {
+      "slug": "music",
+      "id": "com.alline.music",
+      "name": "Alline Music",
+      "version": "1.0.0",
+      "tagline": "Find songs, play previews, send them to friends",
+      "category": "Music",
+      "description": "Browse what's playing on Apple Music in your country, search for any song, and play a 30-second preview right here. Send a song to a chat, post it to the feed for everyone using Alline Music, or open it in Apple Music to hear the whole thing.\n\nCatalogue and previews from Apple Music. Full songs play in Apple Music with your own subscription.",
+      "permissions": [
+        "chat"
+      ],
+      "screenshots": [],
+      "icon": "/miniapps/icons/music.png"
+    },
+    {
+      "slug": "clips",
+      "id": "com.alline.clips",
+      "name": "Clips",
+      "version": "1.0.0",
+      "tagline": "Share short videos with everyone using Clips",
+      "category": "Photo & Video",
+      "description": "Share a video from your phone, or paste a link to one, and it shows up in Discover for everyone else using Clips.\n\nThree tabs: Home to post, Discover to watch what everyone shared, and You for your own posts. Built on Alline's shared collections, so there is no backend to run.",
+      "permissions": [
+        "media",
+        "storage",
+        "chat"
+      ],
+      "screenshots": []
+    },
+    {
+      "slug": "hello",
+      "id": "com.alline.hello",
+      "name": "Hello",
+      "version": "1.0.0",
+      "tagline": "The Alline Mini App starter",
+      "category": "Developer",
+      "description": "The starter example for Alline Mini Apps. Type your name, save it, and it comes back the next time you open the app.\n\nAbout eighty lines of plain JavaScript with no imports, no HTML and no build config — the smallest complete Mini App worth reading.",
+      "permissions": [
+        "storage"
+      ],
+      "screenshots": []
+    }
+  ]
+}

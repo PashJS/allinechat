@@ -1,0 +1,15 @@
+<!--
+  Activity-bar icon.
+
+  VS Code paints this itself — recolouring per theme and for active/inactive
+  state — so it MUST be a single-colour silhouette on `currentColor`. The brand
+  gradient is dropped here on purpose: a hardcoded fill looks wrong in half the
+  themes and a gradient is ignored outright.
+
+  The artwork is 5192 x 4305. The viewBox is squared to 5192 with the mark
+  centred, because a non-square viewBox is letterboxed into the 24x24 slot and
+  the icon ends up visibly smaller than its neighbours.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5192 5192" width="24" height="24" fill="currentColor" role="img" aria-label="Alline">
+  <path transform="translate(0 443)" d="M3454.35 0C3658.57 0 3842.26 124.192 3918.35 313.703L4539.4 1860.5L5163.06 3639.05C5277.07 3964.19 5035.77 4304.5 4691.22 4304.5H3969.28C3744.28 4304.5 3547 4154.22 3487.24 3937.3L3340.69 3405.35C3292.64 3230.97 3342.53 3044.24 3471.13 2917.05L4539.4 1860.5L2117.72 4166.59C2024.75 4255.12 1901.29 4304.5 1772.92 4304.5H500.498C146.074 4304.5 -95.8311 3945.95 36.8643 3617.3L1371.1 312.802C1447.43 123.767 1630.87 0 1834.74 0H3454.35ZM2588.07 806.912C2459.32 713.546 2277.26 762.553 2212.78 907.937L1396.71 2747.82C1295.51 2975.97 1554.35 3195.26 1762.77 3057.95L3519.8 1900.4C3665.74 1804.25 3670.51 1591.85 3529.02 1489.25L2588.07 806.912Z"/>
+</svg>

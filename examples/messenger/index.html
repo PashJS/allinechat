@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messenger — built on Alline APIs</title>
+<!--
+  A small, complete messenger in one file, built on Alline APIs.
+
+  There is no backend here. The page signs in anonymously with the PUBLISHABLE
+  key, which is safe to ship precisely because it can only ever act as the one
+  user its token names. A real product would swap `signInAnonymously()` for a
+  token minted by your own server (see README → Authentication); everything
+  else on this page stays exactly the same.
+
+  To try it:
+    1. Fill in APP_ID and PUBLIC_KEY below from dev.allinechat.com.
+    2. Make sure the project has Messages enabled and anonymous sign-in on.
+    3. Serve this folder over http — `npx serve .` — and open it twice.
+       (A file:// page can import the SDK, but browsers treat its origin as
+       "null", which makes the realtime socket unreliable. http is worth the
+       ten seconds.)
+    4. Copy your id from one window, paste it into "New chat" in the other.
+-->
+<style>
+  :root {
+    --bg: #0f1014; --panel: #16181f; --panel-2: #1c1f28; --line: #262a35;
+    --ink: #eef0f6; --ink-2: #a8adbd; --ink-3: #6f7587;
+    --me: #6d5ae0; --accent: #8b7cf0; --ok: #3fbf7f;
+    --r: 14px;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f6f7fb; --panel: #fff; --panel-2: #f0f2f7; --line: #e3e6ee;
+      --ink: #14161c; --ink-2: #555c6e; --ink-3: #8b91a3;
+    }
+  }
+  * { box-sizing: border-box; }
+  /* The browser hides [hidden] with `display: none` from its own stylesheet,
+     which ANY author rule setting `display` silently beats. Three elements here
+     set display (header, form, .back), so their `hidden` attribute did nothing:
+     the dialog was visible before it was ever opened and would not close again.
+     One rule, stated once, so adding a display later cannot re-break it. */
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; height: 100dvh; display: flex; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  button { font: inherit; cursor: pointer; }
+
+  /* ── Sidebar ─────────────────────────────────────────────────────────── */
+  aside {
+    width: 300px; flex: 0 0 auto; display: flex; flex-direction: column;
+    background: var(--panel); border-right: 1px solid var(--line);
+  }
+  .brand { padding: 16px; border-bottom: 1px solid var(--line); }
+  .brand h1 { margin: 0 0 2px; font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+  .brand p { margin: 0; font-size: 11.5px; color: var(--ink-3); }
+  .who { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .who label { display: block; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+  .who-row { display: flex; gap: 8px; align-items: center; }
+  .who code {
+    flex: 1; min-width: 0; padding: 6px 8px; border-radius: 8px;
+    background: var(--panel-2); font-family: ui-monospace, Menlo, monospace; font-size: 11.5px;
+    color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .mini {
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line);
+    background: transparent; color: var(--ink-2); font-size: 11.5px; font-weight: 600;
+  }
+  .mini:hover { background: var(--panel-2); color: var(--ink); }
+  .list { flex: 1; overflow-y: auto; padding: 8px; }
+  .chat {
+    display: flex; gap: 10px; align-items: center; width: 100%; text-align: left;
+    padding: 10px; border-radius: var(--r); border: 0; background: transparent; color: inherit;
+  }
+  .chat:hover { background: var(--panel-2); }
+  .chat.on { background: var(--panel-2); }
+  .av {
+    width: 36px; height: 36px; flex: 0 0 auto; border-radius: 50%;
+    display: grid; place-items: center; font-weight: 700; font-size: 14px; color: #fff;
+    background: linear-gradient(135deg, var(--me), var(--accent)); position: relative;
+  }
+  .av.on::after {
+    content: ""; position: absolute; right: -1px; bottom: -1px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--ok); border: 2px solid var(--panel);
+  }
+  .chat-meta { min-width: 0; flex: 1; }
+  .chat-meta b { display: block; font-size: 13.5px; font-weight: 600; }
+  .chat-meta span { display: block; font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .side-foot { padding: 12px; border-top: 1px solid var(--line); }
+  .side-foot button { width: 100%; padding: 9px; border-radius: 10px; border: 0; background: var(--me); color: #fff; font-weight: 600; font-size: 13.5px; }
+  .side-foot button:hover { filter: brightness(1.08); }
+
+  /* ── Thread ──────────────────────────────────────────────────────────── */
+  main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  header {
+    padding: 14px 20px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 10px; background: var(--panel);
+  }
+  header b { font-size: 14.5px; }
+  header span { font-size: 12px; color: var(--ink-3); }
+  #thread { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+  .msg { max-width: min(560px, 76%); padding: 9px 13px; border-radius: 16px; background: var(--panel); align-self: flex-start; }
+  .msg.me { background: var(--me); color: #fff; align-self: flex-end; }
+  /* Consecutive messages from the same person read as one turn. */
+  .msg.run { border-top-left-radius: 6px; }
+  .msg.me.run { border-top-left-radius: 16px; border-top-right-radius: 6px; }
+  .msg .t { font-size: 10.5px; opacity: .6; margin-top: 3px; }
+  .typing { align-self: flex-start; padding: 9px 13px; color: var(--ink-3); font-size: 13px; font-style: italic; }
+  form { display: flex; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--line); background: var(--panel); }
+  input[type=text] {
+    flex: 1; padding: 11px 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); font: inherit;
+  }
+  input[type=text]:focus { outline: none; border-color: var(--accent); }
+  form button { padding: 0 20px; border-radius: 999px; border: 0; background: var(--me); color: #fff; font-weight: 600; }
+  form button:disabled { opacity: .45; cursor: default; }
+
+  .empty { margin: auto; text-align: center; color: var(--ink-3); font-size: 14px; padding: 20px; }
+  .empty b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 6px; }
+  .err {
+    margin: auto; max-width: 460px; padding: 18px; border-radius: var(--r);
+    background: var(--panel); border: 1px solid #7f2a3a; color: var(--ink); font-size: 13.5px; line-height: 1.6;
+  }
+  .err b { color: #ff8ba0; }
+
+  /* Until boot decides between the app and the login screen, show neither —
+     otherwise a signed-out visitor sees an empty chat list flash past first. */
+  body.booting aside, body.booting main { visibility: hidden; }
+
+  /* ── Attachments (alline.storage) ─────────────────────────────────────── */
+  .clip {
+    flex: 0 0 auto; width: 42px; padding: 0; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--ink-2); font-size: 17px; line-height: 1;
+  }
+  .clip:hover { background: var(--panel); color: var(--ink); }
+  .clip:disabled { opacity: .45; cursor: default; }
+  .msg img.att {
+    display: block; max-width: 100%; max-height: 320px; width: auto;
+    border-radius: 10px; margin: 2px 0 4px; cursor: pointer; background: var(--panel-2);
+  }
+  .msg .file {
+    display: flex; align-items: center; gap: 8px; margin: 2px 0 4px;
+    padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.08);
+    color: inherit; text-decoration: none; font-size: 13px;
+  }
+  .msg.me .file { background: rgba(255,255,255,.16); }
+  .msg .file b { font-weight: 600; }
+  .msg .file span { opacity: .7; font-size: 11.5px; }
+  .pending { opacity: .55; }
+
+  /* Lightbox — an image in a chat should open, not navigate away. */
+  .lb {
+    position: fixed; inset: 0; z-index: 55; display: grid; place-items: center;
+    padding: 24px; background: rgba(0,0,0,.82); cursor: zoom-out;
+  }
+  .lb img { max-width: 100%; max-height: 100%; border-radius: 12px; }
+
+  /* ── Stars (alline.database) ──────────────────────────────────────────── */
+  .star {
+    flex: 0 0 auto; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
+    background: transparent; color: var(--ink-3); font-size: 14px; line-height: 1;
+  }
+  .star:hover { background: var(--panel); color: var(--ink); }
+  .star.on { color: #f0b429; }
+  .chat-meta b .pin { color: #f0b429; font-size: 11px; margin-right: 3px; }
+
+  /* ── Login screen ────────────────────────────────────────────────────── */
+  /* Covers the app entirely rather than sitting beside it: until we know who
+     someone is there is no chat list to show, and a half-rendered app behind a
+     login form only invites clicking on it. */
+  .login {
+    position: fixed; inset: 0; z-index: 40;
+    display: grid; place-items: center; padding: 20px; background: var(--bg);
+  }
+  .login-card { width: min(380px, 100%); text-align: center; }
+  .login-mark {
+    width: 56px; height: 56px; margin: 0 auto 18px; border-radius: 16px;
+    display: grid; place-items: center; color: #fff; font-size: 24px;
+    background: linear-gradient(135deg, var(--me), var(--accent));
+  }
+  .login h1 { margin: 0 0 6px; font-size: 21px; font-weight: 700; letter-spacing: -.02em; }
+  .login .lead { margin: 0 0 26px; font-size: 14px; color: var(--ink-2); }
+  .signin {
+    width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 13px 18px; border-radius: 12px; cursor: pointer;
+    border: 0; background: linear-gradient(135deg, var(--me), var(--accent)); color: #fff;
+    font: inherit; font-size: 15px; font-weight: 600;
+    transition: filter .14s ease, transform .14s ease;
+  }
+  .signin:hover { filter: brightness(1.07); }
+  .signin:active { transform: scale(.985); }
+  .signin:disabled { opacity: .6; cursor: default; filter: none; }
+  .signin img { width: 20px; height: 20px; border-radius: 5px; }
+  .or { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--ink-3); font-size: 12px; }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .guest {
+    width: 100%; padding: 11px; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--line); background: transparent; color: var(--ink-2);
+    font: inherit; font-size: 14px; font-weight: 500;
+  }
+  .guest:hover { background: var(--panel); color: var(--ink); }
+  .login .note {
+    margin: 20px 0 0; padding: 12px; border-radius: 10px;
+    background: var(--panel); border: 1px solid var(--line);
+    font-size: 12px; line-height: 1.55; color: var(--ink-3); text-align: left;
+  }
+  .login .note code { color: var(--ink-2); font-family: ui-monospace, Menlo, monospace; }
+  .login .note a { color: var(--accent); font-weight: 600; }
+  .login .fail { margin: 0 0 18px; font-size: 13px; color: #ff8ba0; }
+  .signout {
+    margin-top: 8px; width: 100%; padding: 7px; border-radius: 8px; cursor: pointer;
+    border: 0; background: transparent; color: var(--ink-3); font: inherit; font-size: 11.5px;
+  }
+  .signout:hover { color: var(--ink); }
+
+  /* ── Dialog ──────────────────────────────────────────────────────────── */
+  /* Not window.prompt(): browsers suppress those in enough situations that the
+     button appears to do nothing at all, with no way for the page to tell. */
+  .back {
+    position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px;
+    background: rgba(0,0,0,.55); animation: fade .14s ease;
+  }
+  @keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+  .modal {
+    width: min(400px, 100%); padding: 20px; border-radius: var(--r);
+    background: var(--panel); border: 1px solid var(--line);
+    box-shadow: 0 20px 50px rgba(0,0,0,.45); animation: pop .16s ease;
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(-6px) } to { opacity: 1; transform: none } }
+  .modal h2 { margin: 0 0 4px; font-size: 15.5px; font-weight: 700; }
+  .modal p { margin: 0 0 14px; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
+  .modal input {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+    font: inherit; font-family: ui-monospace, Menlo, monospace; font-size: 13px;
+  }
+  .modal input:focus { outline: none; border-color: var(--accent); }
+  .modal-err { margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: #ff8ba0; }
+  .modal-foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  .primary { padding: 8px 16px; border-radius: 10px; border: 0; background: var(--me); color: #fff; font-weight: 600; font-size: 13px; }
+  .primary:hover { filter: brightness(1.08); }
+  .primary:disabled { opacity: .5; cursor: default; filter: none; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60;
+    max-width: min(440px, calc(100vw - 32px));
+    padding: 10px 16px; border-radius: 10px;
+    background: var(--panel-2); border: 1px solid var(--line); color: var(--ink);
+    font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.4); animation: pop .16s ease;
+  }
+
+  @media (max-width: 720px) { aside { width: 100%; } main { display: none; } body.open aside { display: none; } body.open main { display: flex; } }
+</style>
+</head>
+<body class="booting">
+
+<div class="login" id="login" hidden>
+  <div class="login-card">
+    <div class="login-mark">◆</div>
+    <h1>Messenger</h1>
+    <p class="lead">Sign in to start chatting.</p>
+    <div class="fail" id="loginfail" hidden></div>
+    <button class="signin" id="signin" hidden>
+      <img src="https://allinechat.com/alline.svg" alt="">
+      <span>Sign in with Alline</span>
+    </button>
+    <div class="or" id="or" hidden>or</div>
+    <button class="guest" id="guest">Continue as guest</button>
+    <p class="note" id="setupnote" hidden></p>
+  </div>
+</div>
+
+<aside>
+  <div class="brand">
+    <h1>Messenger</h1>
+    <p>built on Alline APIs</p>
+  </div>
+  <div class="who">
+    <label>Your ID — share it to be messaged</label>
+    <div class="who-row">
+      <code id="myid">signing in…</code>
+      <button class="mini" id="copy">Copy</button>
+    </div>
+    <button class="signout" id="signout">Sign out</button>
+  </div>
+  <div class="list" id="chats"></div>
+  <div class="side-foot"><button id="new">New chat</button></div>
+</aside>
+
+<main>
+  <header id="head" hidden><b id="peer"></b><span id="peerstate"></span></header>
+  <div id="thread"><div class="empty"><b>No chat open</b>Pick a conversation, or start one with someone's ID.</div></div>
+  <form id="composer" hidden>
+    <input type="file" id="file" hidden accept="image/*,application/pdf,text/plain">
+    <button class="clip" id="clip" type="button" title="Attach a file" hidden>+</button>
+    <input type="text" id="text" placeholder="Message…" autocomplete="off">
+    <button id="send" type="submit">Send</button>
+  </form>
+</main>
+
+<div class="back" id="newback" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="newtitle">
+    <h2 id="newtitle">New chat</h2>
+    <p>Paste the other person's Alline user ID. They can copy theirs from the top of their sidebar.</p>
+    <input type="text" id="newid" placeholder="usr_…" autocomplete="off" spellcheck="false">
+    <div class="modal-err" id="newerr" hidden></div>
+    <div class="modal-foot">
+      <button class="mini" id="newcancel" type="button">Cancel</button>
+      <button class="primary" id="newgo" type="button">Start chat</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script type="module">
+// ── Configure ───────────────────────────────────────────────────────────────
+// Easiest: run `node server.mjs`. It reads your SECRET key from .env, asks
+// Alline for this project's app id and publishable key, and injects them below
+// as window.ALLINE_CONFIG — so nothing needs pasting and no secret comes near
+// the browser.
+//
+// Or fill these in by hand from dev.allinechat.com → your project → API keys.
+// PUBLIC_KEY must be the pk_ one. A secret key here is a leak: everyone who
+// loads the page can read it. The SDK refuses it and so does the server.
+const CFG = window.ALLINE_CONFIG || {};
+const APP_ID     = CFG.appId     || "app_REPLACE_ME";
+const PUBLIC_KEY = CFG.publicKey || "alline_pk_live_REPLACE_ME";
+const BASE_URL   = CFG.baseUrl   || "https://allinechat.com";
+// server.mjs sets these after asking Alline what this project allows. Opening
+// the file directly leaves them undefined, which the login screen explains
+// rather than showing a button that cannot work.
+const SIGNIN_OK  = CFG.signInReady === true;
+const SIGNIN_WHY = CFG.signInWhy || "";
+const REDIRECT   = CFG.redirectUri || (location.origin + location.pathname);
+// Which services this project actually has switched on. Presence and users are
+// niceties here — online dots and display names — so the messenger degrades to
+// working-without-them rather than refusing to start. Only messages is load-bearing.
+const SERVICES = CFG.services || {};
+const has = (name) => SERVICES[name] !== false;
+// ────────────────────────────────────────────────────────────────────────────
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const time = (ts) => new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+function fatal(html) {
+  document.body.classList.remove("booting");
+  $("thread").innerHTML = `<div class="err">${html}</div>`;
+  $("composer").hidden = true;
+}
+
+if (PUBLIC_KEY.includes("REPLACE_ME")) {
+  fatal(`<b>Add your keys first.</b><br>Open this file and set <code>APP_ID</code> and
+         <code>PUBLIC_KEY</code> from your project at dev.allinechat.com → Alline APIs.`);
+  throw new Error("not configured");
+}
+
+// Dynamic, not a static `import`: the URL is built from BASE_URL, and a static
+// import specifier has to be a plain string literal — no template, no variable.
+const SDK_URL = CFG.sdkUrl || `${BASE_URL}/sdk/alline.js`;
+const { Alline, AllineError } = await import(SDK_URL);
+
+const alline = new Alline({ appId: APP_ID, publicKey: PUBLIC_KEY, baseUrl: BASE_URL });
+
+// Realtime trouble is never attached to one call, so it arrives here. Without
+// this the page would just stop receiving and never say why.
+alline.onError(e => fatal(`<b>Realtime disconnected.</b><br>${esc(e.message)}`));
+
+let me = null;
+let openConv = null;
+const convs = new Map();          // id → { conv, peerId, peerName, last }
+const names = new Map();          // userId → display name
+let lastSender = null;
+let typingTimer = null;
+let unsubscribe = [];             // listeners belonging to the open conversation
+
+// ── Sign in ─────────────────────────────────────────────────────────────────
+// Three ways in, tried in order: finishing a redirect back from Alline, an
+// unexpired token from last time, and finally the login screen. Only the last
+// one is visible, so a returning user never sees it flash.
+
+function showLogin(message) {
+  document.body.classList.remove("booting");
+  $("login").hidden = false;
+  if (message) { $("loginfail").textContent = message; $("loginfail").hidden = false; }
+  $("signin").hidden = !SIGNIN_OK;
+  $("or").hidden = !SIGNIN_OK;
+  if (!SIGNIN_OK) {
+    const n = $("setupnote");
+    n.innerHTML = SIGNIN_WHY
+      ? SIGNIN_WHY
+      : 'Run <code>node server.mjs</code> to enable <b>Sign in with Alline</b>.';
+    n.hidden = false;
+  }
+}
+
+$("signin").onclick = () => {
+  $("signin").disabled = true;
+  $("signin").querySelector("span").textContent = "Taking you to Alline…";
+  alline.auth.signInWithAlline({ redirectUri: REDIRECT }).catch(e => {
+    $("signin").disabled = false;
+    $("signin").querySelector("span").textContent = "Sign in with Alline";
+    showLogin(e.message);
+  });
+};
+
+$("guest").onclick = async () => {
+  const b = $("guest");
+  b.disabled = true;
+  b.textContent = "Just a moment…";
+  try {
+    const name = localStorage.getItem("alline::name")
+      || `Guest ${Math.random().toString(36).slice(2, 6)}`;
+    localStorage.setItem("alline::name", name);
+    const out = await alline.auth.signInAnonymously({ displayName: name });
+    localStorage.setItem("alline::token", out.token);
+    await start(out.user);
+  } catch (e) {
+    b.disabled = false;
+    b.textContent = "Continue as guest";
+    showLogin(e instanceof AllineError ? e.message : String(e));
+  }
+};
+
+$("signout").onclick = async () => {
+  localStorage.removeItem("alline::token");
+  try { await alline.close(); } catch {}
+  location.reload();
+};
+
+async function nameOf(id) {
+  if (names.has(id)) return names.get(id);
+  try {
+    const u = await alline.users.get(id);
+    names.set(id, u.displayName);
+    return u.displayName;
+  } catch {
+    // Deleted, or not visible to us. The id is still a usable label.
+    names.set(id, id.slice(0, 10) + "…");
+    return names.get(id);
+  }
+}
+
+// ── Conversation list ───────────────────────────────────────────────────────
+async function loadChats() {
+  const list = await alline.messages.listConversations();
+  for (const conv of list) {
+    const peerId = conv.participants.find(p => p !== me.id) || me.id;
+    convs.set(conv.id, { conv, peerId, peerName: await nameOf(peerId), last: conv.lastMessage });
+  }
+  renderChats();
+}
+
+function renderChats() {
+  const box = $("chats");
+  const rows = [...convs.values()].sort((a, b) => {
+    // Starred first, then most recent. Two keys, so a starred chat does not
+    // sink out of sight the moment someone else sends a message.
+    const sa = starred.has(a.conv.id), sb = starred.has(b.conv.id);
+    if (sa !== sb) return sa ? -1 : 1;
+    return (b.last?.createdAt || b.conv.createdAt) - (a.last?.createdAt || a.conv.createdAt);
+  });
+  if (!rows.length) {
+    box.innerHTML = `<div class="empty" style="padding:28px 12px">No chats yet.<br>Start one with someone's ID.</div>`;
+    return;
+  }
+  box.innerHTML = rows.map(r => {
+    const preview = r.last
+      ? (r.last.text || "\u{1F4CE} Attachment")
+      : "No messages yet";
+    return `
+    <button class="chat ${r.conv.id === openConv?.id ? "on" : ""}" data-id="${esc(r.conv.id)}">
+      <div class="av ${online.has(r.peerId) ? "on" : ""}">${esc((r.peerName || "?")[0].toUpperCase())}</div>
+      <div class="chat-meta">
+        <b>${starred.has(r.conv.id) ? '<span class="pin">\u2605</span>' : ""}${esc(r.peerName)}</b>
+        <span>${esc(preview)}</span>
+      </div>
+      ${stars ? `<span class="star ${starred.has(r.conv.id) ? "on" : ""}" data-star="${esc(r.conv.id)}" title="Star">\u2605</span>` : ""}
+    </button>`;
+  }).join("");
+  box.querySelectorAll(".chat").forEach(b => b.onclick = (e) => {
+    // The star sits inside the row button, so it must claim the click itself.
+    const st = e.target.closest("[data-star]");
+    if (st) { e.stopPropagation(); toggleStar(st.dataset.star); return; }
+    open(b.dataset.id);
+  });
+}
+
+// ── Thread ──────────────────────────────────────────────────────────────────
+async function open(id) {
+  const rec = convs.get(id);
+  if (!rec) return;
+  openConv = rec.conv;
+  document.body.classList.add("open");
+  $("head").hidden = false;
+  $("composer").hidden = false;
+  $("peer").textContent = rec.peerName;
+  paintPresence(rec.peerId);
+  renderChats();
+
+  $("thread").innerHTML = `<div class="empty">Loading…</div>`;
+  const history = await rec.conv.messages({ limit: 100 });
+  $("thread").innerHTML = "";
+  lastSender = null;
+  history.forEach(m => append(m, false));
+  scroll();
+
+  // Subscribing is per-conversation; the SDK re-subscribes for us if the socket
+  // drops and comes back. Drop the previous chat's listeners first — `on`
+  // returns its own unsubscribe, and without calling it, switching back and
+  // forth between two chats would append every message two, three, four times.
+  unsubscribe.forEach(fn => fn());
+  unsubscribe = [
+    rec.conv.on("message", m => {
+      const c = convs.get(m.conversationId);
+      if (c) { c.last = m; renderChats(); }
+      if (m.conversationId === openConv?.id) { clearTyping(); append(m, true); scroll(); }
+    }),
+    rec.conv.on("typing", ({ userId }) => {
+      if (userId === me.id || openConv?.id !== rec.conv.id) return;
+      showTyping(rec.peerName);
+    }),
+  ];
+}
+
+function append(m, live) {
+  if (m.deleted) return;
+  const mine = m.senderId === me.id;
+  const run = lastSender === m.senderId;
+  lastSender = m.senderId;
+  const el = document.createElement("div");
+  el.className = `msg ${mine ? "me" : ""} ${run ? "run" : ""}`;
+  renderAttachments(m, el);
+  if (m.text) {
+    const t = document.createElement("div");
+    t.textContent = m.text;                  // textContent, never innerHTML
+    el.appendChild(t);
+  }
+  const stamp = document.createElement("div");
+  stamp.className = "t";
+  stamp.textContent = time(m.createdAt);
+  el.appendChild(stamp);
+  $("thread").appendChild(el);
+  if (live) scroll();
+}
+
+function scroll() { const t = $("thread"); t.scrollTop = t.scrollHeight; }
+
+function showTyping(who) {
+  clearTimeout(typingTimer);
+  if (!document.querySelector(".typing")) {
+    const el = document.createElement("div");
+    el.className = "typing";
+    el.textContent = `${who} is typing…`;
+    $("thread").appendChild(el);
+    scroll();
+  }
+  typingTimer = setTimeout(clearTyping, 2500);
+}
+function clearTyping() { document.querySelector(".typing")?.remove(); }
+
+// ── Presence ────────────────────────────────────────────────────────────────
+const online = new Set();
+function paintPresence(peerId) {
+  // With presence off there is no truth to report, and a permanent "offline"
+  // next to someone who is right there reads as a bug.
+  $("peerstate").textContent = !has("presence") ? "" : (online.has(peerId) ? "online" : "offline");
+}
+
+// ── Compose ─────────────────────────────────────────────────────────────────
+$("composer").onsubmit = async (e) => {
+  e.preventDefault();
+  const input = $("text");
+  const text = input.value.trim();
+  if (!text || !openConv) return;
+  input.value = "";
+  try {
+    await openConv.send(text);
+  } catch (err) {
+    input.value = text;                      // don't eat what they typed
+    toast(err instanceof AllineError ? err.message : String(err));
+  }
+};
+$("text").oninput = () => { openConv?.typing(); };
+
+// ── New chat dialog ─────────────────────────────────────────────────────────
+function openNew() {
+  $("newerr").hidden = true;
+  $("newid").value = "";
+  $("newback").hidden = false;
+  $("newgo").disabled = false;
+  $("newgo").textContent = "Start chat";
+  $("newid").focus();
+}
+function closeNew() { $("newback").hidden = true; }
+
+async function startChat() {
+  const id = $("newid").value.trim();
+  const err = $("newerr");
+  const go = $("newgo");
+  if (!id) return showNewErr("Paste an ID first.");
+  if (id === me.id) return showNewErr("That's your own ID — you need the other person's.");
+  // Only a hint, not a gate: the server is the authority on what exists, and a
+  // rule here that is stricter than the server's would reject valid ids.
+  if (!id.startsWith("usr_")) return showNewErr("An Alline user ID looks like usr_… — check you copied the whole thing.");
+
+  err.hidden = true;
+  go.disabled = true;
+  go.textContent = "Starting…";
+  try {
+    const conv = await alline.messages.createConversation({ participants: [id] });
+    const peerId = conv.participants.find(p => p !== me.id) || me.id;
+    convs.set(conv.id, { conv, peerId, peerName: await nameOf(peerId), last: conv.lastMessage });
+    closeNew();
+    renderChats();
+    open(conv.id);
+  } catch (e) {
+    // The server's message is the useful one ("No user usr_… in this project"),
+    // so show it where they typed rather than in a dialog they have to dismiss.
+    showNewErr(e instanceof AllineError ? e.message : String(e));
+    go.disabled = false;
+    go.textContent = "Start chat";
+  }
+}
+function showNewErr(msg) {
+  const err = $("newerr");
+  err.textContent = msg;
+  err.hidden = false;
+}
+
+$("new").onclick = openNew;
+$("newgo").onclick = startChat;
+$("newcancel").onclick = closeNew;
+$("newid").onkeydown = (e) => { if (e.key === "Enter") startChat(); };
+$("newback").onclick = (e) => { if (e.target.id === "newback") closeNew(); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("newback").hidden) closeNew(); });
+
+let toastTimer = null;
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (t.hidden = true), 3600);
+}
+
+$("copy").onclick = () => {
+  navigator.clipboard?.writeText(me.id);
+  $("copy").textContent = "Copied";
+  setTimeout(() => ($("copy").textContent = "Copy"), 1400);
+};
+
+// ── Attachments — alline.storage ────────────────────────────────────────────
+// Chat attachments are uploaded PUBLIC. Storage has no per-conversation ACL,
+// and a private file can only be read by its owner — so the recipient could
+// never load an image the sender uploaded. Public here means "reachable with an
+// unguessable token in the URL", not "listed anywhere", which is the same
+// bargain every chat app makes with its media CDN.
+const MAX_ATTACH = 8 * 1024 * 1024;
+
+if (has("storage")) $("clip").hidden = false;
+
+$("clip").onclick = () => $("file").click();
+
+$("file").onchange = async () => {
+  const f = $("file").files[0];
+  $("file").value = "";                       // so picking the same file twice re-fires
+  if (!f || !openConv) return;
+  if (f.size > MAX_ATTACH) {
+    return toast(`${f.name} is ${(f.size / 1048576).toFixed(1)} MB — the limit is 8 MB.`);
+  }
+  const clip = $("clip");
+  clip.disabled = true;
+  clip.textContent = "…";
+  // Show it immediately, greyed, so a slow upload is visibly happening.
+  const ghost = document.createElement("div");
+  ghost.className = "msg me pending";
+  ghost.textContent = `Sending ${f.name}…`;
+  $("thread").appendChild(ghost);
+  scroll();
+  try {
+    const up = await alline.storage.upload({
+      data: f, name: f.name, mime: f.type || "application/octet-stream", visibility: "public",
+    });
+    await openConv.send({
+      text: "",
+      attachments: [{ fileId: up.id, url: up.url, mime: up.mime, name: up.name }],
+    });
+    ghost.remove();
+  } catch (e) {
+    ghost.remove();
+    toast(e instanceof AllineError ? e.message : String(e));
+  } finally {
+    clip.disabled = false;
+    clip.textContent = "+";
+  }
+};
+
+function renderAttachments(m, el) {
+  for (const a of m.attachments || []) {
+    if ((a.mime || "").startsWith("image/")) {
+      const img = document.createElement("img");
+      img.className = "att";
+      img.src = a.url;
+      img.alt = a.name || "";
+      img.loading = "lazy";
+      img.onclick = () => {
+        const lb = document.createElement("div");
+        lb.className = "lb";
+        const big = document.createElement("img");
+        big.src = a.url;
+        lb.appendChild(big);
+        lb.onclick = () => lb.remove();
+        document.body.appendChild(lb);
+      };
+      el.appendChild(img);
+    } else {
+      const link = document.createElement("a");
+      link.className = "file";
+      link.href = a.url;
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      const b = document.createElement("b"); b.textContent = a.name || "File";
+      const sp = document.createElement("span"); sp.textContent = (a.mime || "").split("/")[1] || "file";
+      link.append("\u{1F4CE}", b, sp);
+      el.appendChild(link);
+    }
+  }
+}
+
+// ── Starred chats — alline.database ─────────────────────────────────────────
+// A collection of one-field documents, owner-scoped by the database's default
+// rule: nobody else can read or change what you have starred, and no server
+// code of mine enforces that — it is the collection rule doing it.
+const stars = has("database") ? alline.database.collection("stars") : null;
+const starred = new Map();          // conversationId -> document id
+
+async function loadStars() {
+  try {
+    for (const d of await stars.list({ limit: 200 })) {
+      if (d.data && d.data.conversationId) starred.set(d.data.conversationId, d.id);
+    }
+  } catch (e) {
+    console.warn("[messenger] stars unavailable:", e.message);
+  }
+}
+
+async function toggleStar(convId) {
+  if (!stars) return;
+  const existing = starred.get(convId);
+  // Optimistic: the row redraws now and reverts if the write fails, because a
+  // star that lags a round trip feels broken even when it works.
+  if (existing) starred.delete(convId); else starred.set(convId, "pending");
+  renderChats();
+  try {
+    if (existing) {
+      await stars.delete(existing);
+    } else {
+      const doc = await stars.create({ conversationId: convId, at: Date.now() });
+      starred.set(convId, doc.id);
+      renderChats();
+    }
+  } catch (e) {
+    if (existing) starred.set(convId, existing); else starred.delete(convId);
+    renderChats();
+    toast(e instanceof AllineError ? e.message : String(e));
+  }
+}
+
+// ── Boot ────────────────────────────────────────────────────────────────────
+async function start(user) {
+  me = user;
+  document.body.classList.remove("booting");
+  $("login").hidden = true;
+  $("myid").textContent = me.id;
+
+  if (has("presence")) {
+    alline.presence.on(({ userId, status }) => {
+      status === "online" ? online.add(userId) : online.delete(userId);
+      renderChats();
+      const rec = convs.get(openConv?.id);
+      if (rec) paintPresence(rec.peerId);
+    });
+  }
+  alline.messages.on("conversation.created", async (c) => {
+    if (convs.has(c.id)) return;
+    const conv = await alline.messages.getConversation(c.id);
+    const peerId = conv.participants.find(p => p !== me.id) || me.id;
+    convs.set(c.id, { conv, peerId, peerName: await nameOf(peerId), last: conv.lastMessage });
+    renderChats();
+  });
+
+  if (has("database")) await loadStars();
+  await loadChats();
+  const ids = [...convs.values()].map(r => r.peerId);
+  if (ids.length && has("presence")) {
+    try {
+      const p = await alline.presence.get(ids);
+      for (const [id, v] of Object.entries(p)) if (v.status !== "offline") online.add(id);
+      renderChats();
+    } catch (e) {
+      // An optional feature must never take the whole app down with it.
+      console.warn("[messenger] presence unavailable:", e.message);
+    }
+  }
+}
+
+try {
+  // 1. Coming back from Alline? completeSignIn returns null on an ordinary
+  //    load, so this is safe to call every time.
+  const returned = await alline.auth.completeSignIn();
+  if (returned) {
+    localStorage.setItem("alline::token", returned.token);
+    await start(returned.user);
+  } else {
+    // 2. Still signed in from last time?
+    const saved = localStorage.getItem("alline::token");
+    let resumed = null;
+    if (saved) {
+      alline.auth.setToken(saved);
+      try { resumed = await alline.auth.me(); }
+      catch { localStorage.removeItem("alline::token"); alline.auth.setToken(null); }
+    }
+    // 3. Otherwise, ask.
+    if (resumed) await start(resumed); else showLogin();
+  }
+} catch (e) {
+  const m = e instanceof AllineError ? e.message : String(e);
+  // A failed sign-in belongs on the login screen, not on a fatal error page —
+  // the whole point is that they can try again.
+  showLogin(m);
+}
+</script>
+</body>
+</html>

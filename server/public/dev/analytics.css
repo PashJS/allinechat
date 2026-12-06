@@ -1,0 +1,83 @@
+/* Alline Dev — Analytics. Uses the console's own tokens; defines no colours of
+   its own except the two validated series hues, which are set inline per mark
+   because they differ by mode. */
+
+.an-loading { color: var(--t-2); padding: 24px 0; }
+
+/* ── Stat tiles ─────────────────────────────────────────────────────────── */
+.an-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.an-tile {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+}
+.an-tile-label { display: flex; align-items: center; gap: var(--sp-2); color: var(--ink-2); font-size: var(--fs-sm); font-weight: var(--fw-medium); margin-bottom: var(--sp-2); }
+.an-tile-value {
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.02em;
+  margin-top: 4px;
+  /* Tabular figures: a column of stat tiles whose digits shift width reads as
+     jittering when the numbers update. */
+  font-variant-numeric: tabular-nums;
+}
+/* Direction is never colour alone — every delta ships an arrow glyph and the
+   comparison is named in words beside it. */
+.an-tile-delta { font-size: 12.5px; font-weight: 600; margin-top: 6px; }
+.an-tile-cmp { color: var(--t-2); font-weight: 500; }
+.an-up { color: var(--good); }
+.an-down { color: var(--bad); }
+.an-flat { color: var(--t-2); }
+
+/* ── Chart ──────────────────────────────────────────────────────────────── */
+.an-chart .an-svg { width: 100%; height: auto; display: block; margin-top: 4px; }
+
+/* Recessive scaffolding: the grid should be findable, never competitive. */
+.an-grid { stroke: var(--line); stroke-width: 1; }
+.an-axis { fill: var(--t-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+/* 2px lines, round joins — thin marks, per the mark spec. */
+.an-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+
+/* Hit bands are invisible but far wider than the line, so the native <title>
+   tooltip is reachable without hunting for a 2px stroke. */
+.an-hit { fill: transparent; }
+.an-hit:hover { fill: color-mix(in srgb, var(--t-1) 5%, transparent); }
+
+.an-legend { display: flex; gap: 16px; margin: 2px 0 6px; }
+.an-key { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--t-2); }
+.an-key i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+/* ── Per-app bars ───────────────────────────────────────────────────────── */
+.an-bars { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.an-bar-row { display: grid; grid-template-columns: minmax(80px, 160px) 1fr auto; gap: 12px; align-items: center; }
+.an-bar-name {
+  font-size: 13.5px; font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.an-bar-track { background: var(--s-sunken); border-radius: var(--r-pill); height: 10px; overflow: hidden; }
+/* 4px rounded data-end, anchored flat to the baseline it grows from. */
+.an-bar-fill { height: 100%; border-radius: 0 4px 4px 0; min-width: 2px; }
+.an-bar-val { font-size: 13px; color: var(--t-2); font-variant-numeric: tabular-nums; }
+
+/* ── Table view ─────────────────────────────────────────────────────────── */
+.an-table { margin-top: 16px; }
+.an-table summary { cursor: pointer; color: var(--t-2); font-size: 13px; }
+.an-table table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+.an-table th, .an-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+.an-table th { color: var(--t-2); font-weight: 600; }
+.an-table td:not(:first-child) { font-variant-numeric: tabular-nums; }
+
+.an-money { margin-top: 18px; }
+
+/* Wide content scrolls inside its own box rather than pushing the page. */
+@media (max-width: 620px) {
+  .an-table { overflow-x: auto; }
+  .an-bar-row { grid-template-columns: minmax(70px, 110px) 1fr auto; }
+}

@@ -1,0 +1,107 @@
+{
+  "product": {
+    "name": "Alline Chat",
+    "shortName": "Alline",
+    "version": "3.1",
+    "url": "https://allinechat.com",
+    "tagline": "Everything a messenger should be."
+  },
+  "color": {
+    "accent": {
+      "base": "#007AFF",
+      "lift": "#3A97FF",
+      "note": "The product's accent. Never colour-grade off this value."
+    },
+    "semantic": {
+      "green": "#23C965",
+      "red": "#E5484D",
+      "note": "Answer/online and hangup/destructive. Semantic only, never decorative."
+    },
+    "brandGradient": {
+      "css": "linear-gradient(105deg, #0062FF 0%, #4A37FF 32%, #8E2BEA 62%, #E536CF 85%, #FF49C0 100%)",
+      "stops": [
+        { "offset": 0.0, "hex": "#0062FF" },
+        { "offset": 0.32, "hex": "#4A37FF" },
+        { "offset": 0.62, "hex": "#8E2BEA" },
+        { "offset": 0.85, "hex": "#E536CF" },
+        { "offset": 1.0, "hex": "#FF49C0" }
+      ],
+      "use": "Logo, atmospheric glows on dark scenes, closing card.",
+      "neverUse": "UI chrome, behind body text, as a message-bubble fill."
+    },
+    "dark": {
+      "background": "#07080B",
+      "surface": "#101319",
+      "elevated": "#161A21",
+      "hairline": "#212630",
+      "text": "#F0F2F6",
+      "textSecondary": "#9AA3B2",
+      "textTertiary": "#6B7481",
+      "bubbleIncoming": "#1B212B"
+    },
+    "light": {
+      "background": "#FFFFFF",
+      "surface": "#FFFFFF",
+      "elevated": "#F4F6FA",
+      "hairline": "#E3E8EF",
+      "text": "#080C12",
+      "textSecondary": "#576274",
+      "textTertiary": "#8794A5",
+      "bubbleIncoming": "#EDF0F5"
+    },
+    "appAccentPresets": [
+      { "name": "Blue", "hex": "#007AFF", "default": true },
+      { "name": "Purple", "hex": "#8E54E9" },
+      { "name": "Pink", "hex": "#FF2D55" },
+      { "name": "Red", "hex": "#FF3B30" },
+      { "name": "Orange", "hex": "#FF9500" },
+      { "name": "Amber", "hex": "#FFB300" },
+      { "name": "Green", "hex": "#34C759" },
+      { "name": "Teal", "hex": "#30B0C7" },
+      { "name": "Indigo", "hex": "#5856D6" },
+      { "name": "Graphite", "hex": "#8E8E93" }
+    ]
+  },
+  "type": {
+    "family": "Inter",
+    "files": ["assets/fonts/inter-latin.woff2", "assets/fonts/inter-latin-ext.woff2"],
+    "roles": {
+      "statement": { "weight": 800, "tracking": "-0.035em" },
+      "lowerThird": { "weight": 600, "tracking": "-0.02em" },
+      "label": { "weight": 600, "tracking": "0.08em", "transform": "uppercase" }
+    },
+    "alignment": "left, lower third",
+    "never": ["centred over UI", "stroked", "drop-shadowed", "a second typeface"]
+  },
+  "logo": {
+    "file": "assets/logo/alline-wordmark.svg",
+    "icon": "assets/logo/alline-app-icon.png",
+    "minHeightPx": 24,
+    "clearSpace": "cap height of the A",
+    "animation": "One gradient sweep, left to right, once, on the closing card only.",
+    "never": ["recolour", "shadow", "glow", "outline", "mid-tone background"]
+  },
+  "deliverable": {
+    "primary": { "duration": 75, "resolution": "1920x1080", "codec": "H.264" },
+    "cutdown": { "duration": 60 },
+    "vertical": { "resolution": "1080x1920", "optional": true },
+    "deadline": "2026-09-30"
+  },
+  "facts": {
+    "safeToClaim": [
+      "Free, end-to-end encrypted by default",
+      "Native clients for Android, iOS, Windows and web",
+      "Android and web available; iOS and Windows in testing",
+      "Running continuously since 7 April 2026",
+      "No ads, no trackers",
+      "10 GB storage included free",
+      "Built by one person"
+    ],
+    "doNotClaim": [
+      "Any user, download or growth number",
+      "'Trusted by' or testimonial language",
+      "That iOS or Windows are generally available",
+      "Comparisons to named competitors"
+    ]
+  }
+}

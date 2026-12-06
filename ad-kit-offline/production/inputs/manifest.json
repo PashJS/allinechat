@@ -1,0 +1,134 @@
+{
+  "_note": "Every generated input, with the tool, model and prompt, as captures/README.md asks. Nothing here is a phone screen: plates were generated with black screens and the real screenshots from assets/screenshots/ are composited on by video.py.",
+  "tool": "Higgsfield (MCP), project 'Alline Nearby — No signal'",
+  "base_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JeFDrexmENG0RyX42AxSv2Mdgl/",
+  "plates": {
+    "ridge_916": {
+      "job": "4b5790f3-a598-4473-b37c-ca903b0a4a63",
+      "file": "hf_20260928_160338_4b5790f3-a598-4473-b37c-ca903b0a4a63.png",
+      "model": "gpt_image_2",
+      "settings": "9:16, 1k, low",
+      "prompt_ref": "06-PROMPTS.md B1 (as a still), hiker in the upper third"
+    },
+    "ridge_169": {
+      "job": "eaf873aa-d9ec-44ad-a569-dd3da5ee7034",
+      "file": "hf_20260928_160611_eaf873aa-d9ec-44ad-a569-dd3da5ee7034.png",
+      "model": "gpt_image_2",
+      "settings": "16:9, 1k, medium",
+      "prompt_ref": "06-PROMPTS.md B1 (as a still), hiker right of centre"
+    },
+    "basalt_916": {
+      "job": "78990378-36a6-4842-a122-bf07ac098982",
+      "file": "hf_20260928_160408_78990378-36a6-4842-a122-bf07ac098982.png",
+      "model": "gpt_image_2",
+      "settings": "9:16, 1k, medium",
+      "prompt_ref": "06-PROMPTS.md C1, screens OFF"
+    },
+    "basalt_169": {
+      "job": "da6b124b-1b7c-435c-aa87-56a7aab33126",
+      "file": "hf_20260928_160408_da6b124b-1b7c-435c-aa87-56a7aab33126.png",
+      "model": "gpt_image_2",
+      "settings": "16:9, 1k, medium",
+      "prompt_ref": "06-PROMPTS.md C1, screens OFF"
+    },
+    "hands_916": {
+      "job": "24764759-e5b1-4c58-ada7-2c2fce133fdb",
+      "file": "hf_20260928_160408_24764759-e5b1-4c58-ada7-2c2fce133fdb.png",
+      "model": "gpt_image_2",
+      "settings": "9:16, 1k, medium",
+      "prompt_ref": "06-PROMPTS.md C2, screens OFF"
+    },
+    "hands_169": {
+      "job": "e76d5f96-9cb4-45a7-a11a-8874843e7880",
+      "file": "hf_20260928_162807_e76d5f96-9cb4-45a7-a11a-8874843e7880.png",
+      "model": "gpt_image_2",
+      "settings": "16:9, 1k, medium",
+      "prompt_ref": "06-PROMPTS.md C2, screens OFF, phones in the right half so the lower-left type clears them",
+      "replaces": "c70c4ea5-d7e6-44fa-a2b7-5d731fcc55fe (phones centred; type would sit on them)"
+    }
+  },
+  "screen_quads": {
+    "_note": "Black-glass corners in plate pixels, [tl, tr, br, bl], left phone first. Edge lines fitted with OpenCV in the Higgsfield sandbox.",
+    "basalt_916": [
+      [[146.5, 409.4], [363.2, 413.0], [341.2, 916.4], [97.5, 908.9]],
+      [[407.8, 417.2], [627.4, 422.1], [635.2, 933.8], [389.9, 926.7]]
+    ],
+    "basalt_169": [
+      [[409.1, 90.0], [648.8, 90.0], [639.7, 627.2], [381.5, 624.4]],
+      [[718.0, 93.0], [957.8, 93.0], [976.7, 627.0], [718.0, 627.0]]
+    ],
+    "hands_916": [
+      [[161.5, 393.0], [369.9, 393.0], [363.8, 851.0], [158.7, 851.0]],
+      [[393.0, 396.0], [600.6, 396.0], [602.3, 855.0], [393.0, 855.0]]
+    ],
+    "hands_169": [
+      [[632.4, 98.0], [846.3, 98.0], [844.3, 587.0], [630.7, 587.0]],
+      [[865.0, 98.0], [1076.8, 98.0], [1076.8, 580.0], [865.0, 580.0]]
+    ]
+  },
+  "voiceover": {
+    "voice": "Quinn (Higgsfield preset 80914268-dfae-4f76-8306-36f2d55f58f8), model seed_audio, 48 kHz",
+    "_note": "Lines are cut from one continuous take so the delivery matches; boundaries measured in the Higgsfield sandbox (10 ms energy frames, -42 dBFS) and checked with Whisper. The take truncates its last line, so 'still' comes from its own clip.",
+    "sources": {
+      "take": {
+        "job": "0df97124-9d93-4c8b-8dea-deaf5d68114f",
+        "file": "hf_20260928_161618_0df97124-9d93-4c8b-8dea-deaf5d68114f.wav",
+        "prompt": "No signal. Alline talks to the phone next to you. Directly. Even by sound. Alline. Still a conversation.",
+        "settings": "speech_rate -15"
+      },
+      "still": {
+        "job": "05f78d8c-df17-4c23-abdf-4745b07fe1da",
+        "file": "hf_20260928_160238_05f78d8c-df17-4c23-abdf-4745b07fe1da.wav",
+        "prompt": "Still a conversation.",
+        "settings": "speech_rate -10"
+      }
+    },
+    "edits": {
+      "_note": "line: [source, [[in, out], ...]] in seconds; several ranges are spliced with 10 ms crossfades.",
+      "no_signal": ["take", [[1.1, 2.13]
+        ]
+      ],
+      "talks": ["take", [[3.36, 4.26],
+          [4.58, 6.44]
+        ]
+      ],
+      "directly": ["take", [[7.05, 8.0]
+        ]
+      ],
+      "even": ["take", [[8.86, 10.2]
+        ]
+      ],
+      "alline": ["take", [[10.96, 11.78]
+        ]
+      ],
+      "still": ["still", [[0.075, 1.08]
+        ]
+      ]
+    },
+    "rejected": {
+      "_note": "Single-line clips with clipped starts or invented extra words after the script; kept out of the edit.",
+      "talks_single": "28d45071-7034-4dce-b467-b7c3784df6d0 (tail cut mid-word)",
+      "directly_single": "b940b977-cb8c-498e-a503-5f835240f98d (clipped start; adds 'Even do you')",
+      "even_single": "6745a9e6-d5e0-4032-ba83-5911095a57bc (clipped start)",
+      "julian_talks": "75528531-d18d-4798-8e1e-63e35f1abc91 (runs on with invented sentences)"
+    }
+  },
+  "framing": {
+    "_note": "How each plate is cropped before the camera move: zoom beyond cover-fit, and the plate point (fractions) put at frame centre. Keeps the phones clear of the lower-third type.",
+    "ridge_916": {"zoom": 1.0, "cx": 0.5, "cy": 0.5},
+    "ridge_169": {"zoom": 1.0, "cx": 0.5, "cy": 0.5},
+    "basalt_916": {"zoom": 1.1, "cx": 0.5, "cy": 0.55},
+    "basalt_169": {"zoom": 1.25, "cx": 0.4, "cy": 0.47},
+    "hands_916": {"zoom": 1.12, "cx": 0.5, "cy": 0.575},
+    "hands_169": {"zoom": 1.0, "cx": 0.5, "cy": 0.5}
+  },
+  "retouch": {
+    "_note": "Paint-outs on generated plates (never on UI), applied at load time; the downloaded files stay untouched. Box = [x0, y0, x1, y1] in plate pixels, filled by vertical interpolation from the rows just outside it.",
+    "ridge_169": [
+      {
+        "box": [1004, 179, 1021, 186],
+        "why": "gibberish brand label on the hiker's jacket (06-PROMPTS B: reject any text, even gibberish)"
+      }
+    ]
+  }
+}

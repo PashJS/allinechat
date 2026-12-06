@@ -1,0 +1,90 @@
+/* Alline Dev — Simulator. Console tokens only; the phone frame is the one
+   piece of chrome that deliberately does not follow the console's theme,
+   because it is standing in for a device. */
+
+.sim-pick { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sim-pick label.btn { cursor: pointer; }
+.sim-meta { color: var(--ink-2); font-size: 13.5px; }
+.sim-meta code { font-size: 12.5px; }
+
+.sim-err {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  font-size: 13.5px;
+  margin-bottom: 16px;
+}
+
+#sim-frame {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+/* The window itself.
+   `resize: both` is the browser's own resize grip — no drag handles to write,
+   no pointer maths to get wrong, and it behaves the way every other resizable
+   thing on the platform behaves. min/max keep it inside useful phone sizes
+   rather than letting it become a shape no device is. */
+.sim-phone {
+  width: 390px;
+  height: 720px;
+  min-width: 280px;
+  min-height: 360px;
+  max-width: 100%;
+  resize: both;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-radius: 46px;
+  background: #fff;
+  /* The bezel. A device frame, so it stays dark in both console themes. */
+  box-shadow: 0 0 0 8px #1b1e23, var(--el-3);
+}
+
+.sim-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px 10px;
+  background: #1b1e23;
+  color: #f2f4f6;
+  font-weight: 700;
+  font-size: 15px;
+  flex: 0 0 auto;
+}
+
+/* The app's own scroll region. The runtime renders into this. */
+#sim-stage { flex: 1 1 auto; overflow-y: auto; position: relative; }
+
+/* Theme toggle acts on the FRAME, not the console: the app should follow the
+   simulated device's theme, not the developer's editor. */
+#sim-frame[data-sim-theme="dark"] .sim-phone { background: #0d0f12; color: #f2f4f6; }
+
+.sim-side { flex: 1 1 280px; min-width: 260px; }
+.sim-side h4 { margin: 0 0 var(--sp-2); font-size: var(--fs-xs); color: var(--ink-3); font-weight: var(--fw-semibold); letter-spacing: var(--track-caps); text-transform: uppercase; }
+
+/* Bridge log. Every call the app makes across the sandbox boundary, in order —
+   this is the thing that tells you why a permission or an API is not doing
+   what you expected. */
+.sim-side .log {
+  height: 420px;
+  overflow-y: auto;
+  padding: 12px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  background: var(--term-bg);
+  color: var(--term-ink);
+  font: 12px/1.65 var(--font-mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.sim-side .log .err { color: var(--term-err); }
+.sim-side .log .call { color: var(--term-call); }
+
+@media (max-width: 900px) {
+  .sim-phone { width: 100%; height: 560px; }
+}

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Alline 360</title>
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body class="app">
+  <header class="topbar">
+    <div class="brand">ALLINE <span>360</span></div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="users">Users</button>
+      <button class="tab" data-tab="activity">Activity</button>
+      <button class="tab" data-tab="visitors">Visitors</button>
+      <button class="tab" data-tab="ais">AIS <span id="ais-badge" class="tab-badge hidden">0</span></button>
+      <button class="tab" data-tab="spam">Spam <span id="spam-badge" class="tab-badge hidden">0</span></button>
+      <a class="tab tab-link" href="/advice.html">Alline Advice <span id="advice-badge" class="tab-badge hidden">0</span></a>
+      <a class="tab tab-link" href="/btw.html">btw</a>
+    </nav>
+    <div class="who">
+      <button id="term-open" class="icon-btn" title="SQL console">&#9002;_</button>
+      <span id="who-name"></span><span id="who-role" class="role"></span>
+      <button id="logout" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <!-- ── USERS ─────────────────────────────────────────────── -->
+  <main id="tab-users" class="panel">
+    <input id="search" class="search-full" type="search" placeholder="Search username or name…" autocomplete="off" />
+    <div id="count" class="count"></div>
+    <table class="grid">
+      <thead><tr><th>Username</th><th>Name</th><th>Email</th><th>Created</th><th>Status</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="msg" class="msg"></div>
+  </main>
+
+  <!-- ── ACTIVITY ──────────────────────────────────────────── -->
+  <main id="tab-activity" class="panel hidden">
+    <div class="cards" id="cards"></div>
+    <div class="charts">
+      <div class="chart-card"><div class="chart-title">Messages sent · 30d</div><div id="c-messages" class="chart"></div></div>
+      <div class="chart-card"><div class="chart-title">Active users by date (DAU) · 30d</div><div id="c-dau" class="chart"></div></div>
+      <div class="chart-card"><div class="chart-title">Logins · 30d</div><div id="c-logins" class="chart"></div></div>
+      <div class="chart-card"><div class="chart-title">Bandwidth (message data, KB) · 30d</div><div id="c-bw" class="chart"></div></div>
+      <div class="chart-card"><div class="chart-title">Messages by hour · today</div><div id="c-hours" class="chart"></div></div>
+      <div class="chart-card"><div class="chart-title">Server · live</div><div id="c-server" class="chart"></div></div>
+    </div>
+  </main>
+
+  <!-- ── VISITORS ──────────────────────────────────────────── -->
+  <main id="tab-visitors" class="panel hidden">
+    <div class="spam-head">
+      <h1>Who opened the site</h1>
+      <button id="vis-refresh" class="rowbtn">Refresh</button>
+    </div>
+    <div class="cards" id="vis-cards"></div>
+    <div id="vis-note" class="count"></div>
+
+    <h1 style="font-size:15px;margin:22px 0 6px">Blocked right now</h1>
+    <div id="blk-note" class="count"></div>
+    <table class="grid">
+      <thead><tr><th>Code</th><th>Address</th><th>Why</th><th>Account</th><th>Strikes</th><th>Refused</th><th>Ends in</th><th></th></tr></thead>
+      <tbody id="blk-rows"></tbody>
+    </table>
+
+    <h1 style="font-size:15px;margin:22px 0 6px">Recent visits</h1>
+    <table class="grid">
+      <thead><tr><th>When</th><th>Who</th><th>Visited</th><th>Evidence</th></tr></thead>
+      <tbody id="vis-rows"></tbody>
+    </table>
+  </main>
+
+  <!-- ── AIS ───────────────────────────────────────────────── -->
+  <main id="tab-ais" class="panel hidden">
+    <div class="spam-head">
+      <h1>Alline Immune System</h1>
+      <button id="ais-refresh" class="rowbtn">Refresh</button>
+    </div>
+    <div class="cards" id="ais-cards"></div>
+    <div id="ais-note" class="count"></div>
+
+    <h1 style="font-size:15px;margin:22px 0 6px">Immune response</h1>
+    <div class="cards" id="imm-cards"></div>
+    <div id="imm-withheld" class="count"></div>
+    <div style="display:flex;gap:8px;align-items:center;margin:12px 0 4px;flex-wrap:wrap">
+      <input id="imm-code" placeholder="AIS-XXXXXX" maxlength="10" autocomplete="off" spellcheck="false"
+        style="font:600 14px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;padding:8px 10px;border-radius:9px;border:1px solid var(--line,#333);background:transparent;color:inherit;width:150px;text-transform:uppercase">
+      <button id="imm-find" class="rowbtn">Why was this blocked?</button>
+      <span id="imm-find-msg" class="count" style="margin:0"></span>
+    </div>
+    <div id="imm-result" class="card hidden" style="margin:8px 0 4px;text-align:left;padding:14px 16px"></div>
+
+    <h1 style="font-size:15px;margin:22px 0 6px">Recent kills</h1>
+    <table class="grid">
+      <thead><tr><th>When</th><th>Code</th><th>Rule</th><th>Account</th><th>Why</th></tr></thead>
+      <tbody id="imm-rows"></tbody>
+    </table>
+
+    <h1 style="font-size:15px;margin:22px 0 6px">Events</h1>
+    <table class="grid">
+      <thead><tr><th>When</th><th>Severity</th><th>What happened</th><th>Where</th></tr></thead>
+      <tbody id="ais-rows"></tbody>
+    </table>
+  </main>
+
+  <!-- ── SPAM ──────────────────────────────────────────────── -->
+  <main id="tab-spam" class="panel hidden">
+    <div class="spam-head">
+      <h1>Spam detection</h1>
+      <button id="spam-refresh" class="rowbtn">Refresh</button>
+    </div>
+    <div id="spam-note" class="count"></div>
+    <div id="spam-list" class="spam-list"></div>
+  </main>
+
+  <!-- ── MODERATION ACTION SHEET ───────────────────────────── -->
+  <div id="mod-overlay" class="overlay hidden">
+    <div class="modal">
+      <div class="modal-head"><span id="mod-title">Moderate</span><button id="mod-x" class="modal-x" type="button">&times;</button></div>
+      <div id="mod-choose" class="mod-choose">
+        <button class="mod-opt" data-type="mute" type="button"><b>Mute</b><span>Stop them from sending messages</span></button>
+        <button class="mod-opt" data-type="ban" type="button"><b>Ban</b><span>Block the account from the app</span></button>
+        <button class="mod-opt danger" data-type="strict" type="button"><b>Extremely strict ban</b><span>Lifetime · blocks re-registration (email / phone / device)</span></button>
+        <button class="mod-opt danger" data-type="delete" type="button"><b>Delete</b><span>Schedule account deletion</span></button>
+      </div>
+      <form id="mod-form" class="mod-form hidden" autocomplete="off">
+        <label class="fl">Reason<textarea id="mod-reason" rows="2" required placeholder="Why is this action being taken?"></textarea></label>
+        <label class="fl">Proof<input id="mod-proof" type="text" placeholder="Link to evidence / screenshot / note (optional)" /></label>
+        <label class="switch-row">Appealing possibility<input type="checkbox" id="mod-appeal" class="sw" checked /></label>
+        <label class="fl" id="mod-dur-row">Duration
+          <select id="mod-duration">
+            <option value="3600">1 hour</option>
+            <option value="86400" selected>24 hours</option>
+            <option value="604800">7 days</option>
+            <option value="2592000">30 days</option>
+            <option value="0">Permanent</option>
+          </select>
+        </label>
+        <div id="mod-note" class="mod-note hidden"></div>
+        <div class="modal-foot">
+          <button type="button" id="mod-back" class="btn-ghost">Back</button>
+          <button type="submit" id="mod-submit" class="btn-primary">Apply</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── SQL TERMINAL (draggable / minimizable) ────────────── -->
+  <div id="term" class="term hidden">
+    <div class="term-head" id="term-head">
+      <span class="term-dot"></span><span class="term-title">SQL console — read-only</span>
+      <div class="term-actions">
+        <button id="term-min" title="Minimize">&#8211;</button>
+        <button id="term-close" title="Close">&times;</button>
+      </div>
+    </div>
+    <div class="term-body" id="term-body">
+      <div id="term-out" class="term-out"></div>
+      <div class="term-input">
+        <span class="prompt">sql&gt;</span>
+        <input id="term-in" type="text" spellcheck="false" autocomplete="off"
+          placeholder="SELECT * FROM users LIMIT 20" />
+      </div>
+    </div>
+  </div>
+
+  <script src="/echarts.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

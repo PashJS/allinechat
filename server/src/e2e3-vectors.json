@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "protocol": "AllineE2E3",
+  "curve": "P-256",
+  "kdf": "HKDF-SHA256",
+  "aead": "AES-256-GCM",
+  "note": "Given these keys, a conforming implementation must decrypt every A->B message below in order — including the envelope, which sits at n=3 on the same chain — and reproduce the safety number from public keys alone. Ciphertext is not byte-reproducible: IVs are random by design.",
+  "info_strings": {
+    "root": "AllineE2E3 v1 root",
+    "chain": "AllineE2E3 v1 chain"
+  },
+  "alice": {
+    "identitySignPub": "BIJ/qo+eMJYzK7d+Mkynb12OSLjLcd/3VnWaW0m+Z850S9FILmb/saiCsXV3ZJEp4abngG5Ds3MK8Vx5iodciIY=",
+    "identitySignPriv": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgBCU7uljb1sCWFlN3ucMR0jU7lR93lHSpBj/aOLW+gWqhRANCAASCf6qPnjCWMyu3fjJMp29djki4y3Hf91Z1mltJvmfOdEvRSC5m/7GogrF1d2SRKeGm54BuQ7NzCvFceYqHXIiG",
+    "identityDhPub": "BIIPdyG5Q24b0Z/0viYQD9UGwzpaD9rWq8ANUfLdSH7hvcFrwPXOw3qjEz73zUIEXVmzTUapkD0gcS4/64i2UbQ=",
+    "identityDhPriv": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgzYD3EKGrgN3PPbwOr4ZI60oJV7E7C4RJvL6mmSL4cPihRANCAASCD3chuUNuG9Gf9L4mEA/VBsM6Wg/a1qvADVHy3Uh+4b3Ba8D1zsN6oxM+981CBF1Zs01GqZA9IHEuP+uItlG0"
+  },
+  "bob": {
+    "identitySignPub": "BGUJV9GBZw7AdmL68LC6A1fm+bJOTCZVT214BByTfnbb/4II6bTlsCB+T5NhyJpFxDiEdxCMIQ5+BT/Dde7EBuM=",
+    "identitySignPriv": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgA5CP9EaaLXSPlfbiks144/uM0GVQRv7WJHTBQHGNr2OhRANCAARlCVfRgWcOwHZi+vCwugNX5vmyTkwmVU9teAQck3522/+CCOm05bAgfk+TYciaRcQ4hHcQjCEOfgU/w3XuxAbj",
+    "identityDhPub": "BGs1u8aGK5WdOhvpR8AXxADENjLr0fFxiG3lbhRYlBSD6yJPB+FCVg5elNpfgTnTyGC7OhjCoArakBMUrGgFNc8=",
+    "identityDhPriv": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgeDDbDuMO6I13DMNteoEY0knb8xD+dKXSoYUh8NkBJMyhRANCAARrNbvGhiuVnTob6UfAF8QAxDYy69HxcYht5W4UWJQUg+siTwfhQlYOXpTaX4E508hguzoYwqAK2pATFKxoBTXP",
+    "signedPreKeyPub": "BEnPrQg7ZMBT4AF6Rglp5jzeaaPxr1HhvUosRNknOECdt3YZLwfW1KbjhH4g72/4C4mxdCNoRumjr5WJVARCwGc=",
+    "signedPreKeyPriv": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgllLYN1aIlJuXhIOG4icJ/UXHhA/I/nq7nxBAXVAzKcehRANCAARJz60IO2TAU+ABekYJaeY83mmj8a9R4b1KLETZJzhAnbd2GS8H1tSm44R+IO9v+AuJsXQjaEbpo6+ViVQEQsBn",
+    "signedPreKeySig": "wfe38VfWg63qSIujoxBe2+6pBKxj/5m4KD/7n1NbBA3OyEqOxMcOb6+DrsWSUedA0u+lzoNE4Lv74KM6qCzgyg==",
+    "oneTimePreKeyId": "opk-vector-1",
+    "oneTimePreKeyPub": "BK1bOYNgIhjEY4Oej4tQBo6b13vVSRwETK3rpFcOZHL/i+ROoZNrnNeRM0c67kdUGMGISa7YETXV+PkooFRGRsk=",
+    "oneTimePreKeyPriv": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgnqPq8JZlAkBbE47MkESQO23fmqGbFiRRjoguIOeDVSShRANCAAStWzmDYCIYxGODno+LUAaOm9d71UkcBEyt66RXDmRy/4vkTqGTa5zXkTNHOu5HVBjBiEmu2BE11fj5KKBURkbJ"
+  },
+  "envelope": {
+    "from": "alice-device-1",
+    "to": "bob-device-1",
+    "plaintext": "sealed in a multi-device envelope",
+    "wire": "[E2E3]eyJ2IjoxLCJmcm9tIjoiYWxpY2UtZGV2aWNlLTEiLCJ0byI6eyJib2ItZGV2aWNlLTEiOnsiaCI6eyJkaCI6IkJENlVLeHFCbzRqQ2hZUkZicldneTFyU2Z1NE9qeFVhdmpWa21TakNQM2VoZ0RiVGtLYnZSbStDYjJBdGFWVlQvaW5nRVAwc0Jxa0pXbU9FL0wvanFtaz0iLCJwbiI6MCwibiI6M30sImsiOiJVQkdqNzhGL1NoWFBOWkwrSzQ3VUxIYktSNkJkcWNVcE9OM2hnYkl1NE1jVmxMaDBPTWVIbGFDN2oxOERWQjlwczgycCtKSzZ5L0RITm9LVCIsImkiOiJOcVpyTmNCZDU2N1FwQ1N4In19fQ==|3yO2mVAx04sO/3KOKh1T1yP6r7RqTosWsBHx29XN20DAl0sqyvMr+wupSsLrRIV0ew==|gDHIWe6oyzxZTykv",
+    "note": "Decrypt after the three A->B messages, on the same session. Unpadded (no \"p\" in meta): body AAD \"AllineE2E3 body|\" + from."
+  },
+  "paddedEnvelope": {
+    "from": "alice-device-1",
+    "to": "bob-device-1",
+    "plaintext": "padded: Բարեւ — ok ✓",
+    "wire": "[E2E3]eyJ2IjoxLCJmcm9tIjoiYWxpY2UtZGV2aWNlLTEiLCJwIjoxLCJ0byI6eyJib2ItZGV2aWNlLTEiOnsiaCI6eyJkaCI6IkJENlVLeHFCbzRqQ2hZUkZicldneTFyU2Z1NE9qeFVhdmpWa21TakNQM2VoZ0RiVGtLYnZSbStDYjJBdGFWVlQvaW5nRVAwc0Jxa0pXbU9FL0wvanFtaz0iLCJwbiI6MCwibiI6NH0sImsiOiJEdzI3NllCNFBLWXJOV2dQTTlCU2hQK3JyT2F0VFJLMG5tL0hJWHRTdEttWk1td3hOU3J2OXJ3cTRRd3MwaFNYVW5uZGFpY2tTNDJjemFmcyIsImkiOiJITVVqY2JSVGdZSDRpZzNSIn19fQ==|YWOZUQ7lXdRYLI0YmicutujwKKkdpavEoI6vCm0+x/qxKMTFbTygirnG/l055J656OKWHEPu8oRqzzPirqSSPFpRWwa1qrzWIGlNAKMFI/+sXyR0sy5Zva0MiE+fy/FUoWDxrDNeJyBxg73J6j5Dh3DH2HUtsMgTGmildHdYFjwVpHDX1QaUCiRiOiR0y6Ctoiw2CDVU9E1P2Pe4mOGnNsjPGi8KdOVgs0m9dJxMW9uQJvrumQQnYfONCEIouWK8yHwracpaaeCpNcWoAXcXbng8euJUhTCsIflcQQwqwZzhvGGNuPmz+04PWm9F5ogAYBrEjRyZUZkqU4gj2JIGkXsEAw5Gnksl/pAkeQ82GNw=|6zDJPAw2i/NHcy6I",
+    "note": "Decrypt after \"envelope\", on the same session (n=4). meta.p = 1: body AAD is \"AllineE2E3 padded body|\" + from, and the decrypted body is [4-byte BE length][UTF-8 plaintext][zeros] of exactly paddedSize(4 + length) bytes."
+  },
+  "padding": {
+    "rule": "n <= 256 -> 256; n <= 4096 -> next power of two; else Padme: e = floor(log2 n), s = floor(log2 e) + 1, m = 2^(e - s); round n up to a multiple of m. n = 4 + plaintext length. Filler must be zeros.",
+    "sizes": [
+      [
+        1,
+        256
+      ],
+      [
+        4,
+        256
+      ],
+      [
+        255,
+        256
+      ],
+      [
+        256,
+        256
+      ],
+      [
+        257,
+        512
+      ],
+      [
+        300,
+        512
+      ],
+      [
+        512,
+        512
+      ],
+      [
+        513,
+        1024
+      ],
+      [
+        1000,
+        1024
+      ],
+      [
+        2049,
+        4096
+      ],
+      [
+        4096,
+        4096
+      ],
+      [
+        4097,
+        4352
+      ],
+      [
+        5000,
+        5120
+      ],
+      [
+        8191,
+        8192
+      ],
+      [
+        8192,
+        8192
+      ],
+      [
+        8193,
+        8704
+      ],
+      [
+        65537,
+        67584
+      ],
+      [
+        1000000,
+        1015808
+      ]
+    ]
+  },
+  "pq": {
+    "kem": "ML-KEM-768 (FIPS 203)",
+    "info_root": "AllineE2E3 v1 root pq",
+    "note": "Hybrid X3DH: root = HKDF(DH1||DH2||DH3||ML-KEM shared secret, 0^32, info_root). No DH4 in this vector. The prekey signature is ECDSA-P256-SHA256 (raw r||s) by bob.identitySign over \"AllineE2E3 v1 pqkem|\" + id + \"|\" || pub.",
+    "bobPqPreKeyId": "pq-vector-1",
+    "bobPqPreKeySeed": "4acUCyZsZNsDe1VV3TP9vnzW8Ms1qatR3TTKkCG6FS+/uX/RZOqM8kQEsgYbDhZ3x8Pq++9Ix06AqiOv6l4TSg==",
+    "bobPqPreKeyPub": "BwK1MWBgP7MlmZh+wERfm4ChzMyST/Kb57Y9I6RHXmtm7sWMeUVgujofmmUlf0QTwRBE9YyjbDYGUNeDteGmrgasYueG+Ta70Lx7xfbM3buAOtmesXLNUpC1Ysw1YFcY+WND6gVk/ku5dIoDOQdkJCBC57ihdpxfieW0ZwCKeoehpGhBh0KTj5BRTWWKewBoHlDLxio1vYt0BJeaqdsBrTNredal2vOUDwyUTASq3jMJZZG7RdEMl/MxxsVFsviTq0KIBUpF+xSf75pAjTQ/Rkd+dbET+0JGBiI2TWowJfdr05kQuWtLw9aO4ZdQYwFUHPHD0FWjipyaJVVkCgqlL7sKFkWeX2kYUlNMYlI3xBkKa3wgVhmUVFrCR/NT/Kk05SAwqim0Umds6CiD73ALCEdNZ4FYIrNYCGJ0N0ld9iI3PSJONQk0j2uVxTAsoNNccCJegifJDFkQuYMGEWMWV9d3mUemONgfLKS6TWOJm9HEKGm2qJZGoAXFjdWCQit0g6OHAbxRT7mcsmxU91l7OryHpxO5S4eU0yZtvdAJagQWf6mwcTCNv/M1DExvDgR/0LuduHy33NgncRV5+YIAZShAxwoMBzoSmMQ9eayy4ju4v7RNOpgaSJhSV6uy1ES0FUZLPIlG1nkP5Ll+/8CYvZm6CtgubUUi0GO7XhiwTMPMAvEzqmIqPNt9tJKIBSedeXQt6yzBXGRpJ4K0QoMBhrENmvJmBty4lRfFoaeuaFy0qmEbI1eZdTy5k5mflCTAruTDj8Z8Kma+2+aGhkcF9GYYLfIHvUBQJGl1svooSoVuZhApdjQL2Euh91NnUuvJ9QtxRoUvRQi20Js30it87dmympGbXIDLaXIUe7ty+txGRuJS1Ve7MGKzuZKqRjxMdJqyi3eIHtITlGi+vyUA3IZUUtm4PCYGrqmYAlV+n3FsIMicjrw0vdAh5gdVSfOx1JYd8Dwn/odr3Sqtxmta/lqf/5oPZbN5Jwm+U/QbjQWDiOYprsa/v3edl1WAQWuZjJQNwNsLVhiyJQu4/Yw+V2t4r+onF1cKLINwJuImq3tEUXFpcXNM1kpAUGrAsbbJ0GmSPPItQfSvn4CvNRVFDkGlAtGZecVEChl9BPWrkrN0lnI6VbwFxMl3UhkiLhgHJ9Vr1uoNf7NaCWoYqJGCrIMDYcJM68VdHpmbAlVRc1OLRCyBmRwqCaCZgrc/X3xTxpQqknZddiVEglwIwDQfDxOfk7pdZGrCLlGnLoO5KuMuoNCDnahFWQKbFhtwBRS9t4itYATJOwAGsLglOQg43fcIydp3P4XJJHW2B+MAbCZNeztMRCoAaQEaxTI4AVcXL1oxqdBsA2NveGscCRlXNDJSVuZ63SMr+Rxj6tmls1UQDoe1ShdsrFRorCC9EZk1WfgF2ODBCogQo8KMbnQz2+ZLDUayalp68ExBAGMo5NskRvtJaqoptyt6G5UsZ3QWLFJ39ZZBP2x1c7FbOIlfyZhJzXUGF4k5LMOqZ6i5mKiWyWdN1uY+66GQVzVI93xODg8JGtjEBOR3dNxMZm1tUK2KX4MIsLpJt2Tq9ZsISWI=",
+    "bobPqPreKeySig": "ahW8y7KPjjQl+323u/SgcWrKW3W/8XYAReSDPMII+9phn1vElu4TAUEsc05bTh1XKPO4vAzYpRFAogv7NnLzGg==",
+    "messages": [
+      {
+        "plaintext": "post-quantum hello",
+        "header": {
+          "dh": "BJ4tWIcUN62XPDmF870CCpI1EO6iqB3rIb4vgpW3adKeRcPNids4Fi3BTapzCfUb/XmEO0RP88wBQJQ+MU6Ej30=",
+          "pn": 0,
+          "n": 0,
+          "ek": "BCkPwdUXTEH1rkYfL6Vc1VD9FsHXdCJHk7Yd/Uc60014DT49STaQZcE+Pzs2qbW5l+HMI9cgRe6GeTt2rZuAdSY=",
+          "ik": "BIIPdyG5Q24b0Z/0viYQD9UGwzpaD9rWq8ANUfLdSH7hvcFrwPXOw3qjEz73zUIEXVmzTUapkD0gcS4/64i2UbQ=",
+          "kid": "pq-vector-1",
+          "kc": "peJDHqXsbZ/VqZKJdpuflp89FZ/AsnM1QKEUkn5s/bFEGuy9PLGHyuDksmDYsGPDpjfeiALs/RDzJe59w+tk5mo6mEr9i+yPE73xjPrvusJt/My2MrP48TOlE7k0N9S1yzEe39RDbv6nBvdiNcRPavE95SGBzS5qjE44QmTk9XE3tvIeHwgmNgSmZbTG2MxEBwwRdB68SAG2CFhCmn3sidIXUn6+I4+RSwkzFC1Wa+LFtFSn64aR+IEQ/+zK58TPnMmoU6yJaW21fDy1P4z0woBJyVjc66obFZs448Q9r4Dqzxdz4YxOBHVuhBATKpvEFSOrVQdlDjbZdRETtrtW5tka0awAW/JGAxP/+t+n11urWepi1AixjhYGDMA0ABh+KJqvis/tetp5zAI/rrfj/2OrjyTEnLw2oPeL0NmBpw7vl8L+lJurb1BmRai4K0PbW84b7pFPZHfzWfowte/BRSj37HljR2sJ1yaTW8N3hgR3MT1h64fCtUI9nqPokaJRCJom5mNq2+EkL1engqPYyZAi4vC0hTeWmseJwUwgtMXMsOC5iMxfQBShwm43vHYwu/K4Ex6CM/zGwAh2hvBFac3/foyNsmaMa/73h02gcwWmLda6jaPEMTJ7WMhiob91fvlg0r6KqQM1Fjl442/MO8ZZxWWSTuHOJQUBy0lgX/mX4AFKUoGsc5RNJ/xiYgMpwA04tIVvRlE+iQtLRW1mWKZyUpHBcq6SBQrEVXBona6ny+V0UbV/C6YW3Bsmih5DqRfSy7klEdroUexQuaRf5NQedSMDq83LbPqiTGXKW+46aTxq8H3/7fJyHk8AOzzhYAnd0l6DQ0tdO5D0dGUB4nZV3jJenYS4KsNpxBJiVzcaBNSklT43ZJjaxZ9nwMEQXIyow6cRkYe8wYAD01BSja8CrXYaSz85VGvYpyvEs9GuK1VrO6XNjMpOdpQY1UrUICKfYv3+1qTgr304AGyBW7v7GXe0BpLoffvBues25XHeT5SlYJzXUBSoax0BGXFrEv5r7WLYO+g9Rj+AZLjHa5kY/PgyPQvskFpudfHtjqXgn8NtTT6l+lCVbOneZg7w6hnb26OhHE8i/5QB2lLXclzIDBeox8GMdQz1W1w/Zjc5sXNcRlGIkjW4n+QT6/ktFTvoZpQrBkX3gy9BHzn7FbHnz4pYrtWrv0QaEIsS+N1Sxh7pVqRrqGSsllKtorqFPOh9pbWTrMSMiZI25FtFslFVvDUazoyvrXDTbp7qfhx/cI5+FyJYlJT6cOlo/6ahd0TlBKFD21D9l+TfSLd0OaNnSZd1obNP1Kn+otxns4md/wJHT6eLE6XqY7aL62te/PErKedUmg2MGxZLSpLJrsoF11yX5pPXJ9sz8mJY0IiM0ucxhYbCw+zAuywDe1SaTS8bltGRCgx/rvHGnFsF4x0S6thY9X7p3TGiYrtCEks="
+        },
+        "ciphertext": "uJsHFcz9I9NzbzQzCZpWbls9ij5JLSibNEeNQbsu4y/2Og==",
+        "iv": "FtaS48YeaHeynZ8e"
+      },
+      {
+        "plaintext": "still hybrid, same chain",
+        "header": {
+          "dh": "BJ4tWIcUN62XPDmF870CCpI1EO6iqB3rIb4vgpW3adKeRcPNids4Fi3BTapzCfUb/XmEO0RP88wBQJQ+MU6Ej30=",
+          "pn": 0,
+          "n": 1
+        },
+        "ciphertext": "qWmf+1dc2l4UsbZN4+kSQ5NHDbcGHms5f/DTrKhuT1LDd7UtU1PfmA==",
+        "iv": "o0UvMEFafIcm4owt"
+      }
+    ]
+  },
+  "safetyNumber": "117326177919787060323150528668",
+  "messages": [
+    {
+      "direction": "A->B",
+      "plaintext": "first message of the session",
+      "header": {
+        "dh": "BD6UKxqBo4jChYRFbrWgy1rSfu4OjxUavjVkmSjCP3ehgDbTkKbvRm+Cb2AtaVVT/ingEP0sBqkJWmOE/L/jqmk=",
+        "pn": 0,
+        "n": 0,
+        "ek": "BCrVG79JvwV4nCwL9UhWVYHzADJcbvpgkie1XLAaSrT4NfJgrDSWmmwT2Fjayjrx3QqryVZqG8LATnAQG7Cta1E=",
+        "ik": "BIIPdyG5Q24b0Z/0viYQD9UGwzpaD9rWq8ANUfLdSH7hvcFrwPXOw3qjEz73zUIEXVmzTUapkD0gcS4/64i2UbQ=",
+        "ok": "opk-vector-1"
+      },
+      "ciphertext": "bjog0wlwBd608uEtg3e9b1SlgzDFO42MfG83L+sa2PuEtsxElQaqWTM0VxM=",
+      "iv": "eAUSFOyhM7ubcI5E"
+    },
+    {
+      "direction": "A->B",
+      "plaintext": "second, same chain",
+      "header": {
+        "dh": "BD6UKxqBo4jChYRFbrWgy1rSfu4OjxUavjVkmSjCP3ehgDbTkKbvRm+Cb2AtaVVT/ingEP0sBqkJWmOE/L/jqmk=",
+        "pn": 0,
+        "n": 1
+      },
+      "ciphertext": "wMYqHMwEh2/Iv94NsfCt+++p5kVYJN/s94oysnE9HxMOUA==",
+      "iv": "KwuWUAqwFj2ix3qx"
+    },
+    {
+      "direction": "A->B",
+      "plaintext": "third, still the same chain",
+      "header": {
+        "dh": "BD6UKxqBo4jChYRFbrWgy1rSfu4OjxUavjVkmSjCP3ehgDbTkKbvRm+Cb2AtaVVT/ingEP0sBqkJWmOE/L/jqmk=",
+        "pn": 0,
+        "n": 2
+      },
+      "ciphertext": "pqXplaCM3k33iF+MuiRVPgHyrJIGXvGU2XG/kCPw3arb4luu9JrezoOcrQ==",
+      "iv": "PNVmL3VRE70/Zn6h"
+    },
+    {
+      "direction": "B->A",
+      "plaintext": "bob replies, rotating the ratchet",
+      "header": {
+        "dh": "BGT0g7CtVf9rmSEfLVZzCDPRXAG4tU00f3kvogQCzA+ikAwmJ9npgHbKPHs1V6TzehynTcZYk4VRaxSMIfTrtMY=",
+        "pn": 0,
+        "n": 0
+      },
+      "ciphertext": "cEOyjC8Ci9kZWsWwo4oLjyaNvXvec/jVx2mScGSB3JYXv5y5P5Rd1J8NrUdm/wqZeQ==",
+      "iv": "6XSP42j5iw1AEt6t"
+    }
+  ],
+  "forgedIdentity": {
+    "senderUsername": "alice",
+    "from": "A",
+    "recipientDeviceId": "B",
+    "wire": "[E2E3]eyJ2IjoxLCJmcm9tIjoiQSIsInRvIjp7IkIiOnsiaCI6eyJkaCI6IkJHYXRtUE1BT1lLL2tEQnRGVFA1T1dPU09ZejhrNElWTERCRDVGTnBZcVhJWUt4SHkyenV6di96M0xqK3B6RElRTjZ5N1JLRmljTHN0MXltaTNQVUkwND0iLCJwbiI6MCwibiI6MCwiZWsiOiJCT045ZVZOdzBnWEcrcXZMVHoyTnhMalM1bG50WGZ4Z1lJMHprTG94Zldzc2lOcm1hbUpENHZ2ODRScE8zcHk0S0o3UEdsTS96aFR6RVJlaGsxKy9wNms9IiwiaWsiOiJCSkgrSmtJSElKYkJQY2VNdWhQQU5zQ2M0dEoyY0Y5NzhVRjBDck5YZkQwSk5XbUNwbzUvZEhwVGJPcFR1MGxWbkdPZ1FJZ3ArNmZWK3F5UnB3aFBXNU09In0sImsiOiJCekFBRzhxb25nQXJ2ZG1SWGNaUjhHOXhOMnFOWnpLMml3MlIrTU51ZUdnYzJBTjFWZWRmNVVLMkswenVxYld6U3lKM2lRMDRnUkJic05HWCIsImkiOiJXbkh6dHBuOXRUaDduVDBkIn19fQ==|G2gGX8N7qmHiFKBPBuBKoIAYz/XqGfwQFMk=|+nKFjDdtNS3W2MGC",
+    "expectedIdentityDh": "BIIPdyG5Q24b0Z/0viYQD9UGwzpaD9rWq8ANUfLdSH7hvcFrwPXOw3qjEz73zUIEXVmzTUapkD0gcS4/64i2UbQ=",
+    "actualIdentityDh": "BJH+JkIHIJbBPceMuhPANsCc4tJ2cF978UF0CrNXfD0JNWmCpo5/dHpTbOpTu0lVnGOgQIgp+6fV+qyRpwhPW5M=",
+    "plaintextIfWronglyAccepted": "I am Alice",
+    "expect": "refuse",
+    "note": "Mallory handshakes to Bob with his own identity but labels the envelope alice/A. The ciphertext is entirely valid, so an implementation without a sender-identity check decrypts it to plaintextIfWronglyAccepted and promotes the forged session. Decrypting this envelope as alice/A with expectedIdentityDh in hand MUST fail, with no one-time prekey consumed and no session stored. Given no expected identity at all, it must fail with a DISTINCT, retryable error (E2E3_IDENTITY_UNKNOWN) rather than the mismatch error, so a caller can tell \"sync the key log\" from \"attack\". Uses no one-time prekey, so it is independent of the v1 messages."
+  }
+}

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{A11C0000-0000-4000-8000-000000000020}</ProjectGuid>
+    <RootNamespace>AllineChatWin32</RootNamespace>
+    <TargetName>AllineChat</TargetName>
+    <WindowsTargetPlatformVersion>10.0.26100.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <CharacterSet>Unicode</CharacterSet>
+    <PlatformToolset Condition="'$(PlatformToolset)'==''">$(DefaultPlatformToolset)</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'"><UseDebugLibraries>true</UseDebugLibraries></PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Release'"><UseDebugLibraries>false</UseDebugLibraries><WholeProgramOptimization>true</WholeProgramOptimization></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <IntDir>$(Platform)\$(Configuration)\$(ProjectName)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\core\include;$(ProjectDir)..\core\third_party;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_UNICODE;UNICODE;WIN32_LEAN_AND_MEAN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <WarningLevel>Level3</WarningLevel>
+      <ConformanceMode>true</ConformanceMode>
+      <!-- Release: statically link the C/C++ runtime so the exe runs on any PC
+           with NO Visual C++ Redistributable install required. Must match the
+           setting on AllineCore.vcxproj or the linker rejects the mismatch. -->
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreaded</RuntimeLibrary>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="webrtc_mr.cpp" />
+    <ClCompile Include="lk.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="webrtc_mr.h" />
+    <ClInclude Include="lk.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="assets\pattern.png" />
+    <None Include="assets\logo.png" />
+    <None Include="assets\alline.png" />
+    <None Include="assets\alline.svg" />
+    <None Include="assets\san_francisco.ttf" />
+    <None Include="assets\sf_rounded.ttf" />
+    <None Include="assets\sounds\notification_1.wav" />
+    <None Include="assets\sounds\notification_2.wav" />
+    <None Include="assets\sounds\notification_3.wav" />
+    <None Include="assets\sounds\ringtone.wav" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\core\AllineCore.vcxproj">
+      <Project>{A11C0000-0000-4000-8000-000000000001}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <!-- Ship the login screen's images next to the exe. -->
+  <Target Name="CopyAllineAssets" AfterTargets="Build">
+    <Copy SourceFiles="$(ProjectDir)assets\pattern.png;$(ProjectDir)assets\logo.png;$(ProjectDir)assets\alline.png;$(ProjectDir)assets\alline.svg;$(ProjectDir)assets\san_francisco.ttf;$(ProjectDir)assets\sf_rounded.ttf"
+          DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <!-- Ship the native LiveKit SFU engine (group calls) next to the exe. -->
+  <Target Name="CopyLiveKitDll" AfterTargets="Build">
+    <Copy SourceFiles="$(ProjectDir)third_party\livekit\livekit_ffi.dll"
+          DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <!-- Ship the native WebRTC engine (voice/video media) next to the exe. -->
+  <Target Name="CopyWebrtcDll" AfterTargets="Build">
+    <Copy SourceFiles="$(ProjectDir)..\packages\Microsoft.MixedReality.WebRTC.2.0.2\runtimes\win10-x64\native\mrwebrtc.dll"
+          DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <!-- Ship the notification / ringtone sounds into a sounds\ folder next to the exe. -->
+  <Target Name="CopyAllineSounds" AfterTargets="Build">
+    <Copy SourceFiles="$(ProjectDir)assets\sounds\notification_1.wav;$(ProjectDir)assets\sounds\notification_2.wav;$(ProjectDir)assets\sounds\notification_3.wav;$(ProjectDir)assets\sounds\ringtone.wav"
+          DestinationFolder="$(OutDir)sounds" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

@@ -1,0 +1,1004 @@
+/*
+ * Alline Mini App runtime — component styles.
+ *
+ * This is where "Alline controls the UI" actually lives. A Mini App names a registry
+ * tag; this file decides what that looks like. Developers cannot reach these rules,
+ * cannot add their own, and cannot override them — which is the whole point: an
+ * Alline redesign lands here once and every published Mini App inherits it.
+ *
+ * Tokens mirror the web client (server/public/web/styles.css) so a Mini App and
+ * Alline itself never look like two different products.
+ */
+
+.am-root {
+  /* Accent matches the web client's --accent. */
+  --am-accent: #007aff;
+  --am-accent-rgb: 0, 122, 255;
+  --am-accent-strong: #0062cc;
+  --am-danger: #ff3b30;
+
+  --am-bg: #f2f2f7;
+  --am-surface: #ffffff;
+  --am-surface-alt: #f5f5f8;
+  --am-text: #16151c;
+  --am-text-dim: rgba(22, 21, 28, 0.56);
+  --am-line: rgba(22, 21, 28, 0.09);
+
+  /* One spacing unit. Every gap/size a Mini App asks for is a multiple of this, so
+   * rhythm stays Alline's decision rather than each developer's. */
+  --am-unit: 4px;
+  --am-radius: 16px;
+  --am-radius-sm: 10px;
+  /* Inline, because the sandbox has no network to fetch an icon from. */
+  --am-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z'/%3E%3C/svg%3E");
+
+  --am-font: 'SF Pro Rounded', ui-rounded, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--am-unit) * 2);
+  min-height: 100%;
+  padding: calc(var(--am-unit) * 4);
+  /* Set from the host's safe-area insets, so a Mini App clears system chrome
+   * without knowing anything about the device. */
+  padding-top: calc(var(--am-unit) * 4 + var(--am-inset-top, 0px));
+  padding-bottom: calc(var(--am-unit) * 4 + var(--am-inset-bottom, 0px));
+  font-family: var(--am-font);
+  color: var(--am-text);
+  background: var(--am-bg);
+  -webkit-font-smoothing: antialiased;
+  /* clip, not hidden: `hidden` makes the root a scroll container of its own,
+   * and the footer's sticky bar then sticks to a box that never scrolls. */
+  overflow-x: clip;
+}
+/* Mini Apps are laid out for a phone. In a wide pane (the web client on a
+ * desktop) the content keeps a phone-to-tablet column, centred, instead of
+ * stretching every video and button across the whole window. */
+@media (min-width: 720px) {
+  .am-root { padding-inline: max(calc(var(--am-unit) * 4), calc((100% - 1080px) / 2)); }
+}
+
+/* The host stamps data-theme; it follows Alline's theme, never the OS's — a user
+ * running Alline in dark must not get a light Mini App because their phone says so. */
+.am-root[data-theme='dark'] {
+  --am-bg: #0d0d10;
+  --am-surface: #17171b;
+  --am-surface-alt: #1e1e23;
+  --am-text: #f3f2f7;
+  --am-text-dim: rgba(243, 242, 247, 0.55);
+  --am-line: rgba(243, 242, 247, 0.1);
+}
+
+.am-root *,
+.am-root *::before,
+.am-root *::after { box-sizing: border-box; }
+
+.am-root :focus-visible {
+  outline: 2px solid var(--am-accent);
+  outline-offset: 2px;
+}
+
+/* ── Text ─────────────────────────────────────────────────────────────────── */
+
+.am-text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+  white-space: pre-wrap;   /* honour the developer's newlines … */
+  overflow-wrap: anywhere; /* … but never let a long string break the layout */
+}
+.am-text[data-style='title']   { font-size: 28px; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
+.am-text[data-style='heading'] { font-size: 20px; font-weight: 700; line-height: 1.3; }
+.am-text[data-style='caption'] { font-size: 13px; color: var(--am-text-dim); }
+.am-text[data-align='center']  { text-align: center; }
+.am-text[data-align='end']     { text-align: right; }
+.am-muted { color: var(--am-text-dim); }
+
+/* A section header that follows the scroll: pinned while its section is in view,
+ * then pushed off by the next one.
+ *
+ * It OVERLAYS the content — no opaque backing. A soft veil fades whatever scrolls
+ * beneath it, tailing off below the text, so the header reads as floating over the
+ * page rather than sitting in a box cut out of it. */
+.am-following {
+  position: sticky;
+  top: var(--am-inset-top, 0px);
+  z-index: 5;
+  padding-block: calc(var(--am-unit) * 1.5) calc(var(--am-unit) * 4);
+}
+/* Headers only. A pinned caption with a veil behind it just looks like a smudge. */
+.am-following[data-style='title'],
+.am-following[data-style='heading'] {
+  background: linear-gradient(
+    to bottom,
+    var(--am-bg) 0%,
+    color-mix(in srgb, var(--am-bg) 72%, transparent) 55%,
+    transparent 100%
+  );
+}
+
+/* ── Button ───────────────────────────────────────────────────────────────── */
+
+.am-button {
+  position: relative;
+  appearance: none;
+  border: 0;
+  min-height: 48px;
+  padding: 0 calc(var(--am-unit) * 5);
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--am-accent);
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.16s ease, opacity 0.16s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.am-button-icon { width: 18px; height: 18px; flex-shrink: 0; }
+.am-button[data-size='small'] { min-height: 36px; padding: 0 calc(var(--am-unit) * 3.5); font-size: 14px; gap: 6px; }
+.am-button[data-size='small'] .am-button-icon { width: 15px; height: 15px; }
+.am-button[data-size='small'].am-loading::after { width: 14px; height: 14px; }
+.am-button:hover:not(:disabled) { background: var(--am-accent-strong); }
+.am-button:active:not(:disabled) { transform: scale(0.97); }
+.am-button:disabled { opacity: 0.45; cursor: default; }
+
+.am-button[data-style='secondary'] {
+  color: var(--am-text);
+  background: var(--am-surface);
+  box-shadow: inset 0 0 0 1px var(--am-line);
+}
+.am-button[data-style='secondary']:hover:not(:disabled) { background: var(--am-surface-alt); }
+.am-button[data-style='destructive'] { background: var(--am-danger); }
+/* Plain: a quiet text action under content (Like, Reply) — no fill until hovered. */
+.am-button[data-style='plain'] { color: var(--am-text-dim); background: transparent; }
+.am-button[data-style='plain']:hover:not(:disabled) { color: var(--am-text); background: var(--am-surface-alt); }
+.am-button[data-style='plain'] { min-height: 36px; padding: 0 12px; font-size: 14px; gap: 7px; }
+.am-button[data-style='plain'] .am-button-icon { width: 19px; height: 19px; }
+.am-button[data-style='plain'][data-size='small'] { min-height: 30px; padding: 0 10px; font-size: 13px; gap: 6px; }
+.am-button[data-style='plain'][data-size='small'] .am-button-icon { width: 15px; height: 15px; }
+
+/* A filled heart is a like: it is red in every button, and it pops when it
+   lands (setIcon adds .am-pop and a ring for one beat). */
+.am-button-icon[data-icon='heart-fill'] { color: #ff2d55; }
+.am-button-icon.am-pop { animation: am-like-pop 460ms cubic-bezier(0.2, 0.9, 0.3, 1.35); }
+@keyframes am-like-pop {
+  0% { transform: scale(0.35); }
+  45% { transform: scale(1.35); }
+  70% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+.am-burst {
+  position: absolute; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px;
+  border-radius: 50%; pointer-events: none;
+  border: 2px solid #ff2d55;
+  animation: am-like-burst 520ms ease-out forwards;
+}
+@keyframes am-like-burst {
+  0% { transform: scale(0.3); opacity: 0.9; }
+  100% { transform: scale(1.6); opacity: 0; border-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .am-button-icon.am-pop { animation: none; }
+  .am-burst { display: none; }
+}
+.am-button[data-style='plain'].am-loading::after { border-color: var(--am-line); border-top-color: var(--am-text); }
+
+/* Loading hides the label rather than replacing it, so the button keeps its width
+ * and the row does not jump while an action is in flight. */
+.am-button.am-loading { color: transparent; }
+.am-button.am-loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: am-spin 0.7s linear infinite;
+}
+.am-button[data-style='secondary'].am-loading::after {
+  border-color: var(--am-line);
+  border-top-color: var(--am-text);
+}
+@keyframes am-spin { to { transform: rotate(360deg); } }
+
+/* ── Field ────────────────────────────────────────────────────────────────── */
+
+.am-field { display: flex; flex-direction: column; gap: calc(var(--am-unit) * 1.5); }
+.am-field[data-shape='pill'] .am-field-input { border-radius: 999px; padding-inline: 18px; }
+.am-field-label { font-size: 13px; font-weight: 600; color: var(--am-text-dim); padding-inline-start: calc(var(--am-unit) * 2); }
+.am-field-input {
+  width: 100%;
+  min-height: 48px;
+  padding: calc(var(--am-unit) * 3) calc(var(--am-unit) * 4);
+  border: 0;
+  border-radius: var(--am-radius);
+  font-family: inherit;
+  font-size: 16px; /* 16px or iOS zooms the WebView on focus */
+  color: var(--am-text);
+  background: var(--am-surface);
+  box-shadow: inset 0 0 0 1px var(--am-line);
+  transition: box-shadow 0.16s ease;
+}
+textarea.am-field-input { min-height: 96px; resize: vertical; line-height: 1.45; }
+.am-field-input::placeholder { color: var(--am-text-dim); }
+.am-field-input:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--am-accent), 0 0 0 3px rgba(var(--am-accent-rgb), 0.16);
+}
+.am-field-input:disabled { opacity: 0.55; }
+
+/* ── Image ────────────────────────────────────────────────────────────────── */
+
+.am-image { display: block; max-width: 100%; background: var(--am-surface-alt); }
+.am-image[data-shape='rounded'] { border-radius: var(--am-radius); }
+.am-image[data-shape='circle']  { border-radius: 50%; aspect-ratio: 1; }
+.am-image[data-fit='cover']     { object-fit: cover; }
+.am-image[data-fit='contain']   { object-fit: contain; }
+.am-image:not([src]) { visibility: hidden; }
+/* size: a fixed square (list rows, a detail page's cover). */
+.am-image[data-size='small']  { width: 48px; height: 48px; flex: none; object-fit: cover; }
+.am-image[data-size='medium'] { width: 72px; height: 72px; flex: none; object-fit: cover; }
+.am-image[data-size='large']  { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.am-image[data-size]:not([src]) { visibility: visible; }
+
+/* ── Dropdown ─────────────────────────────────────────────────────────────── */
+
+.am-dropdown { position: relative; }
+
+.am-dd-button {
+  appearance: none;
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--am-unit) * 2);
+  padding: 0 calc(var(--am-unit) * 4);
+  border: 0;
+  border-radius: var(--am-radius);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--am-text);
+  background: var(--am-surface);
+  box-shadow: inset 0 0 0 1px var(--am-line);
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+.am-dd-button:hover { box-shadow: inset 0 0 0 1px rgba(var(--am-accent-rgb), 0.45); }
+.am-dd-button[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 1.5px rgba(var(--am-accent-rgb), 0.75);
+}
+.am-dd-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.am-dd-label.am-placeholder { color: var(--am-text-dim); font-weight: 500; }
+.am-dd-chev { flex: 0 0 auto; line-height: 0; }
+.am-dd-chev svg { width: 14px; height: 14px; fill: var(--am-text-dim); transition: transform 0.2s ease; }
+.am-dd-button[aria-expanded="true"] .am-dd-chev svg { transform: rotate(180deg); }
+
+.am-dd-menu {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + var(--am-unit) * 1.5);
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: calc(var(--am-unit) * 1.5);
+  border-radius: var(--am-radius);
+  background: var(--am-surface);
+  /* Hairline only. Mini Apps carry no drop shadows: the menu is separated by
+     its edge and its surface colour, not by a cast shadow. */
+  box-shadow: inset 0 0 0 1px var(--am-line);
+  /* Collapsed state. The menu animates from the edge it is anchored to, so it
+     reads as unfolding out of the control rather than fading in over it. */
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+  transform-origin: top center;
+  transition: opacity 0.14s ease, transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.am-dd-menu.am-open { opacity: 1; transform: none; }
+
+.am-dd-item {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 calc(var(--am-unit) * 3);
+  border: 0;
+  border-radius: var(--am-radius-sm);
+  font-family: inherit;
+  font-size: 15.5px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--am-text);
+  background: transparent;
+  cursor: pointer;
+  /* Each item arrives a beat after the one above it. --am-dd-i is set per item
+     by the renderer, so the stagger survives an options rebuild. */
+  opacity: 0;
+  transform: translateY(-4px);
+}
+.am-dd-menu.am-open .am-dd-item {
+  animation: am-dd-in 0.2s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  animation-delay: calc(var(--am-dd-i, 0) * 22ms);
+}
+.am-dd-item:hover { background: var(--am-surface-alt); }
+.am-dd-item.am-sel { color: var(--am-accent); }
+.am-dd-item.am-sel::after {
+  content: "";
+  margin-left: auto;
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  /* Tick, as a mask so it inherits the accent colour. */
+  -webkit-mask: var(--am-tick) center / contain no-repeat;
+  mask: var(--am-tick) center / contain no-repeat;
+}
+@keyframes am-dd-in {
+  to { opacity: 1; transform: none; }
+}
+
+/* Someone who asked for less motion gets the menu, not the choreography. */
+@media (prefers-reduced-motion: reduce) {
+  .am-dd-menu { transition: opacity 0.01s; transform: none; }
+  .am-dd-menu.am-open .am-dd-item { animation: none; opacity: 1; transform: none; }
+  .am-dd-chev svg { transition: none; }
+}
+
+/* ── Card / List ──────────────────────────────────────────────────────────── */
+
+.am-card {
+  padding: calc(var(--am-unit) * 4);
+  border-radius: var(--am-radius);
+  background: var(--am-surface);
+}
+.am-card-title { margin: 0 0 calc(var(--am-unit) * 3); font-size: 17px; font-weight: 700; }
+.am-card-body { display: flex; flex-direction: column; gap: calc(var(--am-unit) * 2); }
+
+.am-list {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--am-radius);
+  background: var(--am-surface);
+  overflow: hidden;
+}
+.am-list > * { padding: calc(var(--am-unit) * 3) calc(var(--am-unit) * 4); }
+.am-list > * + * { border-top: 1px solid var(--am-line); }
+
+/* ── Layout ───────────────────────────────────────────────────────────────── */
+
+.am-row, .am-column { display: flex; min-width: 0; }
+.am-row { flex-direction: row; }
+.am-column { flex-direction: column; }
+.am-row.am-wrap { flex-wrap: wrap; }
+/* A text field in a row takes the room its neighbours leave (a field + Send). */
+.am-row > .am-field { flex: 1 1 auto; min-width: 0; }
+/* A column in a row takes the spare width, as on Android (MiniAppRender
+   RenderRowChildren) — so text beside a cover wraps at the row's width instead
+   of the row's other children squeezing it. A column holding just an avatar or
+   an icon keeps its own width, again as on Android. */
+.am-row > .am-column { flex: 1 1 0; min-width: 0; }
+.am-row > .am-column:has(> .am-avatar:only-child),
+.am-row > .am-column:has(> .am-icon:only-child),
+.am-row > .am-column.am-rail { flex: none; }
+.am-column.am-narrow { width: 100%; max-width: 560px; margin-inline: auto; }
+.am-column.am-line { margin-inline-start: 11px; padding-inline-start: 13px; border-inline-start: 2px solid var(--am-line); }
+/* Rail: stretches to its row's height and draws a line down from under its
+   content (an avatar): the thread line joining a comment to its replies. */
+.am-column.am-rail { align-self: stretch; }
+.am-column.am-rail::after {
+  content: ''; flex: 1 1 auto; width: 2px; min-height: 8px; margin-top: 6px;
+  border-radius: 1px; background: var(--am-line); align-self: center;
+}
+/* Branch: the rail's line continues into each child's picture with a curve,
+   and runs on to the next child — ending at the last child's picture, not at
+   the bottom of the thread. Geometry assumes a small (24px) avatar on the
+   left of each child, sitting 12px right of a 24px column under the rail. */
+.am-column.am-branch > * { position: relative; }
+.am-column.am-branch > *::before {
+  content: ''; position: absolute; pointer-events: none;
+  left: -25px; top: -12px; width: 19px; height: 24px;
+  border-left: 2px solid var(--am-line); border-bottom: 2px solid var(--am-line);
+  border-bottom-left-radius: 11px;
+}
+.am-column.am-branch > *:first-child::before { top: -4px; height: 16px; }
+.am-column.am-branch > *:not(:last-child)::after {
+  content: ''; position: absolute; pointer-events: none;
+  left: -25px; top: 12px; bottom: 0; border-left: 2px solid var(--am-line);
+}
+
+/* ── Grid ─────────────────────────────────────────────────────────────────
+   Up to --am-cols equal columns; a tile never gets narrower than 168px, so a
+   phone shows fewer columns instead of unusable ones. */
+.am-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(168px, calc((100% - (var(--am-cols) - 1) * 12px) / var(--am-cols))), 1fr));
+  align-items: start;
+  min-width: 0;
+}
+.am-grid > * { min-width: 0; }
+
+/* ── Chips ────────────────────────────────────────────────────────────────── */
+.am-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-block: 2px;
+  min-width: 0;
+}
+.am-chips::-webkit-scrollbar { display: none; }
+.am-chip {
+  flex: none;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--am-text);
+  background: var(--am-surface-alt);
+  box-shadow: inset 0 0 0 1px var(--am-line);
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+.am-chip:hover:not(.am-on) { background: var(--am-surface); }
+.am-chip.am-on { color: var(--am-surface); background: var(--am-text); box-shadow: none; }
+
+/* ── Avatar ───────────────────────────────────────────────────────────────── */
+.am-avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: rgba(var(--am-accent-rgb), 0.14);
+  color: var(--am-accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+.am-avatar[data-size='small'] { width: 24px; height: 24px; font-size: 10px; }
+.am-avatar[data-size='large'] { width: 56px; height: 56px; font-size: 20px; }
+.am-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.am-avatar[data-initials]::before { content: attr(data-initials); }
+
+/* ── Icon ─────────────────────────────────────────────────────────────────── */
+.am-icon { flex: none; display: inline-grid; place-items: center; color: var(--am-text); }
+.am-icon.am-muted { color: var(--am-text-dim); }
+.am-icon-svg { width: 18px; height: 18px; }
+.am-icon[data-size='small'] .am-icon-svg { width: 12px; height: 12px; }
+.am-icon[data-size='large'] .am-icon-svg { width: 24px; height: 24px; }
+
+.am-row[data-align='start'],    .am-column[data-align='start']    { align-items: flex-start; }
+.am-row[data-align='center'],   .am-column[data-align='center']   { align-items: center; }
+.am-row[data-align='end'],      .am-column[data-align='end']      { align-items: flex-end; }
+.am-row[data-align='stretch'],  .am-column[data-align='stretch']  { align-items: stretch; }
+
+.am-row[data-justify='start'],   .am-column[data-justify='start']   { justify-content: flex-start; }
+.am-row[data-justify='center'],  .am-column[data-justify='center']  { justify-content: center; }
+.am-row[data-justify='end'],     .am-column[data-justify='end']     { justify-content: flex-end; }
+.am-row[data-justify='between'], .am-column[data-justify='between'] { justify-content: space-between; }
+
+.am-spacer { flex: 1 1 auto; }
+
+/* ── Modal ────────────────────────────────────────────────────────────────── */
+
+/* The `hidden` attribute is display:none in the USER-AGENT sheet, which means
+   any author rule that sets `display` silently defeats it. That is what kept
+   the modal on screen after open=false: .am-modal sets display:flex below.
+   Restated here, above every component rule, so hiding always wins. */
+[hidden] { display: none !important; }
+
+.am-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.4);
+  animation: am-fade 0.18s ease;
+}
+.am-modal-sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88%;
+  overflow-y: auto;
+  padding: calc(var(--am-unit) * 3) calc(var(--am-unit) * 5) calc(var(--am-unit) * 6);
+  padding-bottom: calc(var(--am-unit) * 6 + var(--am-inset-bottom, 0px));
+  /* Alline's sheets are round-topped and bottom-anchored on every platform. */
+  border-radius: 28px 28px 0 0;
+  background: var(--am-bg);
+  animation: am-rise 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.am-modal-grip {
+  width: 40px;
+  height: 4px;
+  margin: 0 auto calc(var(--am-unit) * 4);
+  border-radius: 2px;
+  background: var(--am-line);
+}
+.am-modal-title { margin: 0 0 calc(var(--am-unit) * 4); font-size: 20px; font-weight: 800; text-align: center; }
+.am-modal-body { display: flex; flex-direction: column; gap: calc(var(--am-unit) * 2); }
+
+@keyframes am-fade { from { opacity: 0; } }
+@keyframes am-rise { from { transform: translateY(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .am-modal, .am-modal-sheet, .am-button { animation: none; transition: none; }
+}
+
+/* ── Back ─────────────────────────────────────────────────────────────────── */
+
+.am-back {
+  align-self: flex-start;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--am-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23888'%3E%3Cpath d='M10.5 13 5.5 8l5-5 1 1L7.5 8l4 4z'/%3E%3C/svg%3E") no-repeat center / 18px;
+  box-shadow: inset 0 0 0 1px var(--am-line);
+  cursor: pointer;
+}
+
+/* ── Chart ────────────────────────────────────────────────────────────────
+   The eight slots are the reference categorical palette, validated against
+   Alline's own surfaces (#ffffff / #1c1c1e) rather than assumed:
+   light — worst adjacent CVD ΔE 9.1, normal-vision 19.6;
+   dark  — worst adjacent CVD ΔE 8.4, normal-vision 19.3. Both pass.
+
+   Light mode WARNs on contrast for aqua, yellow and magenta (all under 3:1 on
+   white). The relief that rule demands is shipped: the latest value is always
+   direct-labelled and the axis is always present, so no reading of this chart
+   depends on telling the fill apart from the surface. */
+.am-chart {
+  --am-c: #2a78d6;
+  margin: 0;
+  /* Tighter vertically than horizontally. Charts are usually stacked, and the
+     space between two of them is this padding twice plus the column gap — so
+     the vertical value is what decides how far apart they read. */
+  padding: calc(var(--am-unit) * 3) calc(var(--am-unit) * 4);
+  border-radius: var(--am-radius);
+  background: var(--am-surface);
+  box-shadow: inset 0 0 0 1px var(--am-line);
+}
+.am-chart[data-color='blue']    { --am-c: #2a78d6; }
+.am-chart[data-color='orange']  { --am-c: #eb6834; }
+.am-chart[data-color='aqua']    { --am-c: #1baf7a; }
+.am-chart[data-color='yellow']  { --am-c: #eda100; }
+.am-chart[data-color='magenta'] { --am-c: #e87ba4; }
+.am-chart[data-color='green']   { --am-c: #008300; }
+.am-chart[data-color='violet']  { --am-c: #4a3aa7; }
+.am-chart[data-color='red']     { --am-c: #e34948; }
+
+/* Dark is SELECTED, not a flip: the same eight hues re-stepped for the dark
+   surface, and validated as a set against it. */
+.am-root[data-theme='dark'] .am-chart[data-color='blue']    { --am-c: #3987e5; }
+.am-root[data-theme='dark'] .am-chart[data-color='orange']  { --am-c: #d95926; }
+.am-root[data-theme='dark'] .am-chart[data-color='aqua']    { --am-c: #199e70; }
+.am-root[data-theme='dark'] .am-chart[data-color='yellow']  { --am-c: #c98500; }
+.am-root[data-theme='dark'] .am-chart[data-color='magenta'] { --am-c: #d55181; }
+.am-root[data-theme='dark'] .am-chart[data-color='green']   { --am-c: #008300; }
+.am-root[data-theme='dark'] .am-chart[data-color='violet']  { --am-c: #9085e9; }
+.am-root[data-theme='dark'] .am-chart[data-color='red']     { --am-c: #e66767; }
+
+.am-chart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--am-unit) * 3);
+  margin-bottom: calc(var(--am-unit) * 2);
+}
+/* Text never wears the data colour — identity comes from the mark below it. */
+.am-chart-title { font-size: 14px; font-weight: 600; color: var(--am-text-dim); }
+.am-chart-value {
+  margin-left: auto;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--am-text);
+  /* Proportional figures: tabular-nums makes a standalone number look loose. */
+}
+.am-chart-plot { position: relative; height: 120px; }
+.am-chart-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.am-chart-base { stroke: var(--am-line); stroke-width: 1; }
+.am-chart-line {
+  fill: none;
+  stroke: var(--am-c);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* No CSS transition here: the shape is interpolated frame by frame in the
+     renderer, which is the only way to morph a path that gained a point. A
+     transition on `d` would fight that loop and stutter. */
+}
+.am-chart-area { fill: var(--am-c); opacity: 0.1; }
+.am-chart-bar { fill: var(--am-c); }
+.am-chart-dot {
+  fill: var(--am-c);
+  /* 2px surface ring, so the marker stays legible where it crosses the line. */
+  stroke: var(--am-surface);
+  stroke-width: 2;
+}
+.am-chart-hit { fill: transparent; cursor: pointer; }
+
+.am-chart-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: calc(var(--am-unit) * 1.5);
+  font-size: 11px;
+  color: var(--am-text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.am-chart-caption { margin-top: calc(var(--am-unit) * 1.5); font-size: 12px; color: var(--am-text-dim); }
+.am-chart-empty .am-chart-plot::after {
+  content: 'No data yet';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--am-text-dim);
+}
+
+.am-chart-tip {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  transform: translateX(-50%);
+  padding: calc(var(--am-unit) * 1.5) calc(var(--am-unit) * 2.5);
+  border-radius: var(--am-radius-sm);
+  background: var(--am-text);
+  color: var(--am-surface);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Reduced motion is handled in the renderer, which skips the interpolation and
+   paints the final frame — there is no CSS animation left to switch off. */
+
+
+/* ── Video ──────────────────────────────────────────────────────────────── */
+.am-video { display: block; width: 100%; background: #000; overflow: hidden; }
+.am-video[data-shape='rounded'] { border-radius: var(--am-radius); }
+.am-video-el { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: contain; background: #000; }
+.am-video-el:not([src]) { visibility: hidden; }
+/* Thumbnail: a still with a play mark; the whole tile is the button. */
+.am-video { position: relative; }
+.am-video.am-thumb .am-video-el { cursor: pointer; object-fit: cover; }
+.am-video.am-thumb:hover .am-video-el { filter: brightness(0.92); }
+.am-thumb-mark {
+  position: absolute; inset: 0; margin: auto;
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  color: #fff; background: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.am-thumb-ico { width: 18px; height: 18px; margin-left: 2px; }
+
+/* Alline's player controls (player.ts). Over the picture, so always white on a
+   dark scrim, in either theme. */
+.am-video:focus-visible { outline: 2px solid var(--am-accent); outline-offset: 2px; }
+.am-vc { position: absolute; inset: 0; pointer-events: none; color: #fff; transition: opacity 0.2s ease; }
+.am-video.am-idle .am-vc { opacity: 0; }
+.am-video.am-idle { cursor: none; }
+.am-vc-big {
+  position: absolute; inset: 0; margin: auto;
+  width: 64px; height: 64px; border: 0; border-radius: 50%;
+  display: grid; place-items: center;
+  color: #fff; background: rgba(0, 0, 0, 0.5);
+  pointer-events: auto; cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+.am-vc-big .am-vc-ico { width: 26px; height: 26px; }
+.am-vc-big:active { transform: scale(0.92); }
+.am-video.am-playing .am-vc-big { opacity: 0; pointer-events: none; }
+.am-video.am-waiting .am-vc-big { opacity: 0; }
+.am-vc-bar {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; gap: 4px;
+  padding: 22px 10px 8px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0));
+  pointer-events: auto;
+}
+.am-vc-btn {
+  flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%;
+  display: grid; place-items: center;
+  color: #fff; background: transparent; cursor: pointer;
+}
+.am-vc-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.am-vc-btn .am-vc-ico { width: 18px; height: 18px; }
+.am-vc-time { flex: none; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; padding: 0 6px; }
+.am-vc-track {
+  position: relative; flex: 1 1 auto; height: 24px; cursor: pointer; touch-action: none;
+}
+.am-vc-track::before, .am-vc-buf, .am-vc-fill {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px;
+  border-radius: 2px; transform-origin: left center;
+}
+.am-vc-track::before { background: rgba(255, 255, 255, 0.28); }
+.am-vc-buf { background: rgba(255, 255, 255, 0.4); transform: scaleX(0); }
+.am-vc-fill { background: var(--am-accent); transform: scaleX(0); }
+.am-vc-knob {
+  position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+  border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  transform: scale(0); transition: transform 0.12s ease;
+}
+.am-vc-track:hover .am-vc-knob, .am-video.am-scrub .am-vc-knob, .am-vc-track:focus-visible .am-vc-knob { transform: scale(1); }
+.am-video:fullscreen { border-radius: 0; display: flex; align-items: center; background: #000; }
+.am-video:fullscreen .am-video-el { aspect-ratio: auto; height: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .am-vc, .am-vc-big, .am-vc-knob { transition: none; }
+}
+
+/* ── Footer ─────────────────────────────────────────────────────────────────
+   The pages flow in the Mini App's own scroll; the bar is a floating capsule
+   that sticks to the bottom of the view, the same shape as Alline's own tab bar.
+   The blur is a real backdrop-filter where supported; elsewhere the surface is
+   simply a little more opaque. */
+.am-footer {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.am-footer-pages {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.am-footer-page {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--am-unit) * 2);
+}
+.am-footer-bar {
+  position: sticky;
+  /* Equal to the root's bottom padding, so the stuck position and the resting
+   * position at the end of the page are the same pixel — otherwise the bar
+   * jumps a few px as you scroll away from the bottom. */
+  bottom: calc(var(--am-unit) * 4 + var(--am-inset-bottom, 0px));
+  z-index: 5;
+  align-self: center;
+  display: flex;
+  gap: 2px;
+  width: min(100%, 360px);
+  margin-top: calc(var(--am-unit) * 4);
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--am-surface);
+  box-shadow: 0 0 0 1px var(--am-line), 0 6px 24px rgba(0, 0, 0, 0.1);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .am-footer-bar {
+    background: color-mix(in srgb, var(--am-surface) 78%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    backdrop-filter: blur(20px) saturate(1.6);
+  }
+}
+.am-footer-tab {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--am-text-dim);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: color 160ms ease, background 160ms ease, transform 120ms ease;
+}
+.am-footer-tab:hover:not(.am-on) { color: var(--am-text); }
+.am-footer-tab:active { transform: scale(0.95); }
+.am-footer-tab.am-on {
+  color: var(--am-accent);
+  background: rgba(var(--am-accent-rgb), 0.12);
+  font-weight: 700;
+}
+.am-footer-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.am-footer-icon { width: 24px; height: 24px; flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .am-footer-tab { transition: none; }
+  .am-footer-tab:active { transform: none; }
+}
+
+/* ── Empty state ────────────────────────────────────────────────────────────
+   Nothing to show yet, or it failed to load: one calm block, centred. */
+.am-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: calc(var(--am-unit) * 10) calc(var(--am-unit) * 4);
+}
+.am-empty-mark {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  color: var(--am-accent);
+  background: rgba(var(--am-accent-rgb), 0.1);
+}
+.am-empty-icon { width: 28px; height: 28px; }
+.am-empty-loading::after {
+  content: '';
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid rgba(var(--am-accent-rgb), 0.25);
+  border-top-color: var(--am-accent);
+  border-radius: 50%;
+  animation: am-spin 0.7s linear infinite;
+}
+.am-empty-title { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; }
+.am-empty-msg { margin: 0; max-width: 34ch; font-size: 14px; line-height: 1.45; color: var(--am-text-dim); }
+.am-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.am-empty-actions:empty { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .am-empty-loading::after { animation-duration: 2s; }
+}
+
+/* ── Back control ───────────────────────────────────────────────────────────
+   Placement, mark and surface are the developer's; the drawing is Alline's. */
+.am-back { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: inherit; }
+.am-back[data-placement='corner'] { position: fixed; top: 16px; left: 16px; z-index: 20; }
+.am-back[data-style='glass'] {
+  border: 1px solid var(--am-line); border-radius: 999px;
+  background: var(--am-surface); padding: 10px 14px;
+  color: var(--am-text); box-shadow: 0 2px 10px rgba(0,0,0,.08);
+}
+.am-back[data-style='plain'] {
+  border: 0; border-radius: 12px; background: var(--am-surface-alt);
+  padding: 10px 14px; color: var(--am-accent);
+}
+.am-back[data-style='text'] { border: 0; background: none; padding: 6px; color: var(--am-accent); font-weight: 600; }
+/* Icon-only collapses to a circle rather than a stretched pill. */
+.am-back[data-style='glass']:not(:has(.am-back-label:not([hidden]))) { padding: 11px; }
+.am-back-icon { width: 16px; height: 16px; background: currentColor; }
+.am-back[data-icon='chevron'] .am-back-icon {
+  -webkit-mask: var(--am-back-chevron) center/contain no-repeat;
+  mask: var(--am-back-chevron) center/contain no-repeat;
+}
+.am-back:active { transform: scale(.94); }
+.am-back { transition: transform 120ms ease, background 120ms ease; }
+:root { --am-back-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0'/%3E%3C/svg%3E"); }
+
+/* ── Alline Music additions (SDK 0.3.0) ───────────────────────────────────── */
+
+.am-text[data-weight='regular'] { font-weight: 400; }
+.am-text[data-weight='bold'] { font-weight: 700; }
+
+/* Round icon-only buttons (play, send…). */
+.am-button.am-icon-only { padding: 0; min-height: 0; width: 44px; height: 44px; border-radius: 50%; gap: 0; }
+.am-button.am-icon-only .am-button-label { display: none; }
+.am-button.am-icon-only .am-button-icon { width: 24px; height: 24px; }
+.am-button.am-icon-only[data-size='small'] { width: 34px; height: 34px; }
+.am-button.am-icon-only[data-size='small'] .am-button-icon { width: 18px; height: 18px; }
+.am-button.am-icon-only[data-size='large'] { width: 68px; height: 68px; }
+.am-button.am-icon-only[data-size='large'] .am-button-icon { width: 32px; height: 32px; }
+.am-button.am-icon-only[data-style='plain'] { color: var(--am-text); }
+.am-button.am-icon-only:active:not(:disabled) { transform: scale(0.86); }
+.am-button { transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease; }
+.am-button[data-size='large']:not(.am-icon-only) { min-height: 56px; font-size: 18px; }
+@keyframes am-swap { from { transform: scale(0.4) rotate(-40deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.am-button-icon.am-swap { animation: am-swap 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* A row the Mini App taps on is a list item. */
+.am-row.am-pressable { cursor: pointer; border-radius: 12px; transition: background 0.12s ease, transform 0.12s ease; }
+.am-row.am-pressable:hover { background: var(--am-surface-alt); }
+.am-row.am-pressable:active { transform: scale(0.985); }
+
+/* Sheets slide out as well as in. */
+@keyframes am-sink { to { transform: translateY(100%); } }
+@keyframes am-unfade { to { opacity: 0; } }
+.am-modal.am-closing { animation: am-unfade 0.26s ease forwards; }
+.am-modal.am-closing .am-modal-sheet { animation: am-sink 0.26s cubic-bezier(0.4, 0, 1, 1) forwards; }
+/* Full: the whole screen, a chevron to bring it down — a now-playing screen. */
+.am-modal-chev { display: none; }
+.am-modal-sheet[data-size='full'] {
+  position: relative;
+  height: 100%;
+  max-height: 100%;
+  max-width: none;
+  border-radius: 0;
+  padding: calc(var(--am-unit) * 16 + var(--am-inset-top, 0px)) calc(var(--am-unit) * 7) calc(var(--am-unit) * 7 + var(--am-inset-bottom, 0px));
+}
+.am-modal-sheet[data-size='full'] .am-modal-grip { display: none; }
+.am-modal-sheet[data-size='full'] .am-modal-body { max-width: 520px; margin: 0 auto; }
+.am-modal-sheet[data-size='full'] .am-modal-chev {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: calc(var(--am-unit) * 3 + var(--am-inset-top, 0px));
+  left: calc(var(--am-unit) * 4);
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--am-text);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.am-modal-chev svg { width: 20px; height: 20px; }
+.am-modal-chev:active { transform: scale(0.86); }
+.am-modal:has(.am-modal-sheet[data-size='full']) { background: transparent; }
+
+/* Over artwork colours, everything turns white (Apple Music's player). */
+.am-modal-sheet.am-ambient {
+  --am-text: #ffffff;
+  --am-text-dim: rgba(255, 255, 255, 0.62);
+  --am-line: rgba(255, 255, 255, 0.18);
+  --am-surface: rgba(255, 255, 255, 0.12);
+  --am-surface-alt: rgba(255, 255, 255, 0.08);
+  color: var(--am-text);
+}
+
+/* A plain large icon is just the glyph: a player's play / pause. */
+.am-button.am-icon-only[data-size='large'][data-style='plain'] { width: 64px; height: 64px; background: transparent; }
+.am-button.am-icon-only[data-size='large'][data-style='plain'] .am-button-icon { width: 58px; height: 58px; }
+.am-button.am-icon-only[data-style='plain']:hover:not(:disabled) { background: transparent; }
+
+/* AllineMusicProgress: Apple Music's scrubber. */
+.am-mprog { display: flex; flex-direction: column; gap: 6px; padding: 10px 0 0; touch-action: none; user-select: none; }
+.am-mprog-bar { position: relative; height: 5px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--am-text) 22%, transparent); transition: height 0.15s ease; }
+.am-mprog.am-live { cursor: pointer; }
+.am-mprog[data-drag] .am-mprog-bar { height: 9px; }
+.am-mprog-fill { position: absolute; inset: 0; transform-origin: left center; transform: scaleX(0); background: var(--am-text); opacity: 0.82; }
+.am-mprog[data-drag] .am-mprog-fill { opacity: 1; }
+.am-mprog-times { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--am-text-dim); }
+
+/* Ambient: the image's three colours as drifting light behind the sheet. */
+@keyframes am-drift {
+  0%   { background-position: 0% 0%, 100% 30%, 30% 100%, 0 0; }
+  50%  { background-position: 30% 20%, 70% 60%, 60% 80%, 0 0; }
+  100% { background-position: 0% 0%, 100% 30%, 30% 100%, 0 0; }
+}
+.am-modal-sheet.am-ambient {
+  background:
+    radial-gradient(60% 50% at 25% 15%, var(--am-amb1) 0%, transparent 70%),
+    radial-gradient(55% 55% at 85% 45%, var(--am-amb2) 0%, transparent 70%),
+    radial-gradient(60% 50% at 35% 90%, var(--am-amb3) 0%, transparent 70%),
+    linear-gradient(var(--am-amb1), var(--am-amb3));
+  background-size: 160% 160%, 160% 160%, 160% 160%, 100% 100%;
+  animation: am-rise 0.32s cubic-bezier(0.22, 1, 0.36, 1), am-drift 26s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .am-modal-sheet.am-ambient { animation: none; } }

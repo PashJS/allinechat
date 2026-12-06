@@ -1,0 +1,24 @@
+{
+  "name": "alline-miniapps",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Alline Mini App SDK, runtime and toolchain. See ALLINE_DEV_PLAN.md.",
+  "scripts": {
+    "build": "node build.js",
+    "watch": "node build.js --watch",
+    "typecheck": "tsc --noEmit",
+    "smoke": "esbuild tools/smoke.ts --bundle --platform=node --outfile=dist/smoke.cjs --log-level=error && node dist/smoke.cjs",
+    "runapp": "esbuild tools/runapp.ts --bundle --platform=node --outfile=dist/runapp.cjs --log-level=error && node dist/runapp.cjs",
+    "uitest": "esbuild tools/uitest.ts --bundle --platform=node --outfile=dist/uitest.cjs --log-level=error && node dist/uitest.cjs",
+    "codegen": "esbuild tools/codegen-icons.ts --bundle --platform=node --outfile=dist/codegen-icons.cjs --log-level=error && node dist/codegen-icons.cjs && esbuild tools/codegen-kotlin.ts --bundle --platform=node --outfile=dist/codegen-kotlin.cjs --log-level=error && node dist/codegen-kotlin.cjs",
+    "skill": "esbuild tools/codegen-skill.ts --bundle --platform=node --outfile=dist/codegen-skill.cjs --log-level=error && node dist/codegen-skill.cjs",
+    "check": "npm run typecheck && npm run build && npm run codegen && npm run skill && npm run docs && npm run smoke && npm run uitest && npm run runapp dist/examples/calculator.js",
+    "docs": "esbuild tools/codegen-docs.ts --bundle --platform=node --outfile=dist/codegen-docs.cjs --log-level=error && node dist/codegen-docs.cjs"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^30.0.0",
+    "esbuild": "^0.21.5",
+    "jsdom": "^29.1.1",
+    "typescript": "^5.2.2"
+  }
+}

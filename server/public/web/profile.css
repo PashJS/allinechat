@@ -1,0 +1,158 @@
+/* Alline Chat — public profile (u.allinechat.com/<username>) — minimal / light */
+:root {
+  --accent: #007aff;
+  --accent-rgb: 108, 78, 240;
+  /* Was a violet: every gradient below ended in purple regardless of accent. */
+  --accent-2: #0062cc;
+  --ink: #1c1c1e;
+  --muted: #8a8a93;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; min-height: 100%;
+  color: var(--ink);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.hidden { display: none !important; }
+a { color: inherit; text-decoration: none; }
+
+/* ── Late Night Delight backdrop (light) ── */
+.bg-base {
+  position: fixed; inset: 0; z-index: -2;
+  background: radial-gradient(1100px 640px at 50% 0%, #efe9ff 0%, #f6f3fc 45%, #eee9f7 100%);
+}
+.bg-doodle {
+  position: fixed; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, #ffffff, #f2f3f6);
+  opacity: 0.09; pointer-events: none;
+}
+
+/* ── States ── */
+.state { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.spinner {
+  width: 34px; height: 34px;
+  border: 3px solid rgba(var(--accent-rgb), 0.25);
+  border-top-color: var(--accent); border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Centered minimal card ── */
+.center {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 28px 20px;
+}
+.card {
+  background: #fff;
+  border-radius: 28px;
+  padding: 34px 30px 28px;
+  width: 100%; max-width: 372px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(30, 20, 60, 0.13);
+  animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* avatar */
+.av-wrap { display: inline-block; border-radius: 50%; background: #fff; }
+.av-wrap.has-story { background: linear-gradient(135deg, var(--accent), var(--accent-2)); padding: 4px; cursor: pointer; }
+.avatar {
+  width: 116px; height: 116px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 46px; font-weight: 700; overflow: hidden; user-select: none;
+  box-shadow: 0 8px 22px rgba(30, 20, 60, 0.12);
+}
+.av-wrap.has-story .avatar { box-shadow: none; border: 3px solid #fff; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* text */
+.name { font-size: 25px; font-weight: 800; letter-spacing: -0.4px; margin: 16px 0 0; word-break: break-word; }
+.handle { font-size: 15px; color: var(--muted); margin-top: 3px; }
+.bio {
+  font-size: 15px; line-height: 1.55; color: #3a3a42;
+  margin: 14px 0 0; white-space: pre-wrap; word-break: break-word;
+}
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: 14px;
+  font-size: 15px; font-weight: 700; padding: 13px 20px;
+  cursor: pointer; font-family: inherit;
+  transition: transform 0.12s, filter 0.15s, background 0.15s;
+}
+.btn:active { transform: scale(0.97); }
+.btn svg { width: 16px; height: 16px; fill: currentColor; }
+.btn.primary { background: var(--accent); color: #fff; box-shadow: 0 12px 26px rgba(var(--accent-rgb), 0.32); }
+.btn.primary:hover { filter: brightness(0.95); }
+.btn.ghost { background: #f0f0f5; color: #4a4a52; }
+.btn.ghost:hover { background: #e6e6ee; }
+.btn.full { width: 100%; margin-top: 14px; }
+.send { width: 100%; margin-top: 22px; }
+
+/* secondary icon row */
+.mini-actions { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
+.mini {
+  width: 40px; height: 40px;
+  border: 0; border-radius: 50%;
+  background: #f2f1f7; color: #6a6a73;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s, color 0.15s, transform 0.12s;
+}
+.mini:hover { background: #e9e7f3; color: var(--accent); }
+.mini:active { transform: scale(0.94); }
+.mini svg { width: 17px; height: 17px; fill: currentColor; }
+
+.foot { margin-top: 22px; font-size: 13px; color: var(--muted); }
+.foot strong { color: var(--accent); }
+
+/* ── Not found ── */
+.nf-card { max-width: 340px; }
+.nf-ico { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.nf-ico svg { width: 28px; height: 28px; color: #fff; fill: #fff; }
+.nf-card h1 { font-size: 21px; margin: 0 0 6px; }
+.nf-card p { color: var(--muted); margin: 0 0 18px; font-size: 14.5px; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%) translateY(12px);
+  background: rgba(20, 14, 38, 0.95); color: #fff;
+  padding: 11px 20px; border-radius: 13px; font-size: 14px; font-weight: 600;
+  z-index: 720; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── QR modal ── */
+.overlay { position: fixed; inset: 0; z-index: 650; background: rgba(20, 14, 38, 0.5); display: flex; align-items: center; justify-content: center; padding: 24px; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.qr-modal { background: #fff; border-radius: 24px; padding: 26px; text-align: center; width: 100%; max-width: 300px; box-shadow: 0 24px 64px rgba(20, 16, 40, 0.34); }
+.qr-box { width: 200px; height: 200px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; }
+.qr-box img, .qr-box canvas { width: 200px !important; height: 200px !important; }
+.qr-handle { font-size: 16px; font-weight: 800; }
+.qr-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+/* ── Story viewer ── */
+.sv { position: fixed; inset: 0; z-index: 680; background: rgba(10, 8, 18, 0.86); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.sv-window { position: relative; width: min(380px, 94vw); height: min(86vh, 660px); background: #000; border-radius: 18px; overflow: hidden; }
+.sv-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.sv-stage img, .sv-stage video { width: 100%; height: 100%; object-fit: contain; }
+.sv-zone { position: absolute; top: 0; bottom: 0; z-index: 3; cursor: pointer; }
+.sv-prev { left: 0; width: 32%; }
+.sv-next { right: 0; width: 68%; }
+.sv-top { position: absolute; top: 0; left: 0; right: 0; z-index: 4; padding: 10px 12px 26px; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent); }
+.sv-bars { display: flex; gap: 4px; }
+.sv-seg { flex: 1; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.35); overflow: hidden; }
+.sv-seg-fill { width: 0%; height: 100%; background: #fff; }
+.sv-head { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.sv-av { width: 34px; height: 34px; font-size: 14px; }
+.sv-av .avatar, .sv-av.avatar { border: 0; box-shadow: none; }
+.sv-name { color: #fff; font-size: 14px; font-weight: 700; flex: 1; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+.sv-close { border: 0; background: transparent; color: #fff; cursor: pointer; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; padding: 0; }
+.sv-close svg { width: 17px; height: 17px; fill: currentColor; }
+
+/* Alline Glyphs icon slots — see the note in app.css. */
+[data-ico] { display: contents; }

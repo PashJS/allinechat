@@ -1,0 +1,389 @@
+/* ── Media viewer (media-viewer.js) ───────────────────────────────────────
+   Always dark, whatever the theme: photos and video read best on black, and
+   the chrome is white on it. Sits above the app (the old lightbox was 450). */
+.mview {
+  --mview-ink: #fff;
+  --mview-ink-2: rgba(255, 255, 255, 0.62);
+  --mview-btn: rgba(255, 255, 255, 0.12);
+  --mview-btn-hover: rgba(255, 255, 255, 0.22);
+  position: fixed;
+  inset: 0;
+  z-index: 460;
+  background: rgba(6, 6, 10, 0.94);
+  color: var(--mview-ink);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mview.show { opacity: 1; }
+.mview:focus { outline: none; }
+html.mview-active { overflow: hidden; }
+/* The app's menus (the ⋯ menu) open above the viewer while it is up. */
+html.mview-active .ctx-menu { z-index: 470; }
+/* WatchTogether keeps its own overlay above the app; the viewer joins it. */
+html.wt-open .mview { z-index: 490; }
+
+/* ── slides ── */
+.mview-stage { position: absolute; inset: 0; }
+.mview-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 76px 96px 64px;
+  box-sizing: border-box;
+  will-change: transform;
+}
+.mview-media {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #000;
+  transform: scale(0.97);
+  transition: transform 0.25s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.mview.show .mview-media { transform: scale(1); }
+img.mview-media { background: transparent; }
+video.mview-media { outline: none; }
+video.mview-media:focus-visible { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.6); }
+.mview-failed { color: var(--mview-ink-2); font-size: 15px; }
+
+/* ── top bar: sender on the left, ⋯ and X on the right ── */
+.mview-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0));
+}
+.mview-who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.mview-who-av { width: 36px; height: 36px; flex-shrink: 0; }
+.mview-who-av > * {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--mview-ink);
+  font-weight: 600;
+  font-size: 15px;
+}
+.mview-who-text { min-width: 0; }
+.mview-who-name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mview-who-time { font-size: 12.5px; color: var(--mview-ink-2); white-space: nowrap; }
+.mview-count { font-size: 13px; color: var(--mview-ink-2); font-variant-numeric: tabular-nums; }
+.mview-actions { flex: 1; display: flex; justify-content: flex-end; gap: 8px; }
+.mview-btn {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mview-btn);
+  color: var(--mview-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.mview-btn:hover { background: var(--mview-btn-hover); }
+.mview-btn:focus-visible, .mview-nav:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mview-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+/* ── the big chevrons: icons only, a tall hit area ── */
+.mview-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 104px;
+  height: 180px;
+  border: 0;
+  background: transparent;
+  color: var(--mview-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.15s ease;
+}
+.mview-nav:hover { opacity: 1; }
+.mview-nav[hidden] { display: none; }
+.mview-prev { left: 4px; }
+.mview-next { right: 4px; }
+.mview-nav svg {
+  /* The chevron fills about two thirds of its box: 68 px draws a ~44 px glyph. */
+  width: 68px;
+  height: 68px;
+  fill: currentColor;
+  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.55));
+}
+
+/* ── caption ── */
+.mview-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  max-width: min(720px, calc(100vw - 32px));
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.5);
+  font-size: 14.5px;
+  line-height: 1.4;
+  text-align: center;
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.mview-caption[hidden] { display: none; }
+
+/* ── phones and narrow panes ── */
+@media (max-width: 640px) {
+  .mview-slide { padding: 68px 12px 56px; }
+  .mview-nav { width: 60px; height: 130px; }
+  .mview-nav svg { width: 72px; height: 72px; }
+  .mview-prev { left: 0; }
+  .mview-next { right: 0; }
+  .mview-count { display: none; }
+}
+
+body.reduce-motion .mview,
+body.reduce-motion .mview-media { transition: none; }
+
+/* ── chat bubble video: a poster with a play mark; the viewer plays it ── */
+.media-video-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.media-video-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 15px; }
+.media-video-tile .media-video { pointer-events: none; }
+.media-video-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.media-video-play svg { width: 22px; height: 22px; fill: currentColor; margin-left: 3px; }
+
+/* "Show in chat": the message the viewer came from, briefly marked. */
+.msg-row.msg-found { animation: mview-found 1.6s ease; }
+@keyframes mview-found {
+  0%, 30% { background: rgba(var(--accent-rgb), 0.16); }
+  100% { background: transparent; }
+}
+body.reduce-motion .msg-row.msg-found { animation: none; background: rgba(var(--accent-rgb), 0.12); }
+
+/* ── Video player (buildPlayer in media-viewer.js) ─────────────────────── */
+.mvp {
+  position: relative;
+  display: flex;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000;
+  transform: scale(0.97);
+  transition: transform 0.25s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.mview.show .mvp { transform: scale(1); }
+.mvp video.mview-media {
+  max-width: 100%;
+  max-height: calc(100vh - 140px);
+  border-radius: 0;
+  transform: none;
+  transition: none;
+  cursor: pointer;
+}
+.mvp.idle, .mvp.idle video { cursor: none; }
+.mvp.is-full { border-radius: 0; width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mvp.is-full video.mview-media { max-height: 100vh; width: 100%; height: 100%; }
+
+.mvp-btn {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+.mvp-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.mvp-btn:focus-visible, .mvp-bar:focus-visible, .mvp-volume:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mvp-btn svg { width: 20px; height: 20px; fill: currentColor; }
+.mvp-skip svg { width: 22px; height: 22px; }
+
+/* the centre button: shown while paused or ended */
+.mvp-big {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.mvp-big svg { width: 30px; height: 30px; margin-left: 4px; }
+.mvp.ended .mvp-big svg { margin-left: 0; }
+.mvp-big:hover { background: rgba(0, 0, 0, 0.6); transform: scale(1.05); }
+.mvp.playing .mvp-big { opacity: 0; transform: scale(0.9); pointer-events: none; }
+
+/* buffering */
+.mvp-spin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.mvp.loading.playing .mvp-spin { opacity: 1; animation: mvp-spin 0.8s linear infinite; }
+@keyframes mvp-spin { to { transform: rotate(360deg); } }
+
+/* the bottom controls */
+.mvp-ui {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 28px 12px 8px;
+  background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.62));
+  transition: opacity 0.25s ease;
+}
+.mvp.idle .mvp-ui { opacity: 0; pointer-events: none; }
+.mvp-row { display: flex; align-items: center; gap: 4px; }
+.mvp-gap { flex: 1; }
+.mvp-time {
+  margin-left: 8px;
+  color: #fff;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0.92;
+}
+.mvp-speed { width: auto; min-width: 44px; padding: 0 8px; border-radius: 19px; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* progress: a slim line that thickens under the pointer */
+.mvp-bar {
+  position: relative;
+  height: 18px;
+  margin: 0 6px 2px;
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+}
+.mvp-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+  transition: height 0.15s ease, margin-top 0.15s ease;
+}
+.mvp-bar:hover .mvp-track, .mvp.scrubbing .mvp-track, .mvp-bar:focus-visible .mvp-track { height: 6px; margin-top: -3px; }
+.mvp-buf, .mvp-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+.mvp-buf { background: rgba(255, 255, 255, 0.36); }
+.mvp-fill { background: var(--accent); }
+.mvp-knob {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  transform: scale(0);
+  transition: transform 0.15s ease;
+  pointer-events: none;
+}
+.mvp-bar:hover .mvp-knob, .mvp.scrubbing .mvp-knob, .mvp-bar:focus-visible .mvp-knob { transform: scale(1); }
+.mvp-tip {
+  position: absolute;
+  bottom: 22px;
+  left: 0;
+  transform: translateX(-50%);
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+.mvp-bar:hover .mvp-tip, .mvp.scrubbing .mvp-tip { opacity: 1; }
+
+/* volume: the slider opens beside the speaker on hover or focus */
+.mvp-vol { display: flex; align-items: center; }
+.mvp-volume {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0;
+  height: 4px;
+  margin: 0;
+  border-radius: 2px;
+  background: linear-gradient(to right, #fff var(--v, 100%), rgba(255, 255, 255, 0.28) var(--v, 100%));
+  opacity: 0;
+  cursor: pointer;
+  transition: width 0.2s ease, opacity 0.2s ease, margin 0.2s ease;
+}
+.mvp-vol:hover .mvp-volume, .mvp-volume:focus-visible { width: 72px; opacity: 1; margin: 0 8px 0 2px; }
+.mvp-volume::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 0; }
+.mvp-volume::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 0; }
+
+@media (max-width: 640px) {
+  .mvp-speed, .mvp-vol .mvp-volume { display: none; }
+  .mvp-btn { width: 34px; height: 34px; }
+}
+body.reduce-motion .mvp, body.reduce-motion .mvp-ui, body.reduce-motion .mvp-big { transition: none; }

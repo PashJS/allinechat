@@ -1,0 +1,196 @@
+/* Alline Developer — design tokens.
+
+   Loaded first, and the only place a colour, size or duration is written down.
+   Every other stylesheet consumes these names.
+
+   Light is the default. Dark is the same ladder stepped for a dark surface, not
+   an inversion, and applies when the person picks it from the theme switch.
+
+   One accent: Alline blue. Status colours (ok / pending / danger) carry state
+   only and always travel with a word or an icon, never colour alone. */
+
+:root {
+  color-scheme: light;
+
+  /* ── Type ─────────────────────────────────────────────────────────── */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-base: 15px;
+  --fs-lg: 17px;
+  --fs-xl: 20px;
+  --fs-2xl: 24px;
+  --fs-3xl: 30px;
+  --fs-display: clamp(36px, 5.4vw, 56px);
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  --lh-tight: 1.2;
+  --lh-snug: 1.4;
+  --lh-body: 1.6;
+  --track-tight: -0.02em;
+  --track-caps: 0.06em;
+
+  /* ── Space — a 4px ramp ──────────────────────────────────────────── */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px;
+
+  /* ── Radius — generous, Apple-style. Cards 28, sheets 36, controls are
+     capsules. Nested shapes step down one rung so corners stay concentric. */
+  --r-xs: 8px; --r-sm: 12px; --r-md: 16px; --r-lg: 28px; --r-xl: 36px; --r-pill: 999px;
+
+  /* ── Layout ──────────────────────────────────────────────────────── */
+  --sidebar-w: 248px;
+  --topbar-h: 56px;
+  --content-max: 1200px;
+  --page-max: 1160px;
+  --gutter: 24px;
+
+  /* ── Motion ──────────────────────────────────────────────────────── */
+  --dur-1: 120ms; --dur-2: 180ms; --dur-3: 240ms;
+  --ease: cubic-bezier(.2, .7, .3, 1);
+
+  /* ── Neutrals (light) ────────────────────────────────────────────── */
+  --bg: #f6f7f9;
+  --surface-1: #ffffff;
+  --surface-2: #fafbfc;
+  --surface-3: #f1f3f6;
+  --surface-sunken: #eef0f3;
+  --border: #e3e6eb;
+  --border-strong: #cfd4dc;
+  --ink-1: #101418;
+  --ink-2: #454c57;
+  --ink-3: #636b78;          /* 5.3:1 on white — the floor for secondary text */
+  --ink-4: #8a919c;          /* decoration only: dividers' labels, disabled */
+
+  /* ── Accent — Alline blue ────────────────────────────────────────── */
+  --accent: #0071e3;          /* fills; white text on it is 4.8:1 */
+  --accent-hover: #0062c4;
+  --accent-press: #0057ad;
+  --accent-text: #0067d1;     /* links and accent text on surfaces */
+  --accent-soft: rgba(0, 113, 227, .09);
+  --accent-soft-strong: rgba(0, 113, 227, .16);
+  --accent-border: rgba(0, 113, 227, .38);
+  --on-accent: #ffffff;
+  --accent-rgb: 0, 113, 227;
+
+  /* ── Tints — supporting hues for icons, illustrations and category marks.
+     Blue stays the brand; these give each kind of thing its own colour so a
+     page reads at a glance. No purple. Foreground on its own background is
+     ≥ 4.2:1 here and ≥ 6.3:1 in dark. ─────────────────────────────────── */
+  --tint-blue-fg: #0a6cdf;   --tint-blue-bg: #e8f2ff;
+  --tint-sky-fg: #0779a8;    --tint-sky-bg: #e2f4fb;
+  --tint-teal-fg: #0d7f73;   --tint-teal-bg: #dff4f0;
+  --tint-green-fg: #1b7f40;  --tint-green-bg: #e4f5e8;
+  --tint-amber-fg: #9a6500;  --tint-amber-bg: #fcf1d6;
+  --tint-orange-fg: #bb520c; --tint-orange-bg: #fdece0;
+  --tint-coral-fg: #c73a31;  --tint-coral-bg: #fde9e7;
+  --tint-slate-fg: #4f5b6b;  --tint-slate-bg: #eef1f5;
+
+  /* ── Status ──────────────────────────────────────────────────────── */
+  --ok: #157347;      --ok-bg: rgba(21, 115, 71, .10);
+  --pending: #8a5300; --pending-bg: rgba(214, 137, 16, .13);
+  --danger: #c42b1c;  --danger-bg: rgba(196, 43, 28, .09);
+  --danger-fill: #c42b1c;   /* destructive buttons: white text 5.6:1 */
+
+  /* ── Code surfaces ───────────────────────────────────────────────── */
+  --code-bg: #f4f6f8;
+  --code-ink: #1d2430;
+  --term-bg: #12161c;         /* terminal / log panes are dark in both modes */
+  --term-ink: #d5dbe3;
+  --term-dim: #8b95a3;
+  --term-call: #7fb6ff;
+  --term-err: #ff8f86;
+  --syn-comment: #6b7380;
+  --syn-keyword: #0f5fc4;
+  --syn-fn: #8a4b00;
+  --syn-string: #1a7a45;
+  --syn-number: #b0451a;
+
+  /* ── Elevation — soft, low, never coloured ───────────────────────── */
+  --el-1: 0 1px 2px rgba(16, 24, 40, .05);
+  --el-2: 0 1px 3px rgba(16, 24, 40, .06), 0 4px 12px rgba(16, 24, 40, .06);
+  --el-3: 0 8px 28px rgba(16, 24, 40, .14), 0 2px 6px rgba(16, 24, 40, .06);
+  --scrim: rgba(16, 20, 24, .44);
+
+  /* ── Focus — one ring, every interactive element ─────────────────── */
+  --focus-ring: 0 0 0 2px var(--surface-1), 0 0 0 4px var(--accent);
+
+  /* ── Names older stylesheets still read, pointed at the ladder ───── */
+  --s-app: var(--bg);
+  --s-card: var(--surface-1);
+  --s-sunken: var(--surface-3);
+  --s-muted: var(--surface-3);
+  --line: var(--border);
+  --line-2: var(--border);
+  --t-1: var(--ink-1);
+  --t-2: var(--ink-2);
+  --t-3: var(--ink-3);
+  --good: var(--ok);     --good-bg: var(--ok-bg);
+  --warn: var(--pending); --warn-bg: var(--pending-bg); --warn-ink: var(--pending);
+  --bad: var(--danger);  --bad-bg: var(--danger-bg);
+  --radius: var(--r-lg);
+  --shadow: var(--el-2);
+  --focus: var(--focus-ring);
+}
+
+/* ── Dark ──────────────────────────────────────────────────────────────
+   Opt-in. Light is the default whatever the operating system prefers; dark is
+   the person's choice from the theme switch, remembered in localStorage and
+   applied before first paint by the script in <head>. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d0f12;
+  --surface-1: #14171b;
+  --surface-2: #181b20;
+  --surface-3: #1e2228;
+  --surface-sunken: #101317;
+  --border: #262b32;
+  --border-strong: #353b44;
+  --ink-1: #eef1f4;
+  --ink-2: #b6bdc7;
+  --ink-3: #9098a4;
+  --ink-4: #6b737f;
+  --accent: #0a74e6;
+  --accent-hover: #2186f0;
+  --accent-press: #0a66cc;
+  --accent-text: #5aa9ff;
+  --accent-soft: rgba(64, 152, 255, .12);
+  --accent-soft-strong: rgba(64, 152, 255, .2);
+  --accent-border: rgba(90, 169, 255, .45);
+  --accent-rgb: 64, 152, 255;
+  --ok: #4cc38a;      --ok-bg: rgba(76, 195, 138, .12);
+  --pending: #f0b44c; --pending-bg: rgba(240, 180, 76, .12);
+  --danger: #ff7b72;  --danger-bg: rgba(255, 123, 114, .12);
+  --danger-fill: #c9352a;   /* white text 5.2:1 */
+  --code-bg: #101317;
+  --code-ink: #dfe4ea;
+  --term-bg: #0b0d10;
+  --syn-comment: #7d8693;
+  --syn-keyword: #6cb2ff;
+  --syn-fn: #e7b072;
+  --syn-string: #7fd1a0;
+  --syn-number: #f09a72;
+  --el-1: 0 1px 2px rgba(0, 0, 0, .35);
+  --el-2: 0 1px 3px rgba(0, 0, 0, .4), 0 4px 14px rgba(0, 0, 0, .3);
+  --el-3: 0 10px 32px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .4);
+  --scrim: rgba(0, 0, 0, .6);
+  --tint-blue-fg: #5aa9ff;   --tint-blue-bg: #182434;
+  --tint-sky-fg: #4cc4ef;    --tint-sky-bg: #152a33;
+  --tint-teal-fg: #3fcbb9;   --tint-teal-bg: #142b29;
+  --tint-green-fg: #4cc38a;  --tint-green-bg: #162a20;
+  --tint-amber-fg: #f0b44c;  --tint-amber-bg: #2b251a;
+  --tint-orange-fg: #f39552; --tint-orange-bg: #2c1f17;
+  --tint-coral-fg: #ff7b72;  --tint-coral-bg: #2e1c1c;
+  --tint-slate-fg: #aab4c2;  --tint-slate-bg: #1f2329;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; }
+}

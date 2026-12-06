@@ -1,0 +1,715 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Inter; src: url('%%INTER%%') format('woff2'); font-weight: 300 800; }
+  @font-face { font-family: JBM; src: url('%%MONO4%%') format('woff2'); font-weight: 400; }
+  @font-face { font-family: JBM; src: url('%%MONO7%%') format('woff2'); font-weight: 700; }
+  html, body { margin: 0; background: #050507; overflow: hidden; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #050507; font-family: Inter, sans-serif;
+           color: #F2F3F5; -webkit-font-smoothing: antialiased; }
+  canvas { position: absolute; left: 0; top: 0; }
+  .tl { position: absolute; left: 72px; font-weight: 700; font-size: 80px; line-height: 86px; letter-spacing: -.035em; white-space: pre;
+        text-shadow: 0 2px 30px rgba(0,0,0,.85); }
+  #vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 48%, rgba(0,0,0,.62) 100%); pointer-events: none; }
+  #endcard { position: absolute; inset: 0; }
+  #logo, #logoSweep { position: absolute; }
+  #logoSweep { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+  #endLine { position: absolute; left: 0; width: 100%; text-align: center; font-family: JBM, monospace; font-size: 30px; color: rgba(242,243,245,.6); white-space: pre; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div id="vig"></div>
+  <div id="tl0" class="tl"></div><div id="tl1" class="tl"></div>
+  <div id="endcard"></div>
+</div>
+<script>
+const LOGO = '%%LOGO%%';
+// ================================================================== time
+let W = 1080, H = 1920, FMT = 'tiktok';   // setup({fmt: 'youtube'}) switches to 1920x1080
+const FPS = 30;
+const B = 2 / 3, BAR = 8 / 3;                                      // 90 BPM
+const S = [0, 2, 4, 6, 8, 10, 12, 14, 15, 16].map(b => b * BAR);   // beats of the story; S[9] = end
+const DUR = S[9];
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const P = (t, a, d) => clamp((t - a) / d);
+const eOut = u => 1 - Math.pow(1 - u, 3);
+const eIO = u => (u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+const mix = (a, b, u) => a + (b - a) * u;
+const ACC = '58,151,255', WH = '242,243,245', RED = '255,69,58';
+const rgba = (c, a) => `rgba(${c},${clamp(a).toFixed(3)})`;
+
+// ================================================================== scramble text (pure: glyphs hash frame, index, seed)
+const GLY = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
+function hsh(a, b, c) { let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(c | 0, 1274126177)) >>> 0; h = Math.imul(h ^ (h >>> 13), 1103515245) >>> 0; return (h ^ (h >>> 16)) >>> 0; }
+const glyph = (t, i, seed) => GLY[hsh(Math.floor(t * FPS), i, seed) % GLY.length];
+function reveal(str, t, t0, dur, seed = 1) {
+  if (t < t0) return '';
+  let out = ''; const n = str.length;
+  for (let i = 0; i < n; i++) {
+    const ch = str[i];
+    const appear = t0 + (i / n) * dur * 0.45;
+    const lock = appear + dur * 0.55 * (0.55 + 0.45 * (hsh(i, seed, 7) % 1000) / 1000);
+    if (t < appear) break;
+    out += (t >= lock || ch === ' ' || ch === '\n') ? ch : glyph(t, i, seed);
+  }
+  return out;
+}
+function morph(a, b, t, t0, dur, seed = 3) {
+  if (t < t0) return a;
+  const n = Math.max(a.length, b.length); let out = '';
+  for (let i = 0; i < n; i++) {
+    const r = (hsh(i, seed, 11) % 1000) / 1000;
+    const s = t0 + (i / n) * dur * 0.35 + r * dur * 0.1, e = t0 + dur * 0.45 + (i / n) * dur * 0.45 + r * dur * 0.1;
+    const ca = a[i] ?? '', cb = b[i] ?? '';
+    out += t < s ? ca : t < e ? ((ca === ' ' && cb === ' ') ? ' ' : glyph(t, i, seed)) : cb;
+  }
+  return out;
+}
+
+// ================================================================== vector + camera
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = a => mul(a, 1 / Math.hypot(a[0], a[1], a[2]));
+const lerp3 = (a, b, u) => [mix(a[0], b[0], u), mix(a[1], b[1], u), mix(a[2], b[2], u)];
+let FOC = 1150, CX = 540, CY = 960;         // focal length and principal point (lens shift)
+const NEAR = 40;
+let CAM;
+function setCam(pos, look, roll = 0) {
+  const f = norm(sub(look, pos));
+  let r = norm(cross([0, 1, 0], f)), u = cross(f, r);
+  if (roll) { const c = Math.cos(roll), s = Math.sin(roll); [r, u] = [add(mul(r, c), mul(u, s)), add(mul(u, c), mul(r, -s))]; }
+  CAM = { pos, f, r, u };
+}
+const toCam = p => { const d = sub(p, CAM.pos); return [dot(d, CAM.r), dot(d, CAM.u), dot(d, CAM.f)]; };
+const scr = c => ({ x: CX + FOC * c[0] / c[2], y: CY - FOC * c[1] / c[2], z: c[2], s: FOC / c[2] });
+function proj(p) { const c = toCam(p); return c[2] < NEAR ? null : scr(c); }
+const fog = z => clamp(1 - (z - 3200) / 6000) * clamp((z - NEAR) / 160);
+
+// camera path: keyframes [t, pos, look], Catmull-Rom through them; short (whip) segments ease in-out
+const CK = [
+  [0.0, [70, 180, -820], [0, 150, 0]],
+  [2.6, [50, 165, -760], [0, 140, 0]],
+  [5.15, [30, 150, -700], [0, 130, 0]],
+  [5.95, [-520, 380, -1250], [250, 260, 700]],
+  [7.25, [-560, 400, -1300], [260, 280, 750]],
+  [8.45, [-420, 470, -1150], [950, 760, 2500]],
+  [9.35, [-380, 300, -1050], [120, 150, 300]],
+  [10.55, [-420, 290, -1100], [120, 140, 300]],
+  [11.3, [420, 190, -1000], [20, 150, 0]],
+  [15.9, [340, 170, -920], [10, 130, 0]],
+  [16.85, [-260, 900, -1650], [-420, 80, 1100]],
+  [21.2, [-200, 840, -1550], [-380, 60, 1100]],
+  [22.3, [700, 980, 1500], [1500, 950, 3600]],
+  [24.2, [860, 990, 1880], [1380, 900, 3100]],
+  [26.55, [900, 975, 1990], [1350, 895, 3100]],
+  [27.35, [270, 170, -1080], [330, 50, 350]],
+  [31.85, [250, 160, -1010], [330, 50, 350]],
+  [32.65, [-150, 1500, -700], [-200, 1190, 1100]],
+  [37.2, [-162, 1480, -600], [-200, 1185, 1100]],
+  [39.9, [400, 3400, -7400], [300, 300, 1500]],
+  [42.7, [420, 3500, -7800], [300, 300, 1500]],
+];
+function camAt(t) {
+  let i = 0; while (i < CK.length - 2 && t >= CK[i + 1][0]) i++;
+  const [t0] = CK[i], [t1] = CK[i + 1];
+  let u = clamp((t - t0) / (t1 - t0));
+  if (t1 - t0 < 1.3) u = eIO(u);
+  const g = (k, j) => CK[clamp(k, 0, CK.length - 1)][j];
+  const cr = (j) => { const p0 = g(i - 1, j), p1 = g(i, j), p2 = g(i + 1, j), p3 = g(i + 2, j);
+    return [0, 1, 2].map(a => 0.5 * ((2 * p1[a]) + (-p0[a] + p2[a]) * u + (2 * p0[a] - 5 * p1[a] + 4 * p2[a] - p3[a]) * u * u + (-p0[a] + 3 * p1[a] - 3 * p2[a] + p3[a]) * u * u * u)); };
+  const pos = cr(1), look = cr(2);
+  // a slow handheld drift, so no frame is ever still
+  const d = [Math.sin(t * 0.63) * 9 + Math.sin(t * 1.7) * 3, Math.sin(t * 0.47 + 1) * 7, Math.sin(t * 0.31 + 2) * 8];
+  return { pos: add(pos, d), look, roll: Math.sin(t * 0.37) * 0.012 };
+}
+
+// ================================================================== canvases: main, bloom (1/4), motion-blur scratch
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const gl = document.createElement('canvas'); gl.width = 270; gl.height = 480; const gtx = gl.getContext('2d');
+const gl2 = document.createElement('canvas'); gl2.width = 270; gl2.height = 480; const g2x = gl2.getContext('2d');
+const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; const ttx = tmp.getContext('2d');
+let C = ctx;   // the context the world is currently drawn into
+
+// polyline in 3D with near clipping; also strokes the bloom layer
+function stroke3(pts, o = {}) {
+  const cs = pts.map(toCam);
+  const path = new Path2D(), gpath = new Path2D();
+  let pen = false, zsum = 0, zn = 0;
+  const seg = (a, b) => {
+    if (a[2] < NEAR && b[2] < NEAR) { pen = false; return; }
+    let A = a, Bv = b;
+    if (A[2] < NEAR) { const k = (NEAR - A[2]) / (Bv[2] - A[2]); A = [mix(A[0], Bv[0], k), mix(A[1], Bv[1], k), NEAR]; pen = false; }
+    if (Bv[2] < NEAR) { const k = (NEAR - A[2]) / (Bv[2] - A[2]); Bv = [mix(A[0], Bv[0], k), mix(A[1], Bv[1], k), NEAR]; }
+    const sa = scr(A), sb = scr(Bv);
+    if (!pen) { path.moveTo(sa.x, sa.y); gpath.moveTo(sa.x / 4, sa.y / 4); }
+    path.lineTo(sb.x, sb.y); gpath.lineTo(sb.x / 4, sb.y / 4); pen = b[2] >= NEAR;
+    zsum += A[2] + Bv[2]; zn += 2;
+  };
+  for (let i = 0; i < cs.length - 1; i++) seg(cs[i], cs[i + 1]);
+  if (o.closed) seg(cs[cs.length - 1], cs[0]);
+  if (!zn) return;
+  const a = (o.a ?? 1) * fog(zsum / zn);
+  if (a <= 0.003) return;
+  C.strokeStyle = rgba(o.c || WH, a); C.lineWidth = o.w || 2; C.lineJoin = 'round'; C.lineCap = 'round';
+  if (o.dash) C.setLineDash(o.dash); C.stroke(path); if (o.dash) C.setLineDash([]);
+  if (o.glow && C === ctx || o.glow && C === ttx) { gtx.strokeStyle = rgba(o.c || WH, a * o.glow); gtx.lineWidth = (o.w || 2) * 1.6; gtx.stroke(gpath); }
+}
+
+// a planar card: draw(g, w, h, glowPass) in local units, top-left origin. yaw/pitch/roll in radians.
+function basis(yaw = 0, pitch = 0, roll = 0) {
+  const rot = v => {
+    let [x, y, z] = v;
+    let c = Math.cos(roll), s = Math.sin(roll); [x, y] = [x * c - y * s, x * s + y * c];
+    c = Math.cos(pitch); s = Math.sin(pitch); [y, z] = [y * c - z * s, y * s + z * c];
+    c = Math.cos(yaw); s = Math.sin(yaw); [x, z] = [x * c + z * s, -x * s + z * c];
+    return [x, y, z];
+  };
+  return { r: rot([1, 0, 0]), u: rot([0, 1, 0]), n: rot([0, 0, -1]) };
+}
+function cardPt(c, bs, w, h, x, y) { return add(c, add(mul(bs.r, x - w / 2), mul(bs.u, h / 2 - y))); }
+function card(c, bs, w, h, draw, o = {}) {
+  const cc = toCam(c); if (cc[2] < NEAR + 60) return;
+  const d = 8, pc = scr(cc), px = proj(add(c, mul(bs.r, d))), py = proj(add(c, mul(bs.u, -d)));
+  if (!px || !py) return;
+  const a = (px.x - pc.x) / d, b = (px.y - pc.y) / d, cq = (py.x - pc.x) / d, dq = (py.y - pc.y) / d;
+  const e = pc.x - a * w / 2 - cq * h / 2, f = pc.y - b * w / 2 - dq * h / 2;
+  const alpha = (o.a ?? 1) * fog(cc[2]);
+  if (alpha <= 0.003) return;
+  const front = dot(bs.n, sub(CAM.pos, c)) > 0;
+  C.save(); C.setTransform(a, b, cq, dq, e, f); C.globalAlpha = alpha * FADE; draw(C, w, h, false, front); C.restore();
+  if (o.glow) { gtx.save(); gtx.setTransform(a / 4, b / 4, cq / 4, dq / 4, e / 4, f / 4); gtx.globalAlpha = alpha * o.glow * FADE; draw(gtx, w, h, true, front); gtx.restore(); }
+}
+function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+// ================================================================== models
+const PH = { w: 380, h: 780, d: 36, r: 58 };
+function phone(c, bs, screen, o = {}) {
+  const fc = add(c, mul(bs.n, PH.d / 2)), bc = add(c, mul(bs.n, -PH.d / 2));
+  const k = o.a ?? 1;
+  card(bc, bs, PH.w, PH.h, (g, w, h, glow) => { if (glow) return; g.strokeStyle = rgba(WH, 0.28 * k); g.lineWidth = 2; rrect(g, 1, 1, w - 2, h - 2, PH.r); g.stroke(); });
+  for (const [x, y] of [[PH.r * .3, PH.r * .3], [PH.w - PH.r * .3, PH.r * .3], [PH.r * .3, PH.h - PH.r * .3], [PH.w - PH.r * .3, PH.h - PH.r * .3]])
+    stroke3([cardPt(fc, bs, PH.w, PH.h, x, y), cardPt(bc, bs, PH.w, PH.h, x, y)], { a: 0.35 * k, w: 1.5 });
+  card(fc, bs, PH.w, PH.h, (g, w, h, glow, front) => {
+    if (!glow) { g.fillStyle = 'rgba(3,4,6,.92)'; rrect(g, 1, 1, w - 2, h - 2, PH.r); g.fill(); }
+    g.strokeStyle = rgba(WH, (glow ? 0.5 : 0.92) * k); g.lineWidth = glow ? 6 : 2.4; rrect(g, 1, 1, w - 2, h - 2, PH.r); g.stroke();
+    if (glow) return;
+    g.fillStyle = rgba(WH, 0.5 * k); g.beginPath(); g.arc(w / 2, 30, 7, 0, 7); g.fill();
+    g.fillStyle = rgba(WH, 0.35 * k); rrect(g, w / 2 - 60, h - 22, 120, 5, 2.5); g.fill();
+    if (front && screen) { g.save(); rrect(g, 12, 12, w - 24, h - 24, PH.r - 10); g.clip(); screen(g, w, h); g.restore(); }
+  }, { glow: 0.9 * k, a: 1 });
+}
+function server(c, w, h, d, lit, o = {}) {
+  const k = o.a ?? 1;
+  const v = [];
+  for (const x of [-w / 2, w / 2]) for (const y of [-h / 2, h / 2]) for (const z of [-d / 2, d / 2]) v.push(add(c, [x, y, z]));
+  const E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+  for (const [a, b] of E) stroke3([v[a], v[b]], { a: (0.55 + 0.4 * lit) * k, w: 2.2, glow: 0.5 + 0.5 * lit });
+  const zf = c[2] - d / 2;
+  for (let i = 1; i < 3; i++) stroke3([[c[0] - w / 2, c[1] - h / 2 + i * h / 3, zf], [c[0] + w / 2, c[1] - h / 2 + i * h / 3, zf]], { a: 0.6 * k, w: 2 });
+  for (let i = 0; i < 3; i++) {
+    const p = [c[0] + w / 2 - 50, c[1] + h / 2 - (i + 0.5) * h / 3, zf];
+    const blink = 0.35 + 0.65 * lit * (0.6 + 0.4 * Math.sin(T * 6 + i * 2));
+    stroke3(circle3(p, 9, [1, 0, 0], [0, 1, 0]), { c: ACC, a: blink * k, w: 3, glow: blink, closed: true });
+  }
+}
+function circle3(c, r, ax, ay, n = 24) { const out = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; out.push(add(c, add(mul(ax, Math.cos(a) * r), mul(ay, Math.sin(a) * r)))); } return out; }
+function keyDraw(g, w, h, glow, col, fill) {
+  g.strokeStyle = rgba(col, glow ? 0.9 : 1); g.lineWidth = glow ? 10 : 5; g.lineCap = 'round';
+  g.beginPath(); g.arc(38, h / 2, 24, 0, 7); if (fill && !glow) { g.fillStyle = rgba(col, 0.18); g.fill(); } g.stroke();
+  g.beginPath(); g.arc(38, h / 2, 7, 0, 7); g.stroke();
+  g.beginPath(); g.moveTo(62, h / 2); g.lineTo(w - 8, h / 2); g.moveTo(w - 38, h / 2); g.lineTo(w - 38, h / 2 + 17); g.moveTo(w - 22, h / 2); g.lineTo(w - 22, h / 2 + 12); g.stroke();
+}
+function key(c, spin, s, col = ACC, a = 1) {
+  if (s <= 0.01 || a <= 0.01) return;
+  card(c, basis(spin, 0.18, 0), 170 * s, 70 * s, (g, w, h, glow) => { g.scale(s, s); keyDraw(g, 170, 70, glow, col, true); }, { glow: 1, a });
+}
+function cube(c, size, yaw, pitch, u, col, a = 1) {
+  if (u <= 0) return;
+  const bs = basis(yaw, pitch, 0), hs = size / 2, v = [];
+  for (const x of [-hs, hs]) for (const y of [-hs, hs]) for (const z of [-hs, hs]) v.push(add(c, add(add(mul(bs.r, x), mul(bs.u, y)), mul(bs.n, z))));
+  const E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+  E.forEach(([p, q], i) => { const k = clamp(u * 12 - i); if (k > 0) stroke3([v[p], lerp3(v[p], v[q], k)], { c: col, a, w: 2.4, glow: 0.9 }); });
+}
+function packet(c, bs, lines, a = 1, o = {}) {
+  const w = o.w || 360, h = o.h || 150;
+  card(c, bs, w, h, (g, W_, H_, glow) => {
+    g.strokeStyle = rgba(o.col || ACC, glow ? 0.8 : 0.95); g.lineWidth = glow ? 7 : 2.4; rrect(g, 1, 1, W_ - 2, H_ - 2, 18);
+    if (!glow) { g.fillStyle = 'rgba(8,11,16,.94)'; g.fill(); }
+    g.stroke(); if (glow) return;
+    g.font = `400 ${o.fs || 24}px JBM`; g.textBaseline = 'top';
+    lines.forEach((ln, i) => { if (i === 0 && ln.startsWith('[E2E')) { g.fillStyle = rgba(ACC, 1); g.fillText(ln.slice(0, 6), 20, 18 + i * 32); g.fillStyle = 'rgba(139,149,163,1)'; g.fillText(ln.slice(6), 20 + g.measureText(ln.slice(0, 6)).width, 18); }
+      else { g.fillStyle = 'rgba(139,149,163,1)'; g.fillText(ln, 20, 18 + i * 32); } });
+  }, { glow: 0.7, a });
+}
+function lightPath(p0, p1, p2, p3, u0, u1, o = {}) {
+  if (u1 <= u0) return;
+  const pts = []; const n = 48;
+  for (let i = 0; i <= n; i++) { const u = mix(u0, u1, i / n); pts.push(bez(p0, p1, p2, p3, u)); }
+  stroke3(pts, { c: o.c || ACC, a: o.a ?? 0.55, w: o.w || 2, glow: o.glow ?? 0.8, dash: o.dash });
+}
+function bez(p0, p1, p2, p3, u) { const m = 1 - u; return add(add(mul(p0, m * m * m), mul(p1, 3 * m * m * u)), add(mul(p2, 3 * m * u * u), mul(p3, u * u * u))); }
+function ring(p, t0, t, col = ACC) {
+  const u = P(t, t0, 0.7); if (u <= 0 || u >= 1) return;
+  const q = proj(p); if (!q) return;
+  C.strokeStyle = rgba(col, (1 - u) * 0.8 * fog(q.z)); C.lineWidth = 3; C.beginPath(); C.arc(q.x, q.y, 20 + 140 * eOut(u) * q.s, 0, 7); C.stroke();
+}
+// an AR tag: a dot on the object, a leader, and mono text that decrypts in
+function tag(p, dx, dy, text, t0, t, o = {}) {
+  if (t < t0 || (o.until && t > o.until + 0.3)) return;
+  const q = proj(p); if (!q) return;
+  const out = o.until ? 1 - P(t, o.until, 0.3) : 1;
+  const a = fog(q.z) * eOut(P(t, t0, 0.25)) * out;
+  const col = o.c || WH;
+  const lx = q.x + dx, ly = q.y + dy;
+  C.fillStyle = rgba(col, a); C.beginPath(); C.arc(q.x, q.y, 4, 0, 7); C.fill();
+  C.strokeStyle = rgba(col, a * 0.6); C.lineWidth = 1.5; C.beginPath(); C.moveTo(q.x, q.y); C.lineTo(lx, ly); C.lineTo(lx + (dx >= 0 ? 16 : -16), ly); C.stroke();
+  C.font = `${o.b ? 700 : 400} ${o.fs || 27}px JBM`; C.textBaseline = 'middle'; C.fillStyle = rgba(col, a);
+  const str = reveal(text, t, t0 + 0.08, o.d || 0.5, o.seed || text.length * 7);
+  const lines = str.split('\n');
+  lines.forEach((ln, i) => { const wdt = C.measureText(text.split('\n')[i] || ln).width; C.fillText(ln, dx >= 0 ? lx + 24 : lx - 24 - wdt, ly + i * 34); });
+}
+
+// ================================================================== the world
+const YOU = [0, 0, 0], HERP = [-1100, -40, 1450], HERL = [-280, -170, 1850], SRV = [1500, 950, 3600], NEWD = [660, 60, 480];
+const NDW = 540, NDH = 370, NDB = { yaw: 0.2 };
+const SRVF = [SRV[0] - 60, SRV[1], SRV[2] - 290];                  // the slot on the server's face
+const MSG = 'Meeting moved to Thursday.', MSG2 = 'See you there.';
+const C1 = ['[E2E2]9pQ2vLm4Tz8fRk1Xb', 'N7wYc0aHj5sEuD3gI6oKp', 'ZtVrQ=|Ht7Yq2Wb9Lx4N…'];
+const CS1 = 'Rk1XbN7wYc0aHj5sEu', CS2 = 'Xw3PzQ0tY7sMdL2', PAD = '                         ';
+let T = 0, FADE = 1;
+const PARTS = [];
+function seedParticles() {
+  let s = 99; const r = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+  for (let i = 0; i < 520; i++) PARTS.push({ p: [mix(-3600, 4200, r()), mix(-650, 2600, r()), mix(-2600, 7200, r())], v: [(r() - .5) * 14, (r() - .3) * 10, (r() - .5) * 14], sd: i, sz: 18 + r() * 16 });
+}
+function drawParticles(t) {
+  C.textBaseline = 'middle'; C.textAlign = 'center';
+  for (const q of PARTS) {
+    const p = add(q.p, mul(q.v, t));
+    const c = toCam(p); if (c[2] < 140) continue;
+    const sp = scr(c); const px = q.sz * sp.s; if (px < 5 || sp.x < -50 || sp.x > W + 50 || sp.y < -50 || sp.y > H + 50) continue;
+    const near = clamp((c[2] - 140) / 500);
+    const a = 0.22 * fog(c[2]) * near;
+    if (a < 0.01) continue;
+    C.font = `400 ${Math.min(px, 90).toFixed(1)}px JBM`; C.fillStyle = rgba(ACC, a);
+    C.fillText(GLY[hsh(Math.floor(t * 3 + q.sd), q.sd, 5) % GLY.length], sp.x, sp.y);
+  }
+  C.textAlign = 'left';
+}
+function drawFloor() {
+  const y = -720;
+  for (let x = -5000; x <= 5000; x += 280) stroke3(Array.from({ length: 13 }, (_, i) => [x, y, -3000 + i * 1000]), { a: 0.1, w: 1.2 });
+  for (let z = -3000; z <= 9000; z += 280) stroke3([[-5000, y, z], [-1500, y, z], [1500, y, z], [5000, y, z]], { a: 0.1, w: 1.2 });
+}
+
+// ---- screen contents of your phone (face units 380 x 780)
+function bubble(g, x, y, w, txt, st, o = {}) {        // st: 0 plain blue, 1 sealed
+  const h = 62;
+  g.fillStyle = st < 0.5 ? `rgb(${Math.round(mix(0, 10, st * 2))},${Math.round(mix(122, 60, st * 2))},255)` : 'rgba(10,14,20,1)';
+  rrect(g, x, y, w, h, 26); g.fill();
+  if (st >= 0.5) { g.strokeStyle = rgba(ACC, 0.9); g.lineWidth = 2; g.stroke(); }
+  g.font = st >= 0.5 ? '400 19px JBM' : '600 22px Inter'; g.textBaseline = 'middle';
+  g.fillStyle = st >= 0.5 ? 'rgb(139,149,163)' : '#fff';
+  g.fillText(txt, x + 20, y + h / 2 + 1);
+}
+const B1 = { x: 36, y: 300, w: 320 }, B2 = { x: 176, y: 378, w: 180 };
+function youScreen(t) {
+  return (g, w, h) => {
+    if (t >= S[5] && t < S[6]) { approvalUI(g, w, h, t); return; }
+    g.font = '700 19px Inter'; g.fillStyle = rgba(WH, 0.85); g.textBaseline = 'middle'; g.fillText('casey', 34, 64);
+    g.font = '400 14px Inter'; g.fillStyle = rgba(WH, 0.45); g.fillText('end-to-end encrypted', 34, 88);
+    g.fillStyle = rgba(WH, 0.08); g.fillRect(20, 110, w - 40, 1.5);
+    // message 1: hook seal at 2.0; resealed in 02 as the key arrives
+    let s1 = 0, t1 = MSG;
+    if (t < S[1]) { s1 = P(t, 2.0, 0.6); t1 = morph(MSG, CS1 + PAD, t, 2.0, 0.8, 9); }
+    else if (t < S[2] + 1.35) { s1 = 0; t1 = MSG; }
+    else { s1 = P(t, S[2] + 1.35, 0.5); t1 = morph(MSG, CS1 + PAD, t, S[2] + 1.35, 0.8, 19); }
+    bubble(g, B1.x, B1.y, B1.w, t1.trimEnd(), s1);
+    if (t >= S[2] + 2.3) {
+      const a = eOut(P(t, S[2] + 2.3, 0.3));
+      g.save(); g.globalAlpha *= a;
+      const s2 = P(t, S[2] + 3.35, 0.5);
+      bubble(g, B2.x, B2.y, B2.w, morph(MSG2, CS2, t, S[2] + 3.35, 0.8, 29).trimEnd(), s2);
+      g.restore();
+    }
+    g.fillStyle = rgba(WH, 0.08); rrect(g, 24, h - 96, w - 48, 52, 26); g.fill();
+    g.font = '400 17px Inter'; g.fillStyle = rgba(WH, 0.3); g.fillText('Message', 46, h - 70);
+  };
+}
+function approvalUI(g, w, h, t) {
+  const lt = t - S[5], a = eOut(P(lt, 0.67, 0.4));
+  g.globalAlpha *= a;
+  g.fillStyle = '#16171A'; rrect(g, 22, 150, w - 44, 470, 26); g.fill();
+  g.textBaseline = 'alphabetic'; g.fillStyle = '#F2F3F5'; g.font = '700 25px Inter'; g.fillText('New device wants to join', 40, 196);
+  g.font = '500 19px Inter'; g.fillStyle = rgba(WH, 0.55); g.fillText('Web browser', 40, 228);
+  g.fillStyle = '#212329'; rrect(g, 44, 250, w - 88, 76, 18); g.fill();
+  g.fillStyle = '#F2F3F5'; g.font = '700 46px Inter'; g.textAlign = 'center'; g.fillText('418  209', w / 2, 305); g.textAlign = 'left';
+  g.font = '400 14px Inter'; g.fillStyle = rgba(WH, 0.55); g.fillText('Type this code as it appears on the NEW', 44, 356); g.fillText('device. Only approve if they match.', 44, 376);
+  g.fillStyle = '#212329'; rrect(g, 44, 398, w - 88, 60, 16); g.fill();
+  const typed = '418209'.slice(0, Math.floor(clamp((lt - 2.3) / 0.7) * 6.999));
+  g.font = '700 30px Inter'; g.textAlign = 'center'; g.fillStyle = typed ? '#F2F3F5' : rgba(WH, 0.22);
+  g.fillText((typed || '000000').split('').join(' '), w / 2, 439); g.textAlign = 'left';
+  g.fillStyle = '#212329'; rrect(g, 44, 490, 130, 56, 28); g.fill();
+  g.fillStyle = '#FF3B30'; g.font = '600 19px Inter'; g.textAlign = 'center'; g.fillText('Reject', 109, 525);
+  const ok = typed.length === 6, press = P(lt, 3.28, 0.3), sc = 1 - 0.08 * Math.sin(Math.PI * press);
+  g.save(); g.translate(w - 44 - 65, 518); g.scale(sc, sc);
+  g.fillStyle = ok ? 'rgb(58,151,255)' : '#212329'; rrect(g, -65, -28, 130, 56, 28); g.fill();
+  g.fillStyle = ok ? '#fff' : rgba(WH, 0.35); g.fillText('Approve', 0, 7); g.restore(); g.textAlign = 'left';
+  g.globalAlpha /= a || 1;
+}
+function newDeviceUI(t) {
+  return (g, w, h, glow) => {
+    g.strokeStyle = rgba(WH, glow ? 0.4 : 0.85); g.lineWidth = glow ? 6 : 2.2; rrect(g, 1, 1, w - 2, h - 2, 22);
+    if (!glow) { g.fillStyle = 'rgba(10,11,14,.95)'; g.fill(); }
+    g.stroke(); if (glow) return;
+    g.strokeStyle = rgba(WH, 0.12); g.beginPath(); g.moveTo(0, 50); g.lineTo(w, 50); g.stroke();
+    for (let i = 0; i < 3; i++) { g.fillStyle = rgba(WH, 0.25); g.beginPath(); g.arc(28 + i * 20, 25, 6, 0, 7); g.fill(); }
+    g.textBaseline = 'alphabetic'; g.fillStyle = '#F2F3F5'; g.font = '700 32px Inter'; g.fillText('Approve this device', 30, 108);
+    g.font = '400 18px Inter'; g.fillStyle = rgba(WH, 0.55); g.fillText('Open Alline Chat on one of your existing', 30, 144); g.fillText('devices and approve this one.', 30, 168);
+    g.fillStyle = '#F2F3F5'; g.font = '700 58px Inter'; g.fillText('418  209', 30, 252);
+    const approved = t >= S[5] + 3.4;
+    g.font = '400 22px JBM'; g.fillStyle = approved ? 'rgb(58,151,255)' : rgba(WH, 0.5);
+    g.fillText(approved ? reveal('✓ approved', t, S[5] + 3.4, 0.35, 99) : 'waiting for approval…', 30, 322);
+  };
+}
+
+// ================================================================== render one moment into C
+function world(t) {
+  T = t;
+  const cam = camAt(t); setCam(cam.pos, cam.look, cam.roll);
+  C.fillStyle = '#050507'; C.fillRect(0, 0, W, H);
+  gtx.setTransform(1, 0, 0, 1, 0, 0); gtx.clearRect(0, 0, gl.width, gl.height);
+  const fadeAll = FADE = 1 - eIO(P(t, 38.9, 1.0));
+  if (fadeAll <= 0.001) return;
+  C.globalAlpha = fadeAll; gtx.globalAlpha = fadeAll;
+  drawFloor();
+  drawParticles(t);
+
+  const youBs = basis(0.12 + Math.sin(t * 0.25) * 0.05, -0.04, 0);
+  const faceP = (x, y) => cardPt(add(YOU, mul(youBs.n, PH.d / 2 + 2)), youBs, PH.w, PH.h, x, y);
+  const b1c = faceP(B1.x + B1.w / 2, B1.y + 31), b2c = faceP(B2.x + B2.w / 2, B2.y + 31);
+
+  // --- the network in the background: servers and her devices exist from the first wide shot
+  const srvLit = eOut(P(t, S[1] + 3.1, 0.4)) * (1 - P(t, S[2], 1)) + (t >= S[4] ? eOut(P(t, S[4] + 0.85, 0.3)) : 0) + (t >= S[7] ? 0.6 : 0);
+  if (t >= S[1] - 0.2) server(SRV, 760, 520, 580, clamp(srvLit), { a: 1 });
+  if (t >= S[3] - 0.3) {
+    const herA = eOut(P(t, S[3] - 0.3, 0.6));
+    phone(HERP, basis(-0.35, -0.05, 0), null, { a: herA });
+    laptop(HERL, herA);
+  }
+  if (t >= S[5] && t < S[6] + 0.3 || t >= S[7]) {
+    const na = t >= S[7] ? 0.8 : eOut(P(t, S[5] + 2.0, 0.5)) * (1 - P(t, S[6], 0.3));
+    card(NEWD, basis(NDB.yaw, 0, 0), NDW, NDH, newDeviceUI(t), { glow: 0.5, a: na });
+  }
+
+  // --- your phone, always
+  phone(YOU, youBs, youScreen(t));
+
+  // 00 · the sealed message lifts off the screen: "what our server sees"
+  if (t >= 2.6 && t < S[1] + 0.5) {
+    const u = eOut(P(t, 2.6, 0.9)), out = 1 - P(t, S[1], 0.4);
+    const c = lerp3(b1c, add(b1c, [0, -40, -110]), u);
+    packet(c, basis(0.2 - 0.12 * u, -0.05, 0.02), C1.map((l, i) => reveal(l, t, 2.65 + i * 0.12, 0.6, 40 + i)), u * out, { w: 380, h: 130 });
+  }
+
+  // 01 · keys: a pair forms; public flies to the server, private locks into the phone
+  if (t >= S[1] + 0.5 && t < S[2] + 0.4) {
+    const lt = t - S[1], sp = eOut(P(lt, 0.67, 0.5));
+    const pubStart = add(YOU, [-150, 180, -260]), privStart = add(YOU, [150, 20, -260]);
+    const fly = eIO(P(lt, 2.0, 1.1));
+    const c0 = pubStart, c1 = add(pubStart, [300, 900, 500]), c2 = add(SRVF, [-900, 300, -900]), c3 = SRVF;
+    lightPath(c0, c1, c2, c3, Math.max(0, fly - 0.35), fly, { a: 0.7 });
+    if (fly < 1) key(bez(c0, c1, c2, c3, fly), t * 1.6, sp * mix(1.3, 0.8, fly), WH, 1);
+    ring(SRVF, S[1] + 3.1, t);
+    const lock = eIO(P(lt, 3.3, 0.6));
+    const pc = lerp3(privStart, faceP(190, 600), lock);
+    key(pc, t * 1.3 * (1 - lock), sp * mix(1.3, 0.9, lock), ACC, 1 - P(t, S[2], 0.4));
+    if (lock > 0) stroke3(circle3(pc, 90 * (1.4 - 0.4 * lock), youBs.r, youBs.u, 40), { c: ACC, a: lock * (1 - P(t, S[2], 0.4)), w: 2.4, glow: 1, closed: true });
+    ring(faceP(190, 600), S[1] + 3.9, t);
+    tag(faceP(190, 40), 40, -130, 'RSA-2048\nmade on this device', S[1] + 1.1, t, { until: S[2] - 0.3 });
+    tag(SRVF, -60, 150, 'public key', S[1] + 3.2, t, { until: S[2] - 0.3 });
+    tag(pc, 130, 70, 'private key\nnever leaves\nthis device', S[1] + 3.9, t, { c: ACC, until: S[2] - 0.3 });
+  }
+
+  // 02 · a brand-new key per message
+  if (t >= S[2] && t < S[3] + 0.3) {
+    const lt = t - S[2];
+    [[0.67, b1c, 'k = 7c1e 9a04 d2f3 …', [-280, 330, -220]], [2.67, b2c, 'k = e41b 03c9 5f7a …', [-290, 120, -240]]].forEach(([at, bc, hex, off], i) => {
+      const sp = eOut(P(lt, at, 0.4)), fly = eIO(P(lt, at + 0.35, 0.4));
+      const start = add(YOU, off);
+      const kp = lerp3(start, bc, fly);
+      if (fly < 1) key(kp, t * 2 + i, sp * mix(1.2, 0.5, fly), ACC, 1);
+      ring(bc, S[2] + at + 0.75, t);
+      tag(start, 30, -110, hex, S[2] + at + 0.05, t, { c: ACC, until: S[2] + at + 1.6, seed: 60 + i });
+    });
+    tag(faceP(190, 470), 160, 70, 'AES-256-GCM\nnew key, used once', S[2] + 1.6, t, { until: S[3] - 0.25 });
+  }
+
+  // 03 · the key, sealed once per device
+  if (t >= S[3] && t < S[4] + 1.2) {
+    const lt = t - S[3];
+    const src = add(YOU, [-80, 260, -260]);
+    const sp = eOut(P(lt, 0.1, 0.4)) * (1 - P(lt, 0.7, 0.2));
+    key(src, t * 1.5, sp * 1.3, ACC, 1);
+    const targets = [[add(HERP, [0, 480, -60]), 'dev-a1f39c · her phone'], [add(HERL, [0, 420, -60]), 'dev-77b204 · her laptop'], [add(YOU, [0, 470, -40]), 'dev-c05e81 · your phone']];
+    targets.forEach(([dst, lab], i) => {
+      const t0 = 0.67 + i * 0.44, u = eIO(P(lt, t0, 0.6));
+      const c1 = add(src, [0, 500, 300 * (i < 2 ? 1 : 0)]), c2 = add(dst, [0, 400, -200]);
+      const out = 1 - P(t, S[4] + 0.6, 0.5);
+      lightPath(src, c1, c2, dst, 0, u, { a: 0.35 * out, dash: [6, 10] });
+      key(bez(src, c1, c2, dst, u), t * 1.2 + i, P(lt, t0 - 0.05, 0.1) * mix(1.1, 0.8, u), ACC, out);
+      cube(dst, 190, t * 0.6 + i, 0.3, P(lt, t0 + 0.55, 0.35), ACC, out);
+      ring(dst, S[3] + t0 + 0.6, t);
+      tag(dst, [60, 60, -60][i], [-150, -110, -210][i], lab, S[3] + t0 + 0.6, t, { c: ACC, until: S[4] - 0.25, fs: 25, seed: 80 + i });
+    });
+    tag(src, -60, 150, 'RSA-OAEP\none sealed copy per device', S[3] + 2.5, t, { until: S[4] - 0.25 });
+  }
+
+  // 04 · the envelope travels to the server; the server can't open it
+  if (t >= S[4] - 0.2 && t < S[5] + 0.2) {
+    const lt = t - S[4];
+    const p0 = faceP(190, 330), p1 = add(p0, [200, 700, 900]), p2 = add(SRVF, [-800, 200, -1400]), p3 = SRVF;
+    const u = eIO(P(lt, -0.1, 1.0));
+    lightPath(p0, p1, p2, p3, Math.max(0, u - 0.4), u, { a: 0.8 });
+    if (u < 1) packet(bez(p0, p1, p2, p3, u), basis(0.3 * (1 - u), 0, 0), [C1[0].slice(0, 16) + '…'], 1, { w: 300, h: 64, fs: 22 });
+    ring(SRVF, S[4] + 0.9, t);
+    tag(add(SRV, [-380, 260, -290]), 40, -120, 'keys held: 0', S[4] + 1.1, t, { c: ACC, until: S[5] - 0.25 });
+    tag(add(SRV, [-380, -260, -290]), 40, 110, 'stores: ciphertext', S[4] + 1.3, t, { until: S[5] - 0.25 });
+    // the leak: a sheet slides out of the server toward us
+    const lk = eOut(P(lt, 2.0, 0.7));
+    if (lk > 0) {
+      const c = lerp3(SRVF, [1180, 700, 2700], lk);           // slides out of the server, turns to face us
+      card(c, basis(0.36 * lk, 0.33 * lk, 0), 560, 330, (g, w, h, glow) => {
+        g.strokeStyle = rgba(RED, glow ? 0.5 : 0.8); g.lineWidth = glow ? 6 : 2; rrect(g, 1, 1, w - 2, h - 2, 18);
+        if (!glow) { g.fillStyle = 'rgba(12,10,12,.96)'; g.fill(); } g.stroke(); if (glow) return;
+        g.textBaseline = 'alphabetic'; g.font = '700 20px JBM'; g.fillStyle = rgba(RED, 1);
+        g.fillText(reveal('IF OUR DATABASE LEAKED', t, S[4] + 2.2, 0.45, 93), 26, 44);
+        g.font = '400 23px JBM'; g.fillStyle = rgba(WH, 0.9);
+        const meta = reveal('from : jordan\nto   : casey\nsent : 2026-07-30 14:02', t, S[4] + 2.4, 0.6, 95).split('\n');
+        meta.forEach((l, i) => g.fillText(l, 26, 96 + i * 38));
+        if (t >= S[4] + 2.9) {
+          const bd = reveal('body : [E2E2]9pQ2vLm4Tz8f\n       Rk1XbN7wYc0aHj5sEu…', t, S[4] + 2.9, 0.8, 94).split('\n');
+          bd.forEach((l, i) => { g.fillStyle = i === 0 && l.length > 7 ? rgba(WH, 0.9) : 'rgb(139,149,163)'; g.fillText(l.slice(0, 7), 26, 210 + i * 38); g.fillStyle = 'rgb(139,149,163)'; g.fillText(l.slice(7), 26 + g.measureText(l.slice(0, 7)).width, 210 + i * 38); });
+        }
+        g.font = '400 18px JBM';
+        g.fillStyle = rgba(WH, 0.55 * P(t, S[4] + 3.3, 0.3)); g.fillText('← visible to us', 372, 134);
+        g.fillStyle = rgba(ACC, P(t, S[4] + 3.6, 0.3)); g.fillText('← sealed', 372, 210);
+      }, { glow: 0.6, a: lk });
+    }
+  }
+
+  // 05 · a new device: codes match, you approve; old messages stay sealed
+  if (t >= S[5] && t < S[6] + 0.3) {
+    const lt = t - S[5];
+    const codeYou = faceP(190, 290), codeNew = cardPt(NEWD, basis(NDB.yaw, 0, 0), NDW, NDH, 140, 232);
+    const m = eIO(P(lt, 2.3, 0.6));
+    if (m > 0) stroke3([codeYou, lerp3(codeYou, codeNew, m)], { c: lt >= 3.35 ? ACC : WH, a: lt >= 3.35 ? 0.9 : 0.45, w: 2, glow: lt >= 3.35 ? 1 : 0.3, dash: lt >= 3.35 ? null : [8, 10] });
+    const kf = eIO(P(lt, 3.45, 0.6));
+    const kd = add(NEWD, [60, 280, -40]);
+    if (kf > 0 && kf < 1) key(lerp3(faceP(190, 500), kd, kf), t * 2, 0.9, ACC, 1);
+    cube(kd, 140, t * 0.7, 0.3, P(lt, 4.0, 0.35), ACC, 1 - P(t, S[6], 0.3));
+    ring(kd, S[5] + 4.05, t);
+    // old messages: a stack of envelopes that no key reaches
+    for (let i = 0; i < 3; i++) packet(add(NEWD, [-300 + i * 24, -150 - i * 62, -60 + i * 30]), basis(NDB.yaw, 0, 0), ['[E2E2]' + ['9pQ2vLm4', 'Hq7Tn2Lw', 'Zk4Rb9Ye'][i]], 0.55 * eOut(P(lt, 4.1 + i * 0.1, 0.4)) * (1 - P(t, S[6], 0.3)), { w: 280, h: 62, fs: 21, col: WH });
+    tag(add(NEWD, [-160, -300, 0]), 40, 90, 'old messages\nstay sealed to it', S[5] + 4.2, t, { c: ACC, until: S[6] - 0.25, fs: 25 });
+    tag(add(NEWD, [0, 200, 0]), -20, -170, 'new device · pending', S[5] + 2.2, t, { until: S[5] + 3.4 });
+  }
+
+  // 06 · maximum: two ciphers around one message; everything padded to one size
+  if (t >= S[6] - 0.3 && t < S[7] + 1.0) {
+    const lt = t - S[6], pc = [-200, 1350, 1100];
+    const out = 1 - P(t, S[7] + 0.2, 0.6);
+    packet(pc, basis(Math.sin(t * 0.8) * 0.2, 0.04, 0), C1.map((l, i) => reveal(l, t, S[6] + 0.1 + i * 0.1, 0.5, 110 + i)), eOut(P(lt, 0, 0.4)) * out, { w: 420, h: 140, fs: 27 });
+    cube(pc, 430, t * 0.35, 0.16, P(lt, 0.67, 0.45), ACC, out);
+    cube(pc, 550, -t * 0.25, -0.12, P(lt, 1.33, 0.5), WH, out * 0.9);
+    tag(add(pc, [-215, 180, -60]), -30, 70, 'ChaCha20-Poly1305', S[6] + 0.8, t, { c: ACC, until: S[7] - 0.25 });
+    tag(add(pc, [270, 280, -60]), -30, -70, 'AES-256-GCM', S[6] + 1.5, t, { until: S[7] - 0.25 });
+    // "ok" and a paragraph, padded to the same size on the wire
+    const pad = eIO(P(lt, 2.75, 0.6));
+    [['"ok"', 70], ['"running late, start without me…"', 470]].forEach(([tx, w0], i) => {
+      const w = mix(w0, 560, pad), c = add(pc, [0, -380 - i * 72, 0]);
+      card(c, basis(0, 0, 0), w, 52, (g, ww, hh, glow) => {
+        g.strokeStyle = rgba(pad > 0.5 ? ACC : WH, glow ? 0.6 : 0.85); g.lineWidth = glow ? 6 : 2; rrect(g, 1, 1, ww - 2, hh - 2, 12);
+        if (!glow) { g.fillStyle = 'rgba(8,11,16,.9)'; g.fill(); } g.stroke(); if (glow) return;
+        g.font = '400 19px JBM'; g.fillStyle = rgba(WH, 0.8); g.textBaseline = 'middle'; g.fillText(tx, 16, hh / 2);
+      }, { glow: 0.5, a: eOut(P(lt, 2.1 + i * 0.15, 0.3)) * out });
+    });
+    tag(add(pc, [-280, -520, 0]), 40, 70, 'same size on the wire', S[6] + 3.35, t, { c: ACC, until: S[7] - 0.25 });
+    tag(add(pc, [-330, 330, -60]), 40, -70, 'Settings → Security · optional', S[6] + 3.8, t, { until: S[7] - 0.25, fs: 24 });
+  }
+
+  // 07 · the whole network, from far away
+  if (t >= S[7] - 0.4) {
+    const u = eOut(P(t, S[7], 1.2));
+    const nodes = [YOU, HERP, HERL, SRV, NEWD];
+    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++)
+      stroke3([nodes[i], lerp3(nodes[i], nodes[j], u)], { c: ACC, a: 0.25, w: 1.5, glow: 0.6 });
+  }
+  C.globalAlpha = 1; gtx.globalAlpha = 1;
+}
+function laptop(c, a) {
+  const bs = basis(-0.25, -0.2, 0), w = 640, h = 400;
+  card(c, bs, w, h, (g, ww, hh, glow) => {
+    g.strokeStyle = rgba(WH, glow ? 0.45 : 0.85); g.lineWidth = glow ? 6 : 2.2; rrect(g, 1, 1, ww - 2, hh - 2, 18);
+    if (!glow) { g.fillStyle = 'rgba(3,4,6,.9)'; g.fill(); } g.stroke();
+  }, { glow: 0.6, a });
+  const base = basis(-0.25, -Math.PI / 2 + 0.12, 0), bc = add(cardPt(c, bs, w, h, w / 2, h), mul(base.u, -150));
+  card(bc, base, w + 60, 300, (g, ww, hh, glow) => { g.strokeStyle = rgba(WH, glow ? 0.35 : 0.6); g.lineWidth = glow ? 6 : 2; rrect(g, 1, 1, ww - 2, hh - 2, 20); g.stroke(); }, { glow: 0.4, a });
+}
+
+// ================================================================== frame: motion blur when the camera moves fast, then bloom
+function camSpeed(t) {
+  const a = camAt(t - 1 / 60), b = camAt(t + 1 / 60);
+  const fa = norm(sub(a.look, a.pos)), fb = norm(sub(b.look, b.pos));
+  return Math.hypot(...sub(a.pos, b.pos)) + 1400 * Math.hypot(...sub(fa, fb));
+}
+function bloom(target) {
+  g2x.setTransform(1, 0, 0, 1, 0, 0); g2x.clearRect(0, 0, gl2.width, gl2.height); g2x.filter = 'blur(4px)'; g2x.drawImage(gl, 0, 0); g2x.filter = 'none';
+  target.save(); target.globalCompositeOperation = 'lighter'; target.globalAlpha = 0.9; target.drawImage(gl2, 0, 0, W, H); target.drawImage(gl2, 0, 0, W, H); target.restore();
+}
+function renderAt(t, target) { C = target; world(t); bloom(target); }
+window.seek = function (t) {
+  const sp = camSpeed(t);
+  const n = sp > 90 ? 16 : sp > 45 ? 10 : sp > 18 ? 5 : 1;   // a 180° shutter, sampled densely enough on whips to read as blur, not copies
+  if (n === 1) renderAt(t, ctx);
+  else {
+    for (let i = 0; i < n; i++) {
+      renderAt(t + (i / (n - 1) - 0.5) / (FPS * 2), ttx);
+      ctx.globalAlpha = 1 / (i + 1); ctx.drawImage(tmp, 0, 0); ctx.globalAlpha = 1;
+    }
+  }
+  C = ctx;
+  titles(t);
+  drawEnd(t);
+};
+
+// ================================================================== kinetic titles (above the world, in the top third)
+const TITLES = [
+  [0.33, 2.3, ['This is your message.']],
+  [2.67, 5.1, ['This is what our', 'server sees.']],
+  [S[1] + 0.55, S[2] - 0.25, ['Every device makes', 'its own keys.']],
+  [S[2] + 0.55, S[3] - 0.25, ['Every message gets', 'a brand-new key.']],
+  [S[3] + 0.55, S[4] - 0.25, ['Sealed for each', 'approved device.']],
+  [S[4] + 1.0, S[5] - 0.25, ['We store it.', 'We can’t open it.']],
+  [S[5] + 0.55, S[6] - 0.25, ['A stolen password', 'isn’t enough.']],
+  [S[6] + 0.55, S[7] - 0.25, ['Want more?', 'Two ciphers.']],
+];
+const tl = [document.getElementById('tl0'), document.getElementById('tl1')];
+// title layout per format: 9:16 top third; 16:9 a left column beside the action
+let TL = { x: 72, y: 300, dy: 88, s: 0, cy: 830, cdy: 86, cs: 68 };
+function titles(t) {
+  tl.forEach(e => { e.style.visibility = 'hidden'; e.style.color = '#F2F3F5'; e.style.fontSize = ''; e.style.lineHeight = ''; });
+  if (t >= S[7] && t < S[8]) {         // the close sits lower, in silence
+    const lines = [['Your messages are yours.', S[7] + 0.15], ['Not even we can read them.', S[7] + 1.333]];
+    const out = eIO(P(t, S[8] - 0.4, 0.35));
+    lines.forEach(([s, t0], i) => { kin(tl[i], s, t, t0, TL.cy + i * TL.cdy, out, 70 + i); tl[i].style.fontSize = TL.cs + 'px'; tl[i].style.lineHeight = (TL.cs + 6) + 'px'; });
+    tl[1].style.color = 'rgb(58,151,255)';
+    return;
+  }
+  const cur = TITLES.find(([a, b]) => t >= a && t < b + 0.35);
+  if (!cur) return;
+  const [a, b, lines] = cur, out = eIO(P(t, b, 0.3));
+  lines.forEach((s, i) => { kin(tl[i], s, t, a + i * 0.14, TL.y + i * TL.dy, out, 30 + i + a * 10); if (TL.s) { tl[i].style.fontSize = TL.s + 'px'; tl[i].style.lineHeight = (TL.s + 6) + 'px'; } });
+}
+function kin(el, s, t, t0, y, out, seed) {
+  if (t < t0) return;
+  const u = eOut(P(t, t0, 0.55));
+  el.style.visibility = 'visible';
+  el.textContent = reveal(s, t, t0, 0.5, seed | 0);
+  el.style.top = y + 'px'; el.style.left = TL.x + 'px';
+  el.style.opacity = (u * (1 - out)).toFixed(3);
+  el.style.transform = `translateY(${((1 - u) * 34 - out * 26).toFixed(1)}px)`;
+  el.style.letterSpacing = `${(-0.035 + 0.05 * (1 - u)).toFixed(4)}em`;
+  const bl = (1 - u) * 12 + out * 10;
+  el.style.filter = bl > 0.3 ? `blur(${bl.toFixed(1)}px)` : 'none';
+}
+
+// ================================================================== end card
+let logo, logoSweep, endLine;
+function drawEnd(t) {
+  const te = t - S[8], ec = document.getElementById('endcard');
+  ec.style.visibility = te < 0 ? 'hidden' : 'visible';
+  if (te < 0) return;
+  logo.style.opacity = eOut(P(te, 0, 0.6)).toFixed(3);
+  logo.style.transform = `scale(${mix(0.96, 1, eOut(P(te, 0, 2.6))).toFixed(4)})`;
+  const sw = eIO(P(te, 0.35, 1.2)), pos = -18 + sw * 136;
+  logoSweep.style.background = `linear-gradient(90deg, rgba(255,255,255,0) ${pos - 9}%, rgba(255,255,255,.35) ${pos}%, rgba(255,255,255,0) ${pos + 9}%)`;
+  logoSweep.style.opacity = te >= 0.35 && te <= 1.55 ? 1 : 0;
+  logoSweep.style.transform = logo.style.transform;
+  endLine.textContent = reveal('End-to-end encrypted. By default.', t, S[8] + 0.7, 0.8, 121);
+}
+
+// ================================================================== cues (read by soundtrack.py)
+function buildCues() {
+  const c = window.CUES = [];
+  for (let i = 1; i <= 6; i++) { c.push({ t: S[i] - 0.5, k: 'swell', dur: 0.5 }); c.push({ t: S[i], k: 'impact' }); c.push({ t: S[i] + 0.02, k: 'whip', dur: 0.75 }); }
+  c.push({ t: 0.0, k: 'hit', gain: -4 }); c.push({ t: 0.33, k: 'bell', note: 'D5', gain: -4 }); c.push({ t: 0.33, k: 'data', dur: 0.5 });
+  c.push({ t: 2.0, k: 'glitch', gain: -3 }); c.push({ t: 2.0, k: 'data', dur: 0.8 });
+  c.push({ t: 2.6, k: 'rise', dur: 0.8, gain: -4 }); c.push({ t: BAR, k: 'hit' }); c.push({ t: BAR + 0.05, k: 'data', dur: 0.6 });
+  for (let i = 1; i <= 6; i++) c.push({ t: S[i] + 0.55, k: 'data', dur: 0.5, gain: -8 });
+  // 01 keys
+  c.push({ t: S[1] + 0.67, k: 'bell', note: 'D5' }); c.push({ t: S[1] + 2.0, k: 'rise', dur: 1.1 }); c.push({ t: S[1] + 3.1, k: 'bell', note: 'A5', gain: -3 });
+  c.push({ t: S[1] + 3.1, k: 'thud', gain: -6 }); c.push({ t: S[1] + 3.9, k: 'tick' }); c.push({ t: S[1] + 3.9, k: 'bell', note: 'D6', gain: -8 });
+  // 02 message key
+  c.push({ t: S[2] + 0.67, k: 'bell', note: 'F5' }); c.push({ t: S[2] + 1.1, k: 'tick', gain: -4 }); c.push({ t: S[2] + 1.35, k: 'data', dur: 0.8 });
+  c.push({ t: S[2] + 2.67, k: 'bell', note: 'C6', gain: -2 }); c.push({ t: S[2] + 3.1, k: 'tick', gain: -4 }); c.push({ t: S[2] + 3.35, k: 'data', dur: 0.8 });
+  // 03 sealed
+  ['D5', 'F5', 'A5'].forEach((n, i) => { c.push({ t: S[3] + 0.67 + i * 0.44, k: 'bell', note: n, gain: -2 }); c.push({ t: S[3] + 1.22 + i * 0.44, k: 'tick', gain: -6 }); });
+  c.push({ t: S[3] + 2.5, k: 'data', dur: 0.6, gain: -6 });
+  // 04 server
+  c.push({ t: S[4] + 0.9, k: 'thud' }); c.push({ t: S[4] + 2.0, k: 'rise', dur: 0.6, gain: -6 }); c.push({ t: S[4] + 2.2, k: 'data', dur: 0.6 });
+  c.push({ t: S[4] + 2.9, k: 'glitch', gain: -4 }); c.push({ t: S[4] + 2.9, k: 'data', dur: 0.8 });
+  // 05 new device
+  c.push({ t: S[5] + 0.67, k: 'ping', note: 'A5' }); c.push({ t: S[5] + 2.0, k: 'ping', note: 'E6' });
+  for (let i = 0; i < 6; i++) c.push({ t: S[5] + 2.3 + i * 0.117, k: 'key' });
+  c.push({ t: S[5] + 3.33, k: 'confirm' }); c.push({ t: S[5] + 3.45, k: 'rise', dur: 0.6, gain: -8 }); c.push({ t: S[5] + 4.05, k: 'bell', note: 'A5', gain: -6 });
+  c.push({ t: S[5] + 4.2, k: 'data', dur: 0.6, gain: -6 });
+  // 06 maximum
+  c.push({ t: S[6] + 0.67, k: 'bell', note: 'D5' }); c.push({ t: S[6] + 1.33, k: 'bell', note: 'A5' });
+  c.push({ t: S[6] + 2.75, k: 'glitch', gain: -4 }); c.push({ t: S[6] + 2.75, k: 'rise', dur: 0.5, gain: -6 });
+  // close: pull back, then silence under "Not even we can read them."
+  c.push({ t: S[7], k: 'whip', dur: 1.6, gain: -4 }); c.push({ t: S[7] + 0.15, k: 'data', dur: 0.6, gain: -8 });
+  c.push({ t: S[8], k: 'hit', gain: -2 }); c.push({ t: S[8], k: 'bell', note: 'D5' }); c.push({ t: S[8] + 0.35, k: 'shimmer', dur: 1.3 });
+  c.push({ t: S[8] + 0.7, k: 'data', dur: 0.8, gain: -10 });
+}
+
+window.setup = async function (opts = {}) {
+  if (opts.tt) { document.getElementById('stage').style.background = '#0A0B0E'; }
+  if (opts.fmt === 'youtube') {
+    // 16:9: a slightly wider lens, the action shifted into the right two thirds,
+    // titles in a column on the left
+    FMT = 'youtube'; W = 1920; H = 1080; FOC = 900; CX = 1230; CY = 560;
+    TL = { x: 120, y: 420, dy: 76, s: 66, cy: 470, cdy: 78, cs: 64 };
+    // the shorter frame needs the close shots pulled back (per keyframe dolly factor)
+    const YF = [1.3, 1.3, 1.3, 1, 1, 1, 1.2, 1.2, 1.12, 1.12, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+    CK.forEach((k, i) => { k[1] = add(k[2], mul(sub(k[1], k[2]), YF[i] ?? 1)); });
+    for (const c of [cv, tmp]) { c.width = W; c.height = H; }
+    for (const c of [gl, gl2]) { c.width = W / 4; c.height = H / 4; }
+    Object.assign(document.getElementById('stage').style, { width: W + 'px', height: H + 'px' });
+  }
+  seedParticles();
+  const ec = document.getElementById('endcard');
+  const lw = FMT === 'youtube' ? 500 : 560, lh = lw * 168 / 405, ly = FMT === 'youtube' ? 500 : 900;
+  logo = document.createElement('img'); logo.id = 'logo'; logo.src = LOGO; ec.appendChild(logo);
+  Object.assign(logo.style, { width: lw + 'px', height: lh + 'px', left: (W - lw) / 2 + 'px', top: (ly - lh / 2) + 'px' });
+  logoSweep = document.createElement('div'); logoSweep.id = 'logoSweep'; ec.appendChild(logoSweep);
+  Object.assign(logoSweep.style, { width: lw + 'px', height: lh + 'px', left: (W - lw) / 2 + 'px', top: (ly - lh / 2) + 'px', webkitMaskImage: `url("${LOGO}")`, maskImage: `url("${LOGO}")` });
+  endLine = document.createElement('div'); endLine.id = 'endLine'; endLine.style.top = (ly + lh / 2 + 70) + 'px'; ec.appendChild(endLine);
+  await document.fonts.load('700 20px Inter'); await document.fonts.load('600 20px Inter'); await document.fonts.load('500 20px Inter'); await document.fonts.load('400 20px Inter');
+  await document.fonts.load('400 20px JBM'); await document.fonts.load('700 20px JBM');
+  await document.fonts.ready;
+  await new Promise(r => logo.complete ? r() : (logo.onload = r));
+  buildCues();
+};
+window.CUES = [];
+window.TIMES = { S, DUR, BEAT: B, BAR };
+</script>
+</body>
+</html>

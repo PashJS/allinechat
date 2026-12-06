@@ -1,0 +1,347 @@
+<title>Alline Glyphs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Instrument+Sans:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a working browser — categories rail, toolbar, glyph grid, inspector. */
+:root {
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --sunk: #eef0f4;
+  --line: #e1e4ea;
+  --fg: #16181d;
+  --muted: #6a7080;
+  --accent: #2c63f0;
+  --accent-ink: #ffffff;
+  --tile-hover: #f0f3fa;
+  --sel: #e5ecff;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Instrument Sans", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e0f12; --panel: #16181c; --sunk: #1d2025; --line: #2a2e35; --fg: #eceef2; --muted: #969cab;
+    --accent: #6f95ff; --accent-ink: #0b1020; --tile-hover: #1d2128; --sel: #1f2a46; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e0f12; --panel: #16181c; --sunk: #1d2025; --line: #2a2e35; --fg: #eceef2; --muted: #969cab;
+  --accent: #6f95ff; --accent-ink: #0b1020; --tile-hover: #1d2128; --sel: #1f2a46; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font: 14px/1.45 var(--font-ui); -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.app { display: grid; grid-template-columns: 208px minmax(0, 1fr) 344px; height: 100%; }
+.rail { border-right: 1px solid var(--line); background: var(--panel); overflow-y: auto; padding-block: 18px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 6px 16px; }
+.brand svg { width: 26px; height: 26px; color: var(--accent); }
+.brand h1 { font: 600 17px/1.1 var(--font-display); margin: 0; letter-spacing: -0.01em; }
+.brand small { display: block; font: 400 11.5px/1.3 var(--font-ui); color: var(--muted); margin-top: 2px; }
+.cats { display: flex; flex-direction: column; gap: 1px; }
+.cat { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border: 0; border-radius: 8px; background: none; text-align: left; font-size: 13.5px; }
+.cat svg { width: 17px; height: 17px; flex: none; color: var(--muted); }
+.cat .n { margin-left: auto; font: 400 11.5px var(--font-ui); color: var(--muted); font-variant-numeric: tabular-nums; }
+.cat:hover { background: var(--tile-hover); }
+.cat[aria-pressed="true"] { background: var(--sel); color: var(--accent); }
+.cat[aria-pressed="true"] svg, .cat[aria-pressed="true"] .n { color: var(--accent); }
+
+.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding-block: 12px; padding-inline: 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.search { position: relative; flex: 1 1 220px; min-width: 0; max-width: 340px; }
+.search svg { position: absolute; left: 10px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search input { width: 100%; height: 34px; padding: 0 10px 0 34px; border: 1px solid var(--line); border-radius: 9px; background: var(--sunk); outline: none; }
+.search input:focus { border-color: var(--accent); background: var(--panel); }
+.ctl { display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--muted); }
+.ctl label { white-space: nowrap; }
+.ctl output { min-width: 74px; color: var(--fg); font-weight: 500; }
+input[type=range] { width: 150px; accent-color: var(--accent); }
+.seg { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--sunk); border: 1px solid var(--line); }
+.seg button { border: 0; background: none; padding: 5px 10px; border-radius: 7px; font-size: 12.5px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--panel); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.swatches { display: flex; gap: 6px; }
+.swatches input { width: 24px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; }
+
+.head { display: flex; align-items: baseline; gap: 12px; padding: 16px 20px 6px; }
+.head h2 { font: 600 20px/1.2 var(--font-display); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.head span { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 20px 28px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 4px; }
+.tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 6px 10px; border: 1px solid transparent; border-radius: var(--radius); background: none; min-width: 0; }
+.tile:hover { background: var(--tile-hover); }
+.tile[aria-selected="true"] { background: var(--sel); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.tile .g { width: var(--gs, 34px); height: var(--gs, 34px); display: grid; place-items: center; }
+.tile .g svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.tile .nm { width: 100%; font: 400 10.5px/1.3 var(--font-mono); color: var(--muted); text-align: center; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tile[aria-selected="true"] .nm { color: var(--accent); }
+.empty { padding: 48px 0; color: var(--muted); text-align: center; }
+
+.insp { border-left: 1px solid var(--line); background: var(--panel); overflow-y: auto; padding-block: 18px 28px; padding-left: 20px; padding-right: max(20px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 22px; }
+.hero { display: grid; place-items: center; height: 200px; border-radius: 14px; background:
+  linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat,
+  linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat, var(--sunk); }
+.hero svg { width: 132px; height: 132px; overflow: visible; }
+.title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.title code { font: 500 14px var(--font-mono); overflow-wrap: anywhere; min-width: 0; }
+.title .meta { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 12.5px; }
+.btn:hover { background: var(--tile-hover); }
+.btn svg { width: 14px; height: 14px; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.sec h3 { margin: 0 0 10px; font: 600 11px/1 var(--font-ui); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.weights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.weights button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 8px; border: 1px solid var(--line); border-radius: 9px; background: none; font-size: 11px; color: var(--muted); }
+.weights button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--sel); }
+.weights svg { width: 30px; height: 30px; overflow: visible; }
+.modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.modes div { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 2px 8px; border-radius: 9px; background: var(--sunk); font-size: 10.5px; color: var(--muted); }
+.modes svg { width: 34px; height: 34px; overflow: visible; }
+.variants { display: flex; flex-wrap: wrap; gap: 6px; }
+.variants button { width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 9px; background: none; }
+.variants button[aria-current="true"] { border-color: var(--accent); background: var(--sel); }
+.variants svg { width: 24px; height: 24px; overflow: visible; }
+.sample { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; background: var(--sunk); }
+.sample p { margin: 0; display: flex; align-items: center; gap: .32em; white-space: nowrap; overflow: hidden; }
+.sample svg { width: 1.18em; height: 1.18em; flex: none; overflow: visible; }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tags span { padding: 3px 8px; border-radius: 99px; background: var(--sunk); font-size: 11.5px; color: var(--muted); }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 8px 14px; border-radius: 9px; background: var(--fg); color: var(--bg); font-size: 12.5px; opacity: 0; transition: opacity .18s; pointer-events: none; }
+.toast.on { opacity: 1; }
+.close { display: none; }
+
+@media (max-width: 1100px) {
+  .app { grid-template-columns: 188px minmax(0, 1fr); }
+  .insp { position: fixed; inset: auto 0 0 auto; width: min(360px, 100%); top: 0; z-index: 20; box-shadow: -18px 0 40px rgba(0,0,0,.12); transform: translateX(105%); transition: transform .22s ease; padding-top: calc(18px + env(safe-area-inset-top, 0px)); padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+  .insp:not(.open) { visibility: hidden; box-shadow: none; }
+  .insp.open { transform: none; }
+  .close { display: inline-flex; margin-left: auto; }
+}
+@media (max-width: 720px) {
+  .app { display: flex; flex-direction: column; height: auto; min-height: 100%; }
+  .rail { border-right: 0; border-bottom: 1px solid var(--line); padding-block: 12px; padding-right: max(16px, env(safe-area-inset-right, 0px)); overflow: visible; }
+  .brand { padding-bottom: 10px; }
+  .cats { flex-direction: row; overflow-x: auto; gap: 4px; padding-bottom: 2px; }
+  .cat { width: auto; flex: none; padding: 6px 10px; border: 1px solid var(--line); }
+  .cat .n { display: none; }
+  .toolbar { padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
+  .search { max-width: none; flex-basis: 100%; }
+  input[type=range] { width: 120px; }
+  .head, .scroll { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .scroll { overflow: visible; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+  .insp { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .insp, .toast { transition: none; } }
+</style>
+
+<div class="app">
+  <nav class="rail" aria-label="Categories">
+    <div class="brand"><span id="brandMark"></span><div><h1>Alline Glyphs</h1><small id="count"></small></div></div>
+    <div class="cats" id="cats"></div>
+  </nav>
+
+  <main class="main">
+    <div class="toolbar">
+      <div class="search"><span id="searchIco"></span><input id="q" type="search" placeholder="Search glyphs" autocomplete="off" aria-label="Search glyphs"></div>
+      <div class="ctl"><label for="weight">Weight</label><input id="weight" type="range" min="0" max="8" step="0.05" value="3"><output id="weightOut" for="weight">Regular</output></div>
+      <div class="ctl"><label for="size">Size</label><input id="size" type="range" min="22" max="64" step="1" value="34" style="width:96px"></div>
+      <div class="seg" role="group" aria-label="Rendering mode" id="modes">
+        <button data-mode="mono" aria-pressed="true">Monochrome</button><button data-mode="hier" aria-pressed="false">Hierarchical</button><button data-mode="palette" aria-pressed="false">Palette</button><button data-mode="multi" aria-pressed="false">Multicolor</button>
+      </div>
+      <div class="swatches" id="swatches" hidden>
+        <input id="c0" type="color" value="#2c63f0" aria-label="Primary colour"><input id="c1" type="color" value="#ff8c1a" aria-label="Secondary colour"><input id="c2" type="color" value="#30c85e" aria-label="Tertiary colour">
+      </div>
+    </div>
+    <div class="head"><h2 id="catTitle">All glyphs</h2><span id="shown"></span></div>
+    <div class="scroll" id="scroll"><div class="grid" id="grid" role="listbox" aria-label="Glyphs"></div><div class="empty" id="empty" hidden>No glyphs match that search. Try a shorter word, or a category like “weather”.</div></div>
+  </main>
+
+  <aside class="insp" id="insp" aria-label="Glyph details">
+    <div class="hero" id="hero"></div>
+    <div>
+      <div class="title"><code id="iname"></code><button class="btn close" id="closeInsp" aria-label="Close details">Close</button></div>
+      <div class="title"><div class="meta" id="imeta"></div></div>
+    </div>
+    <div class="btns">
+      <button class="btn" id="copyName"></button>
+      <button class="btn" id="copySvg"></button>
+    </div>
+    <section class="sec"><h3>Weights</h3><div class="weights" id="iweights"></div></section>
+    <section class="sec"><h3>Rendering modes</h3><div class="modes" id="imodes"></div></section>
+    <section class="sec"><h3>Variants</h3><div class="variants" id="ivariants"></div></section>
+    <section class="sec"><h3>Beside text</h3><div class="sample" id="isample"></div></section>
+    <section class="sec"><h3>Keywords</h3><div class="tags" id="itags"></div></section>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/*__SOURCES__*/
+</script>
+<script>
+(function () {
+  'use strict';
+  const AG = self.AG;
+  for (const fn of self.AG_DEFS || []) fn(AG);
+
+  const CAT_LABEL = {
+    communication: 'Communication', people: 'People', objects: 'Objects & Tools', editing: 'Editing & Text', devices: 'Devices',
+    media: 'Media', nature: 'Nature & Weather', time: 'Time', commerce: 'Commerce', home: 'Home', transport: 'Transport & Places',
+    layout: 'Layout', arrows: 'Arrows', indicators: 'Indicators', math: 'Math', shapes: 'Shapes',
+  };
+  const CAT_ICON = {
+    all: 'square.grid.2x2', communication: 'bubble.left', people: 'person', objects: 'wrench.adjustable', editing: 'pencil', devices: 'display',
+    media: 'play', nature: 'leaf', time: 'clock', commerce: 'cart', home: 'house', transport: 'car', layout: 'sidebar.left',
+    arrows: 'arrow.right', indicators: 'exclamationmark.triangle', math: 'plus.forwardslash.minus', shapes: 'circle.lefthalf.filled',
+  };
+  const TEXT_WEIGHT = [100, 200, 300, 400, 500, 600, 700, 800, 900];
+  const $ = (id) => document.getElementById(id);
+  const names = AG.names();
+  const state = { cat: 'all', q: '', wpos: 3, size: 34, mode: 'mono', colors: ['#2c63f0', '#ff8c1a', '#30c85e'], sel: 'phone' };
+  try { const saved = JSON.parse(localStorage.getItem('ag-gallery') || '{}'); Object.assign(state, saved, { q: '' }); } catch (e) { /* private window */ }
+  if (!AG.has(state.sel)) state.sel = 'phone';
+  const save = () => { try { localStorage.setItem('ag-gallery', JSON.stringify({ cat: state.cat, wpos: state.wpos, size: state.size, mode: state.mode, colors: state.colors, sel: state.sel })); } catch (e) { /* ignore */ } };
+
+  // Continuous weight: interpolate the stroke width between the nine masters.
+  const strokeAt = (pos) => { const i = Math.min(7, Math.floor(pos)), t = pos - i; return AG.WEIGHTS[i].w + (AG.WEIGHTS[i + 1].w - AG.WEIGHTS[i].w) * t; };
+  const textWeightAt = (pos) => { const i = Math.min(7, Math.floor(pos)), t = pos - i; return TEXT_WEIGHT[i] + (TEXT_WEIGHT[i + 1] - TEXT_WEIGHT[i]) * t; };
+  const weightName = (pos) => AG.WEIGHTS[Math.round(pos)].label;
+  const glyph = (name, opts) => AG.svg(name, Object.assign({ weight: Math.round(strokeAt(state.wpos) * 100) / 100, mode: state.mode, colors: state.colors }, opts || {}));
+
+  // ── Rail ──
+  const counts = { all: names.length };
+  for (const n of names) { const c = AG.info(n).cat; counts[c] = (counts[c] || 0) + 1; }
+  const catOrder = ['all'].concat(AG.CATS);
+  function renderCats() {
+    $('cats').innerHTML = catOrder.map((c) =>
+      `<button class="cat" data-cat="${c}" aria-pressed="${state.cat === c}">${AG.svg(CAT_ICON[c] || 'circle', { weight: 'medium' })}<span>${c === 'all' ? 'All glyphs' : CAT_LABEL[c] || c}</span><span class="n">${counts[c] || 0}</span></button>`).join('');
+  }
+  $('cats').addEventListener('click', (e) => {
+    const b = e.target.closest('.cat'); if (!b) return;
+    state.cat = b.dataset.cat; save(); renderCats(); renderGrid(); $('scroll').scrollTop = 0;
+  });
+
+  // ── Grid ──
+  let visible = [];
+  function filter() {
+    const q = state.q.trim().toLowerCase();
+    return names.filter((n) => {
+      const e = AG.info(n);
+      if (state.cat !== 'all' && e.cat !== state.cat) return false;
+      if (!q) return true;
+      return q.split(/\s+/).every((t) => n.includes(t) || (e.tags || '').includes(t) || (CAT_LABEL[e.cat] || '').toLowerCase().includes(t));
+    });
+  }
+  function renderGrid() {
+    visible = filter();
+    $('catTitle').textContent = state.q ? `Results for “${state.q.trim()}”` : (state.cat === 'all' ? 'All glyphs' : CAT_LABEL[state.cat]);
+    $('shown').textContent = `${visible.length} ${visible.length === 1 ? 'glyph' : 'glyphs'}`;
+    $('empty').hidden = visible.length > 0;
+    $('grid').style.setProperty('--gs', state.size + 'px');
+    $('grid').innerHTML = visible.map((n) =>
+      `<button class="tile" role="option" data-n="${n}" aria-selected="${n === state.sel}" title="${n}"><span class="g">${glyph(n)}</span><span class="nm">${n}</span></button>`).join('');
+  }
+  let raf = 0;
+  const reglyph = () => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      for (const t of $('grid').children) t.firstChild.innerHTML = glyph(t.dataset.n);
+      renderInspector();
+    });
+  };
+  $('grid').addEventListener('click', (e) => {
+    const t = e.target.closest('.tile'); if (!t) return;
+    select(t.dataset.n, true);
+  });
+  function select(n, open) {
+    state.sel = n; save();
+    for (const t of $('grid').children) t.setAttribute('aria-selected', t.dataset.n === n);
+    renderInspector();
+    if (open) $('insp').classList.add('open');
+  }
+
+  // ── Inspector ──
+  function familyOf(n) {
+    const base = AG.info(n).base;
+    return names.filter((m) => AG.info(m).base === base && !AG.info(m).aliasOf);
+  }
+  function renderInspector() {
+    const n = state.sel, e = AG.info(n);
+    $('hero').innerHTML = glyph(n);
+    $('iname').textContent = n;
+    const fam = familyOf(n);
+    $('imeta').textContent = `${CAT_LABEL[e.cat] || e.cat} · ${weightName(state.wpos)}${e.aliasOf ? ' · alias of ' + e.aliasOf : ''}`;
+    $('iweights').innerHTML = AG.WEIGHTS.map((w, i) =>
+      `<button data-i="${i}" aria-pressed="${Math.round(state.wpos) === i}">${AG.svg(n, { weight: w.id, mode: state.mode, colors: state.colors })}<span>${w.label}</span></button>`).join('');
+    const w = strokeAt(state.wpos);
+    $('imodes').innerHTML = [['mono', 'Mono'], ['hier', 'Hierarchy'], ['palette', 'Palette'], ['multi', 'Multicolor']].map(([m, l]) =>
+      `<div>${AG.svg(n, { weight: w, mode: m, colors: state.colors })}<span>${l}</span></div>`).join('');
+    $('ivariants').innerHTML = fam.map((m) => `<button data-n="${m}" title="${m}" aria-label="${m}" aria-current="${m === n}">${glyph(m)}</button>`).join('');
+    const tw = Math.round(textWeightAt(state.wpos));
+    const sample = (size, text) => `<p style="font-size:${size}px;font-weight:${tw}">${glyph(n)}<span>${text}</span></p>`;
+    $('isample').innerHTML = sample(13, 'Small · matches 13 pt text') + sample(17, 'Body · the default size') + sample(24, 'Title · scales with the type');
+    $('itags').innerHTML = (e.tags || '').split(/\s+/).filter(Boolean).map((t) => `<span>${t}</span>`).join('') || '<span>—</span>';
+  }
+  $('iweights').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    setWeight(+b.dataset.i);
+  });
+  $('ivariants').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    select(b.dataset.n, false);
+    const tile = $('grid').querySelector(`[data-n="${CSS.escape(b.dataset.n)}"]`);
+    if (tile) tile.scrollIntoView({ block: 'nearest' });
+  });
+  $('closeInsp').addEventListener('click', () => $('insp').classList.remove('open'));
+
+  // ── Toolbar ──
+  function setWeight(pos) {
+    state.wpos = pos; $('weight').value = pos; $('weightOut').textContent = weightName(pos); save(); reglyph();
+  }
+  $('weight').addEventListener('input', (e) => setWeight(+e.target.value));
+  $('weight').addEventListener('change', (e) => setWeight(Math.round(+e.target.value)));
+  $('size').addEventListener('input', (e) => { state.size = +e.target.value; $('grid').style.setProperty('--gs', state.size + 'px'); save(); });
+  $('q').addEventListener('input', (e) => { state.q = e.target.value; renderGrid(); });
+  $('modes').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.mode = b.dataset.mode; save();
+    for (const x of $('modes').children) x.setAttribute('aria-pressed', x === b);
+    $('swatches').hidden = state.mode !== 'palette';
+    reglyph();
+  });
+  ['c0', 'c1', 'c2'].forEach((id, i) => $(id).addEventListener('input', (e) => { state.colors[i] = e.target.value; save(); reglyph(); }));
+
+  // ── Copy ──
+  const toast = (msg) => { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 1400); };
+  async function copy(text, done) {
+    try { await navigator.clipboard.writeText(text); toast(done); }
+    catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast(done); } catch (x) { toast('Select and copy manually'); } ta.remove(); }
+  }
+  $('copyName').addEventListener('click', () => copy(state.sel, 'Name copied'));
+  $('copySvg').addEventListener('click', () => {
+    const color = state.mode === 'mono' || state.mode === 'hier' ? '#000000' : undefined;
+    copy(AG.svg(state.sel, { weight: Math.round(strokeAt(state.wpos) * 100) / 100, mode: state.mode, colors: state.colors, color, size: 24 }), 'SVG copied');
+  });
+
+  // ── Boot ──
+  $('brandMark').innerHTML = AG.svg('bubble.left.and.bubble.right.fill', { weight: 'semibold', mode: 'hier' });
+  $('searchIco').innerHTML = AG.svg('magnifyingglass', { weight: 'medium' });
+  $('copyName').innerHTML = AG.svg('doc.on.doc', { weight: 'medium' }) + 'Copy name';
+  $('copySvg').innerHTML = AG.svg('chevron.left.forwardslash.chevron.right', { weight: 'medium' }) + 'Copy SVG';
+  $('count').textContent = `${names.length} glyphs · 9 weights`;
+  $('weight').value = state.wpos; $('weightOut').textContent = weightName(state.wpos);
+  $('size').value = state.size;
+  for (const x of $('modes').children) x.setAttribute('aria-pressed', x.dataset.mode === state.mode);
+  $('swatches').hidden = state.mode !== 'palette';
+  ['c0', 'c1', 'c2'].forEach((id, i) => { $(id).value = state.colors[i]; });
+  renderCats(); renderGrid(); renderInspector();
+})();
+</script>

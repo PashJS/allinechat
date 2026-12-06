@@ -1,0 +1,53 @@
+<!-- Alline Plus mark — gradient disc + white four-petal plus, converted 1:1
+     from the brand SVG (viewBox 222×225, stroke 30 round caps). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="222"
+    android:viewportHeight="225">
+  <path android:pathData="M222,112.11 C222,174.03 172.31,224.22 111,224.22 C49.69,224.22 0,174.03 0,112.11 C0,50.19 49.69,0 111,0 C172.31,0 222,50.19 222,112.11 Z">
+    <aapt:attr name="android:fillColor">
+      <gradient
+          android:startX="4.93"
+          android:startY="234.14"
+          android:endX="203.37"
+          android:endY="47.18"
+          android:type="linear">
+        <item android:offset="0" android:color="#FF0062FF"/>
+        <item android:offset="0.02" android:color="#FF003CFF"/>
+        <item android:offset="1" android:color="#FFDD00FF"/>
+      </gradient>
+    </aapt:attr>
+  </path>
+  <path
+      android:pathData="M54.16,112.3 L167.84,112.3"
+      android:strokeColor="#FFFFFF"
+      android:strokeWidth="30"
+      android:strokeLineCap="round"/>
+  <path
+      android:pathData="M110.93,51.45 L110.93,173.31"
+      android:strokeColor="#FFFFFF"
+      android:strokeWidth="30"
+      android:strokeLineCap="round"/>
+  <path
+      android:pathData="M54.16,112.11 L62.92,112.11 C73.33,112.11 83.46,108.73 91.78,102.48 C103.88,93.4 111,79.16 111,64.03 L111,61.74"
+      android:strokeColor="#FFFFFF"
+      android:strokeWidth="30"
+      android:strokeLineCap="round"/>
+  <path
+      android:pathData="M54.16,112.11 L62.92,112.11 C73.33,112.11 83.46,115.49 91.78,121.74 C103.88,130.82 111,145.07 111,160.19 L111,162.48"
+      android:strokeColor="#FFFFFF"
+      android:strokeWidth="30"
+      android:strokeLineCap="round"/>
+  <path
+      android:pathData="M167.84,112.65 L159.08,112.65 C148.67,112.65 138.54,116.03 130.22,122.28 C118.12,131.36 111,145.61 111,160.73 L111,163.02"
+      android:strokeColor="#FFFFFF"
+      android:strokeWidth="30"
+      android:strokeLineCap="round"/>
+  <path
+      android:pathData="M167.84,112.11 L159.08,112.11 C148.67,112.11 138.54,108.73 130.22,102.48 C118.12,93.4 111,79.16 111,64.03 L111,61.74"
+      android:strokeColor="#FFFFFF"
+      android:strokeWidth="30"
+      android:strokeLineCap="round"/>
+</vector>

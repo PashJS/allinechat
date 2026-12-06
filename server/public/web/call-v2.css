@@ -1,0 +1,254 @@
+/* The web 1:1 call (call.js), in the same design as the Android app and group
+   calls (groupcall.css): a dark stage of rounded tiles, a glass header pill, a
+   glass dock, a glass mini pill and a full-screen ring. Loaded after styles.css
+   and app.css, so it only re-skins; call.js keeps the call itself.
+
+   Portrait first: on a phone held upright, people stack top to bottom and your
+   own picture is a small window above the dock. */
+
+.call-overlay {
+  --cv-bg: #0a0a0d;
+  --cv-tile: #1c1c21;
+  --cv-go: #34c759;
+  --cv-danger: #ff3b30;
+  --cv-spring: cubic-bezier(.2, .9, .25, 1.12);
+  /* Dark glass on a dark stage, whatever the app's theme. */
+  --lg-tint-rgb: 40, 40, 46;
+  --lg-tint-a: .42;
+  --lg-edge: rgba(255, 255, 255, .16);
+  --lg-flat-bg: rgba(44, 44, 50, .96);
+}
+.call-overlay.full { background: var(--cv-bg); }
+.call-overlay .call-full { padding: 0; }
+
+/* ── header: minimize + a pill with who and how long ────────────────────── */
+.call-overlay .call-min {
+  top: max(14px, env(safe-area-inset-top));
+  left: 12px;
+  width: 44px; height: 44px;
+  background: transparent;
+  z-index: 8;
+}
+.call-overlay .call-min:hover { background: transparent; }
+.call-overlay .call-min svg { width: 18px; height: 18px; }
+/* glass.js may have given it an inline position before the layout class landed. */
+.call-overlay.mesh .call-hero {
+  position: absolute !important;
+  flex: none;
+  bottom: auto;
+  top: max(14px, env(safe-area-inset-top));
+  left: 66px; right: auto;
+  height: 44px;
+  max-width: calc(100% - 78px);
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-radius: 22px;
+  z-index: 8;
+}
+.call-overlay.mesh .call-name {
+  font-size: 15px; font-weight: 600; letter-spacing: -.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.call-overlay.mesh .call-status {
+  font-size: 13px; min-height: 0; white-space: nowrap;
+  color: rgba(255, 255, 255, .7);
+  font-variant-numeric: tabular-nums;
+}
+.call-overlay.ending .call-status { color: var(--cv-danger); font-weight: 600; }
+
+/* ── stage and tiles ─────────────────────────────────────────────────────── */
+.call-overlay.mesh .call-grid {
+  inset: calc(max(14px, env(safe-area-inset-top)) + 58px) 12px calc(98px + env(safe-area-inset-bottom)) 12px;
+  gap: 8px;
+}
+.call-overlay .gtile {
+  background: var(--cv-tile);
+  border-radius: 26px;
+  transition: box-shadow .16s ease;
+  animation: cv-tile-in .45s var(--cv-spring) both;
+}
+@keyframes cv-tile-in { from { opacity: 0; scale: .86; } }
+.call-overlay .gtile.speaking { box-shadow: inset 0 0 0 3px var(--cv-go); }
+.call-overlay .gt-av { width: 96px; height: 96px; font-size: 38px; transition: scale .3s var(--cv-spring); }
+.call-overlay .gtile.speaking .gt-av { animation: cv-pulse 1.1s ease-in-out infinite; }
+@keyframes cv-pulse { 50% { scale: 1.08; } }
+.call-overlay .gt-name {
+  left: 10px; top: 10px; bottom: auto;
+  padding: 5px 10px; border-radius: 999px;
+  background: rgba(0, 0, 0, .42);
+  font-size: 13px; font-weight: 500;
+}
+.call-overlay .gt-ring { top: 10px; right: 10px; bottom: auto; border-radius: 999px; padding: 5px 10px; }
+
+/* Layout by orientation: upright, people stack; on its side, they sit side by side. */
+@media (orientation: portrait) {
+  .call-grid[data-count="2"] { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+  .call-grid[data-count="3"] { grid-template-columns: 1fr; grid-template-rows: repeat(3, 1fr); }
+  .call-grid[data-count="3"] .gtile:last-child { grid-column: auto; }
+}
+@media (orientation: landscape) {
+  .call-grid[data-count="2"] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+  .call-grid[data-count="5"] { grid-template-columns: repeat(3, 1fr); }
+  .call-grid[data-count="5"] .gtile:last-child { grid-column: auto; }
+}
+
+/* 1:1, voice AND video: the two of you as two equal tiles, like a group call:
+   stacked upright, side by side otherwise. With video, each tile shows that
+   person's camera. */
+.call-overlay.solo .call-grid {
+  display: grid !important;
+  position: absolute;
+  inset: calc(max(14px, env(safe-area-inset-top)) + 58px) 12px calc(98px + env(safe-area-inset-bottom)) 12px;
+  gap: 8px;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+@media (orientation: landscape) {
+  .call-overlay.solo .call-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+}
+.call-overlay.solo .gtile:not(.self),
+.call-overlay.solo .gtile.self {
+  position: relative; inset: auto; width: auto; height: auto;
+  right: auto; top: auto; border: 0; box-shadow: none; transform: none;
+  border-radius: 26px; background: var(--cv-tile);
+}
+.call-overlay.solo .gtile:not(.self) .gt-av,
+.call-overlay.solo .gtile.self .gt-av { width: 96px; height: 96px; font-size: 38px; box-shadow: none; }
+.call-overlay.solo .gtile:not(.self) .gt-name,
+.call-overlay.solo .gtile.self .gt-name {
+  left: 10px; top: 10px; right: auto; bottom: auto; transform: none; border-radius: 999px; max-width: calc(100% - 20px);
+  font-size: 13px; font-weight: 500; padding: 5px 10px; background: rgba(0, 0, 0, .42);
+}
+
+.call-overlay.solo .gtile.self,
+.call-overlay.solo:not(.dock-hidden) .gtile.self { transform: none; overflow: hidden; }
+/* Names stay on with the camera on, as in group calls. */
+.call-overlay.solo .gtile.cam-on .gt-name { display: block; }
+.call-overlay.solo .gtile video:not(.gt-inset) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+/* Their "Both" window: top-right inside their own tile. */
+.call-overlay.solo.video .gtile:not(.self) video.gt-inset { top: 12px; right: 12px; width: 28%; max-width: 200px; border-radius: 18px; }
+
+/* ── dock: round glass buttons, labels in tooltips ───────────────────────── */
+.call-overlay.mesh .call-controls,
+.call-overlay.solo .call-controls { bottom: calc(22px + env(safe-area-inset-bottom)); }
+.call-overlay .call-footer {
+  background: transparent; border: 0; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  gap: 12px; padding: 0;
+}
+.call-overlay .cbtn {
+  width: 58px; height: 58px; border-radius: 29px; border: 0; padding: 0;
+  display: grid; place-items: center; color: #fff; cursor: pointer;
+  transition: scale .25s var(--cv-spring);
+}
+.call-overlay .cbtn .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.call-overlay .cbtn .ic { width: auto; height: auto; background: transparent !important; }
+.call-overlay .cbtn .ic svg { width: 22px; height: 22px; fill: currentColor; }
+.call-overlay .cbtn:hover { scale: 1.05; }
+.call-overlay .cbtn:active { scale: .92; }
+/* "Off" (muted, camera off) is a white disc: obvious at a glance. */
+.call-overlay .cbtn.on { color: #111; scale: 1.06; }
+.call-overlay .cbtn.on::before { background: rgba(255, 255, 255, .94) !important; }
+.call-overlay .cbtn.on .ic svg { color: #111; fill: #111; }
+.call-overlay .cbtn.sharing { --lg-accent: #0a84ff; }
+.call-overlay .cbtn.sharing::before { background: #0a84ff !important; }
+.call-overlay .call-hangup::before { background: var(--cv-danger) !important; }
+.call-overlay .call-hangup {
+  width: 58px; height: 58px; border-radius: 29px; border: 0;
+  background: transparent; box-shadow: none;
+  --lg-accent: var(--cv-danger);
+  transition: scale .25s var(--cv-spring);
+}
+.call-overlay .call-hangup:hover { scale: 1.05; filter: none; }
+.call-overlay .call-hangup:active { scale: .92; }
+/* The glyph is already the hang-up handset; an older rule turned it 135° more,
+   which flipped it the wrong way round. */
+.call-overlay .call-hangup svg { width: 24px; height: 24px; transform: none; }
+.call-overlay .call-mini-btn.end svg { transform: none; }
+#call-incoming .cp-decline svg { transform: none; }
+.call-overlay .cbtn:focus-visible, .call-overlay .call-hangup:focus-visible, .call-overlay .call-min:focus-visible {
+  outline: 2px solid #fff; outline-offset: 3px;
+}
+@media (max-width: 420px) {
+  .call-overlay .call-footer { gap: 9px; }
+  .call-overlay .cbtn, .call-overlay .call-hangup { width: 52px; height: 52px; }
+}
+
+/* ── minimized: a glass pill, top centre ─────────────────────────────────── */
+.call-overlay .call-mini {
+  top: max(12px, env(safe-area-inset-top)); left: 50%; right: auto; bottom: auto;
+  translate: -50% 0;
+  height: 48px; padding: 0 6px 0 8px; gap: 10px;
+  border-radius: 24px; border: 0;
+  background: transparent; box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .5);
+  color: #fff;
+  --lg-tint-rgb: 30, 30, 34; --lg-tint-a: .62; --lg-edge: rgba(255, 255, 255, .14);
+  animation: cv-pill-in .4s cubic-bezier(.2, .9, .25, 1.3) both;
+}
+.call-overlay .call-mini[style*="left"] { translate: none; }
+@keyframes cv-pill-in { from { opacity: 0; scale: .6; } }
+.call-overlay .call-mini-av { width: 32px; height: 32px; }
+.call-overlay .call-mini-name { font-size: 14px; font-weight: 600; }
+.call-overlay .call-mini-time { font-size: 12px; font-variant-numeric: tabular-nums; }
+.call-overlay .call-mini-time::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--cv-go); margin-right: 6px; vertical-align: 1px;
+  animation: cv-live 1.8s ease-in-out infinite;
+}
+@keyframes cv-live { 50% { opacity: .45; } }
+.call-overlay .call-mini-btn { width: 34px; height: 34px; }
+
+/* ── incoming: the whole screen, as on the phone ─────────────────────────── */
+.call-pill#call-incoming {
+  --cv-spring: cubic-bezier(.2, .9, .25, 1.12);
+  position: fixed; inset: 0; top: 0; left: 0; right: 0; transform: none; translate: none;
+  width: auto; max-width: none; height: auto; margin: 0;
+  z-index: 960;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  padding: calc(12vh + env(safe-area-inset-top)) 24px calc(9vh + env(safe-area-inset-bottom));
+  border-radius: 0; border: 0; box-shadow: none;
+  background: #0a0a0d; color: #fff;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  --lg-tint-rgb: 40, 40, 46; --lg-tint-a: .42; --lg-edge: rgba(255, 255, 255, .16);
+}
+.call-pill#call-incoming.hidden { display: none; }
+.call-pill#call-incoming.anim { animation: cv-ring-in .3s ease both; }
+@keyframes cv-ring-in { from { opacity: 0; scale: 1.05; } }
+#call-incoming .cp-avatar {
+  width: 128px; height: 128px; font-size: 48px; margin: 46px 0 22px;
+  position: relative; overflow: visible;
+}
+#call-incoming .cp-avatar::after,
+#call-incoming .cp-avatar::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  border: 2px solid #fff; background: none; opacity: 0;
+  animation: cv-wave 1.8s linear infinite;
+}
+#call-incoming .cp-avatar::before { animation-delay: .9s; }
+@keyframes cv-wave { from { opacity: .5; scale: 1; } to { opacity: 0; scale: 1.7; } }
+#call-incoming .cp-info { text-align: center; flex: 1; min-width: 0; }
+#call-incoming .cp-name { font-size: 30px; font-weight: 700; }
+#call-incoming .cp-sub { font-size: 16px; color: rgba(255, 255, 255, .7); margin-top: 6px; justify-content: center; }
+#call-incoming .cp-actions { display: flex; gap: 72px; margin-bottom: 24px; }
+#call-incoming .cp-btn {
+  position: relative; width: 72px; height: 72px; border-radius: 36px; border: 0;
+  background: transparent; color: #fff;
+  transition: scale .25s var(--cv-spring);
+}
+#call-incoming .cp-btn:hover { scale: 1.06; }
+#call-incoming .cp-btn:active { scale: .92; }
+#call-incoming .cp-btn svg { width: 30px; height: 30px; color: #fff; fill: #fff; }
+#call-incoming .cp-decline { background: #ff3b30 !important; }
+#call-incoming .cp-accept { background: #34c759 !important; }
+#call-incoming .cp-btn::before { opacity: 0; }  /* the colour is the button's own */
+#call-incoming .cp-btn { box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .35), 0 10px 30px -10px rgba(0, 0, 0, .6); }
+#call-incoming .cp-lbl {
+  position: absolute; top: 82px; left: 50%; translate: -50% 0;
+  font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, .85); white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .call-overlay *, #call-incoming, #call-incoming * { animation: none !important; transition: none !important; }
+}

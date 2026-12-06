@@ -1,0 +1,3 @@
+# Admin secrets, accounts, audit log, bans — never commit any of these.
+*
+!.gitignore

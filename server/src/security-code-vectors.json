@@ -1,0 +1,51 @@
+{
+  "note": "Account fingerprint + 30-digit security code. Inputs are fixed; outputs must match exactly on every platform.",
+  "alice": {
+    "username": "Alice",
+    "devices": [
+      {
+        "deviceId": "b7c1-web",
+        "publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAalice/web+key==",
+        "ikSign": "BAliceWebSign/+=",
+        "ikDh": "BAliceWebDh/+="
+      },
+      {
+        "deviceId": "0a1f-phone",
+        "publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAalice/phone+key==",
+        "ikSign": "BAlicePhoneSign=",
+        "ikDh": "BAlicePhoneDh="
+      },
+      {
+        "deviceId": "9e2b-old-tablet",
+        "publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAalice/tablet=="
+      }
+    ]
+  },
+  "bob": {
+    "username": "bob",
+    "devices": [
+      {
+        "deviceId": "ffee-desktop",
+        "publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAbob/desk=="
+      },
+      {
+        "deviceId": "1234-phone",
+        "publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAbob/phone==",
+        "ikSign": "BBobSign==",
+        "ikDh": "BBobDh=="
+      }
+    ]
+  },
+  "aliceFingerprint": "b32541fbd8d7c67d40e816921dcfe91b0438f31c9ea44bf14081e6fb1144b4a5",
+  "bobFingerprint": "a8c4492dd19be46b728e6d10cf1e4f793bb4cd147d0dd263692f1a9852fcd969",
+  "code": "523004264801752053104476854746",
+  "aliceWithExtraDevice": "126a5534fd054ee93f4352063af9c68cf7eb811276fd918c5f87dc565ff65671",
+  "codeWithExtraDevice": "429414108820950414450677627002",
+  "qr": "alline-verify:1:alice:bob:523004264801752053104476854746",
+  "v2": {
+    "note": "60 digits: 30 per account, halves ordered by lowercase username. Each 5-digit block is 40 bits of SHA-256(\"AllineSafety v2|\" + fingerprint) mod 100000. Same inputs as v1 above. codeWithExtraDevice must differ from code in exactly ONE half.",
+    "code": "800804307752316418312115814394526235731671136944382124297739",
+    "codeWithExtraDevice": "145689910392566197365015724244526235731671136944382124297739",
+    "qr": "alline-verify:2:alice:bob:800804307752316418312115814394526235731671136944382124297739"
+  }
+}

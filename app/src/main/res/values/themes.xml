@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+    Custom app theme. Replaces the legacy `@android:style/Theme.NoTitleBar`
+    that previously sat on the manifest — that theme defaults to
+    `windowDrawsSystemBarBackgrounds=false`, which made every runtime
+    statusBarColor / isAppearanceLightStatusBars / isStatusBarContrastEnforced
+    setting a silent no-op. The visible symptom was a hard black band at the
+    top of every screen with light system icons over it.
+
+    What this theme does:
+      1. Parents to Theme.Material.Light.NoActionBar — modern enough that
+         the system bar attributes below actually take effect, light enough
+         that backgrounds default to white instead of dark.
+      2. Tells the window to draw its own system-bar backgrounds, which is
+         what unlocks every other attribute on this list.
+      3. Sets opaque-white bar backgrounds. Opaque here is intentional:
+         it removes the dependency on contrast scrims / OEM quirks while
+         still allowing edge-to-edge layout (Compose content can still
+         draw behind, the bar just renders white on top).
+      4. Light-bar appearance so the OS draws dark icons on the white bars.
+      5. Replaces the legacy dark windowBackground with white so any
+         transient frame before Compose paints reads as a white app, not
+         a black flash.
+
+    The Kotlin overrides in MainActivity.onCreate (statusBarColor=TRANSPARENT,
+    isStatusBarContrastEnforced=false, etc.) are now redundant but harmless;
+    they're effectively no-ops once the theme owns the bars correctly.
+    -->
+    <style name="Theme.AllineChat" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@android:color/white</item>
+        <item name="android:navigationBarColor">@android:color/white</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
+</resources>

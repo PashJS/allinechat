@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple flat launcher icon: accent-blue rounded square + a white chat-bubble
+     mark (rounded rect body + triangular tail), built from plain geometric
+     primitives rather than a freehand icon glyph, per this project's rule
+     against hand-drawn SVG icon paths. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Background: rounded square, Alline accent blue. -->
+    <path
+        android:pathData="M24,4 H84 A20,20 0 0 1 104,24 V84 A20,20 0 0 1 84,104 H24 A20,20 0 0 1 4,84 V24 A20,20 0 0 1 24,4 Z"
+        android:fillColor="#0062FF" />
+
+    <!-- Chat-bubble mark: rounded rect body + a small triangular tail. -->
+    <path
+        android:pathData="M32,34 H76 A10,10 0 0 1 86,44 V64 A10,10 0 0 1 76,74 H50 L36,86 V74 H32 A10,10 0 0 1 22,64 V44 A10,10 0 0 1 32,34 Z"
+        android:fillColor="#FFFFFF" />
+</vector>

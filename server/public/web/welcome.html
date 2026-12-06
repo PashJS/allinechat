@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>Alline Chat — talk like nobody's listening</title>
+  <meta name="description" content="Alline Chat is a free, end-to-end encrypted messenger: photos, voice notes, calls and disappearing messages that only the people in the chat can read. On Android and the web, with iPhone and Windows in testing." />
+  <link rel="canonical" href="https://allinechat.com/" />
+  <meta property="og:title" content="Alline Chat — talk like nobody's listening" />
+  <meta property="og:description" content="Because nobody is. A free messenger, end-to-end encrypted by default." />
+  <meta property="og:url" content="https://allinechat.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Alline Chat" />
+  <!-- Who Alline is, for search engines and the assistants built on them: one
+       organization, one site, one app, with "Alline" as the short name. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://allinechat.com/#organization",
+        "name": "Alline Chat",
+        "alternateName": "Alline",
+        "url": "https://allinechat.com/",
+        "logo": "https://allinechat.com/favicon.png",
+        "email": "support@allinechat.com"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://allinechat.com/#website",
+        "name": "Alline Chat",
+        "alternateName": ["Alline", "allinechat.com"],
+        "url": "https://allinechat.com/",
+        "publisher": { "@id": "https://allinechat.com/#organization" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://allinechat.com/#app",
+        "name": "Alline Chat",
+        "alternateName": "Alline",
+        "description": "Alline Chat is a free, end-to-end encrypted messenger for Android and the web, with private chats, groups, channels, voice notes and voice and video calls. Alline Plus adds up to 1 TB of storage, 1080p calls and more.",
+        "applicationCategory": "CommunicationApplication",
+        "operatingSystem": "Android, Web",
+        "url": "https://allinechat.com/",
+        "downloadUrl": "https://allinechat.com/download",
+        "publisher": { "@id": "https://allinechat.com/#organization" },
+        "offers": [
+          { "@type": "Offer", "name": "Alline Chat", "price": "0", "priceCurrency": "USD" },
+          { "@type": "Offer", "name": "Alline Plus 256 GB", "price": "3.99", "priceCurrency": "USD", "url": "https://allinechat.com/plus" },
+          { "@type": "Offer", "name": "Alline Plus 512 GB", "price": "5.49", "priceCurrency": "USD", "url": "https://allinechat.com/plus" },
+          { "@type": "Offer", "name": "Alline Plus 1 TB", "price": "6.99", "priceCurrency": "USD", "url": "https://allinechat.com/plus" },
+          { "@type": "Offer", "name": "Alline Plus 256 GB, yearly", "price": "39.99", "priceCurrency": "USD", "url": "https://allinechat.com/plus" },
+          { "@type": "Offer", "name": "Alline Plus 512 GB, yearly", "price": "54.99", "priceCurrency": "USD", "url": "https://allinechat.com/plus" },
+          { "@type": "Offer", "name": "Alline Plus 1 TB, yearly", "price": "69.99", "priceCurrency": "USD", "url": "https://allinechat.com/plus" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <meta property="og:image" content="https://allinechat.com/landing/chat-leo.webp" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/landing/chat-leo.webp" as="image" />
+  <link rel="stylesheet" href="/fonts/inter.css" />
+  <script src="/glyphs.js" defer></script>
+  <script src="/android-notice.js?v=__V__" defer></script>
+<style>
+/* ══ Tokens ═══════════════════════════════════════════════════════════════
+   Light only. System greys; the product's own accent (#007AFF) and brand ramp
+   (alline.svg). SF Pro on Apple devices, Inter everywhere else. */
+:root {
+  --bg: #FFFFFF;
+  --bg-2: #F5F5F7;
+  --ink: #1D1D1F;
+  --ink-2: #6E6E73;
+  --ink-3: #86868B;
+  --line: #D2D2D7;
+  --hair: rgba(0, 0, 0, 0.08);
+  --accent: #007AFF;
+  --accent-ink: #0066CC;
+  --green: #28A745;
+  --brand: linear-gradient(105deg, #0062FF 0%, #4A37FF 32%, #8E2BEA 62%, #E536CF 85%, #FF49C0 100%);
+  --f: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+  --col: 1080px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--f); font-size: 17px; line-height: 1.47;
+  letter-spacing: -0.02em; -webkit-font-smoothing: antialiased;
+  overflow-x: hidden; text-rendering: optimizeLegibility;
+}
+h1, h2, h3, h4 { margin: 0; font-weight: 560; letter-spacing: -0.032em; line-height: 1.06; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: var(--accent-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { display: block; max-width: 100%; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
+[data-ico] { display: contents; }
+svg:not([width]) { width: 1em; height: 1em; vertical-align: -0.12em; flex: none; }
+/* The bundle's chevronRight carries the left glyph; a mirrored chevronLeft is exact. */
+svg.fwd { transform: scaleX(-1); }
+.wrap { width: min(100% - 44px, var(--col)); margin-inline: auto; }
+.center { text-align: center; margin-inline: auto; }
+
+/* ══ Navigation ═══════════════════════════════════════════════════════════ */
+.nav {
+  position: sticky; top: 0; z-index: 50; height: 52px;
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid transparent; transition: border-color .3s;
+}
+.nav.stuck { border-bottom-color: var(--hair); }
+.nav-in { height: 100%; display: flex; align-items: center; gap: 28px; }
+.nav-logo img { height: 24px; }
+.nav-links { display: flex; gap: 26px; margin-left: auto; }
+.nav-links a { color: var(--ink); font-size: 13px; opacity: .78; letter-spacing: -0.01em; }
+.nav-links a:hover { opacity: 1; text-decoration: none; }
+.nav-cta { display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 500; }
+.nav-cta:hover { text-decoration: none; filter: brightness(1.08); }
+@media (max-width: 760px) { .nav-links { display: none; } .nav-cta { margin-left: auto; } }
+
+/* ══ Buttons ══════════════════════════════════════════════════════════════ */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 46px; padding: 0 22px; border-radius: 999px; font-size: 17px; font-weight: 500; font-family: var(--f); letter-spacing: -0.02em; transition: transform .15s, filter .2s; }
+.btn:hover { text-decoration: none; }
+.btn:active { transform: scale(.97); }
+.btn-blue { background: var(--accent); color: #fff; }
+.btn-blue:hover { filter: brightness(1.08); }
+.btn-link { color: var(--accent-ink); padding: 0 4px; }
+.btn-link:hover { text-decoration: underline; }
+.btn-link svg { width: 12px; height: 12px; }
+.btns { display: flex; gap: 18px; align-items: center; justify-content: center; flex-wrap: wrap; }
+
+/* ══ Device: a real screenshot in a phone ═════════════════════════════════ */
+.device {
+  --w: 300px;
+  width: var(--w); aspect-ratio: 720 / 1560; position: relative; flex: none;
+  border-radius: calc(var(--w) * 0.13); padding: calc(var(--w) * 0.028);
+  background: #101012;
+  box-shadow: inset 0 0 0 1.5px #2C2C2E, 0 40px 80px -30px rgba(25, 35, 60, .35), 0 18px 40px -26px rgba(0,0,0,.35);
+}
+.device img { width: 100%; height: 100%; object-fit: cover; border-radius: calc(var(--w) * 0.105); background: #F2F2F7; }
+.device::after { /* punch-hole camera */
+  content: ""; position: absolute; top: calc(var(--w) * 0.05); left: 50%; width: calc(var(--w) * 0.034); aspect-ratio: 1;
+  transform: translateX(-50%); border-radius: 50%; background: #0A0A0B; box-shadow: 0 0 0 1.5px #1C1C1E;
+}
+
+/* ══ Hero ═════════════════════════════════════════════════════════════════ */
+.hero { padding: 84px 0 0; text-align: center; overflow: hidden; }
+.chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px 7px 12px; border-radius: 999px; background: var(--bg-2); font-size: 13.5px; color: var(--ink-2); letter-spacing: -0.01em; }
+.chip svg { width: 13px; height: 13px; color: var(--accent); }
+.hero h1 { margin-top: 24px; font-size: clamp(44px, 7.6vw, 88px); font-weight: 540; letter-spacing: -0.042em; line-height: 1; }
+.hero h1 .soft { display: block; background: var(--brand); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em; }
+.hero-sub { margin: 24px auto 0; max-width: 36ch; font-size: clamp(18px, 2vw, 22px); color: var(--ink-2); line-height: 1.38; letter-spacing: -0.02em; }
+.hero .btns { margin-top: 32px; }
+.hero-note { margin-top: 14px; font-size: 13px; color: var(--ink-3); }
+.stage { position: relative; height: 700px; margin-top: 60px; }
+.stage .device { position: absolute; left: 50%; top: 0; transform-origin: 50% 100%; will-change: transform; }
+.stage .d-mid { z-index: 3; transform: translateX(-50%); }
+.stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 110px; z-index: 4; background: linear-gradient(to bottom, rgba(255,255,255,0), #fff); pointer-events: none; }
+/* Labels for what's really in the screenshot beside them. */
+.tag { position: absolute; z-index: 5; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border-radius: 999px; background: #fff; font-size: 15px; font-weight: 500; letter-spacing: -0.015em; color: var(--ink); white-space: nowrap; box-shadow: 0 0 0 1px var(--hair), 0 14px 30px -18px rgba(20, 30, 60, .35); }
+.tag svg { width: 17px; height: 17px; color: var(--accent); }
+.tag.l { right: calc(50% + 178px); }
+.tag.r { left: calc(50% + 178px); }
+@media (max-width: 760px) {
+  .stage { height: 560px; margin-top: 44px; }
+  .stage .d-mid { --w: 250px !important; }
+  .tag { display: none; }
+}
+
+/* ══ Sections ═════════════════════════════════════════════════════════════ */
+.pad { padding: 120px 0; }
+.eyebrow { font-size: 17px; font-weight: 600; color: var(--accent); letter-spacing: -0.015em; margin-bottom: 10px; }
+.h2 { font-size: clamp(34px, 5vw, 58px); font-weight: 540; letter-spacing: -0.036em; line-height: 1.04; }
+.h2 .grey { color: var(--ink-3); }
+.lead { font-size: clamp(18px, 1.9vw, 21px); color: var(--ink-2); line-height: 1.4; letter-spacing: -0.02em; max-width: 42ch; }
+.center .lead { margin-inline: auto; }
+
+/* Copy beside a phone */
+.split { display: grid; grid-template-columns: 1fr 300px; gap: 90px; align-items: center; max-width: 940px; }
+.split .lead { margin-top: 20px; }
+.facts { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 14px; }
+.facts li { display: flex; align-items: center; gap: 12px; font-size: 16.5px; color: var(--ink); letter-spacing: -0.02em; }
+.facts svg { width: 20px; height: 20px; color: var(--accent); flex: none; }
+.split.rev { grid-template-columns: 300px 1fr; }
+.split.rev > .device { order: -1; }
+/* Two phones side by side, each with a line under it */
+.duo { display: flex; justify-content: center; gap: 80px; flex-wrap: wrap; }
+.duo figure { margin: 0; width: 300px; text-align: center; }
+.duo figcaption { margin-top: 30px; font-size: 17px; color: var(--ink-2); line-height: 1.45; letter-spacing: -0.02em; }
+.duo figcaption b { color: var(--ink); font-weight: 600; }
+@media (max-width: 860px) {
+  .split.rev { grid-template-columns: 1fr; }
+  .split.rev > .device { order: 0; }
+  .duo { gap: 56px; }
+  .duo figure { width: 260px; }
+  .duo .device { --w: 260px; }
+  .split { grid-template-columns: 1fr; gap: 50px; text-align: center; }
+  .split .lead { margin-inline: auto; }
+  .facts { justify-items: center; }
+  .split .device { --w: 260px; margin-inline: auto; }
+}
+
+/* Privacy */
+.privacy { background: var(--bg-2); }
+.lockmark { width: 88px; height: 88px; border-radius: 26px; margin: 0 auto 30px; display: grid; place-items: center; color: #fff; background: linear-gradient(160deg, #3A3A3C, #000); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 20px 40px -18px rgba(0,0,0,.45); }
+.lockmark svg { width: 42px; height: 42px; }
+.cipher { margin: 52px auto 0; max-width: 580px; background: #fff; border-radius: 28px; padding: 26px 30px; box-shadow: 0 0 0 1px var(--hair), 0 30px 60px -40px rgba(20, 30, 60, .3); text-align: left; }
+.cipher-row { display: flex; align-items: center; gap: 16px; }
+.cipher-row + .cipher-row { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--hair); }
+.cipher .who { font-size: 12px; font-weight: 600; color: var(--ink-3); width: 108px; flex: none; letter-spacing: .01em; text-transform: uppercase; line-height: 1.3; }
+.cipher .txt { font: 500 14.5px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ink-3); word-break: break-all; letter-spacing: 0; }
+.cipher .bubble { display: inline-block; background: var(--accent); color: #fff; border-radius: 18px 18px 6px 18px; padding: 9px 14px; font: 500 15.5px/1.35 var(--f); letter-spacing: -0.015em; }
+.specs { margin-top: 60px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; text-align: left; }
+.spec { background: #fff; border-radius: 24px; padding: 28px 24px 30px; box-shadow: 0 0 0 1px var(--hair); }
+.spec svg { width: 26px; height: 26px; color: var(--accent); }
+.spec h4 { margin: 18px 0 8px; font-size: 19px; font-weight: 580; letter-spacing: -0.025em; }
+.spec p { font-size: 14.5px; color: var(--ink-2); line-height: 1.45; }
+.pledges { margin-top: 34px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; color: var(--ink-2); font-size: 15px; }
+.pledges span { display: inline-flex; align-items: center; gap: 7px; }
+.pledges svg { width: 16px; height: 16px; color: var(--green); }
+@media (max-width: 960px) { .specs { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .specs { grid-template-columns: 1fr; } .cipher-row { flex-direction: column; align-items: flex-start; gap: 8px; } }
+
+/* Feature cards */
+.cards { margin-top: 60px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.cardx { background: var(--bg-2); border-radius: 28px; padding: 30px 28px 32px; display: flex; flex-direction: column; min-height: 300px; position: relative; overflow: hidden; }
+.cardx.w2 { grid-column: span 2; }
+.cardx .glyph { width: 64px; height: 64px; border-radius: 19px; display: grid; place-items: center; color: #fff; background: var(--c); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 14px 28px -16px var(--c); }
+.cardx .glyph svg { width: 32px; height: 32px; }
+.cardx .k { margin-top: auto; padding-top: 34px; font-size: 14px; font-weight: 600; color: var(--ink-3); letter-spacing: -0.01em; }
+.cardx h3 { margin-top: 6px; font-size: clamp(21px, 2.1vw, 26px); font-weight: 560; letter-spacing: -0.03em; line-height: 1.12; }
+.cardx p { margin-top: 8px; font-size: 15px; color: var(--ink-2); line-height: 1.42; }
+.cardx .big { position: absolute; right: -44px; top: -44px; width: 190px; height: 190px; color: var(--c); opacity: .06; }
+.cardx .big svg { width: 100%; height: 100%; }
+@media (max-width: 960px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .cards { grid-template-columns: 1fr; } .cardx.w2 { grid-column: span 1; } }
+
+/* Alline Plus */
+.plus-card { border-radius: 36px; padding: 70px 60px; color: #fff; position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr 300px; gap: 50px; align-items: center;
+  background: radial-gradient(120% 140% at 0% 0%, #0062FF 0%, #4A37FF 35%, #8E2BEA 65%, #E536CF 100%); }
+.plus-card::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.13) 45%, transparent 60%); animation: sheen 8s ease-in-out infinite; }
+@keyframes sheen { 0%, 25% { transform: translateX(-80%); } 65%, 100% { transform: translateX(80%); } }
+.plus-card > * { position: relative; }
+.plus-card .mark { font-size: 15px; font-weight: 600; opacity: .9; }
+.plus-card h2 { margin-top: 12px; font-size: clamp(34px, 4.4vw, 54px); font-weight: 540; letter-spacing: -0.036em; }
+.plus-card .lead { color: rgba(255,255,255,.84); margin-top: 16px; }
+.perks { margin-top: 30px; display: grid; gap: 14px; }
+.perks div { display: flex; align-items: center; gap: 12px; font-size: 16.5px; font-weight: 500; letter-spacing: -0.02em; }
+.perks svg { width: 20px; height: 20px; flex: none; }
+.plus-card .btns { margin-top: 34px; justify-content: flex-start; }
+.btn-white { background: #fff; color: #3A2BD9; }
+.plus-card .btn-link { color: #fff; }
+.plus-card .device { --w: 290px; box-shadow: inset 0 0 0 1.5px #2C2C2E, 0 40px 80px -30px rgba(10, 0, 60, .55); }
+@media (max-width: 900px) { .plus-card { grid-template-columns: 1fr; padding: 56px 24px; text-align: center; } .perks { justify-items: center; } .plus-card .btns { justify-content: center; } .plus-card .device { margin-inline: auto; --w: 250px; } }
+
+/* Platforms */
+.plats { margin-top: 56px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.plat { border-radius: 26px; background: var(--bg-2); padding: 30px 26px; display: flex; flex-direction: column; min-height: 220px; }
+.plat > i > svg { width: 36px; height: 36px; margin: -3px; color: var(--ink); }
+/* Brand marks: Bootstrap Icons' android2 / apple / windows, verbatim. */
+.plat > svg.brand { width: 30px; height: 30px; color: var(--ink); }
+.plat h4 { margin-top: 18px; font-size: 21px; font-weight: 580; letter-spacing: -0.03em; }
+.plat p { margin-top: 6px; font-size: 14.5px; color: var(--ink-2); }
+.plat .go { margin-top: auto; padding-top: 18px; font-size: 15px; font-weight: 500; }
+.plat .go svg { width: .72em; height: .72em; vertical-align: -0.04em; margin-left: 2px; }
+.plat .state { margin-top: auto; padding-top: 18px; font-size: 13px; color: var(--ink-3); font-weight: 500; }
+@media (max-width: 900px) { .plats { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .plats { grid-template-columns: 1fr; } }
+
+/* Closing */
+.closing { padding: 150px 0 130px; text-align: center; }
+.closing h2 { font-size: clamp(46px, 7.4vw, 88px); font-weight: 540; letter-spacing: -0.045em; line-height: 1; }
+.closing h2 span { background: var(--brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.closing p { margin-top: 18px; color: var(--ink-2); font-size: 19px; }
+.closing .btns { margin-top: 34px; }
+
+/* Footer */
+.foot { background: var(--bg-2); padding: 40px 0 46px; font-size: 12px; color: var(--ink-2); line-height: 1.5; letter-spacing: -0.005em; }
+.foot-top { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+.foot-top img { height: 20px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-left: auto; }
+.foot-links a { color: var(--ink-2); }
+.foot-links a:hover { color: var(--ink); }
+.legal { padding-top: 20px; max-width: 80ch; }
+.legal p + p { margin-top: 10px; }
+
+/* ══ Motion ══════════════════════════════════════════════════════════════ */
+html.anim .rv { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+html.anim .rv.in { opacity: 1; transform: none; }
+html.anim .rv.d1 { transition-delay: .08s; } html.anim .rv.d2 { transition-delay: .16s; } html.anim .rv.d3 { transition-delay: .24s; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  html.anim .rv { opacity: 1; transform: none; }
+  .plus-card::before { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="nav-logo" href="/welcome" aria-label="Alline Chat home"><img src="/alline.svg" alt="Alline Chat" /></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#story">Overview</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#features">Features</a>
+      <a href="/plus">Plus</a>
+      <a href="/download">Download</a>
+      <a href="/login">Sign in</a>
+    </nav>
+    <a class="nav-cta" href="/login">Open Alline</a>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="chip"><i data-ico="lockFill"></i>End-to-end encrypted. Always.</span>
+    <h1>Talk like nobody's listening.<span class="soft">Because nobody is.</span></h1>
+    <p class="hero-sub">A free messenger that locks every chat on your phone before it goes anywhere. Calls, groups and voice notes included.</p>
+    <div class="btns">
+      <a class="btn btn-blue" href="/login">Open Alline</a>
+      <a class="btn btn-link" href="/apk/app-release.apk">Download for Android <i data-ico="chevronLeft" data-ico-class="fwd"></i></a>
+    </div>
+    <p class="hero-note">On Android and the web. iPhone and Windows are in testing.</p>
+  </div>
+  <div class="stage" id="stage">
+    <div class="device d-mid" style="--w:300px"><img src="/landing/chat-leo.webp" alt="A chat in Alline: Leo sends a photo from a hike, Mia replies to it, Leo answers with a voice note and Mia hearts his message" width="720" height="1560" fetchpriority="high" /></div>
+    <span class="tag l rv" style="top:170px"><i data-ico="photo"></i>Photos</span>
+    <span class="tag r rv d1" style="top:390px"><i data-ico="arrowshapeTurnUpLeft"></i>Replies</span>
+    <span class="tag l rv d2" style="top:468px"><i data-ico="waveform"></i>Voice notes</span>
+    <span class="tag r rv d3" style="top:548px"><i data-ico="heartFill"></i>Reactions</span>
+  </div>
+</section>
+
+<section class="pad" id="story" style="padding-top:60px">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow rv">Disappearing messages</p>
+      <h2 class="h2 rv d1">Some things shouldn't<br><span class="grey">stick around.</span></h2>
+      <p class="lead rv d2">A door code. A wifi password. The thing you'll regret by Monday. Put a timer on the chat and new messages delete themselves when it runs out.</p>
+      <ul class="facts rv d2">
+        <li><i data-ico="timer"></i>From a minute up to a year</li>
+        <li><i data-ico="person2Fill"></i>Either of you can turn it on, and both of you see it</li>
+        <li><i data-ico="trash"></i>Gone for both of you, and from our servers</li>
+      </ul>
+    </div>
+    <div class="device rv d1"><img src="/landing/chat-disappearing.webp" alt="Mia's chat with Sofia: Mia turned on disappearing messages for 1 hour, then Sofia sent the door code and wifi password for their flat" width="720" height="1560" loading="lazy" decoding="async" /></div>
+  </div>
+</section>
+
+<section class="pad privacy" id="privacy">
+  <div class="wrap center">
+    <div class="lockmark rv"><i data-ico="lockFill"></i></div>
+    <p class="eyebrow rv">Privacy</p>
+    <h2 class="h2 rv d1">We can't read your messages.<br><span class="grey">That's the whole point.</span></h2>
+    <p class="lead rv d2" style="margin-top:20px">Your phone locks every message before it leaves. Only the people in the chat hold the keys. Not us, not anyone in between.</p>
+
+    <div class="cipher rv d2">
+      <div class="cipher-row"><span class="who">What our servers see</span><span class="txt" id="cipherText">E2E3·kS9f+Qm2Ztx0Lw8bPnR4yVcA1hJ7uGd3eXoTq6NfMs</span></div>
+      <div class="cipher-row"><span class="who">What Mia sees</span><span class="bubble">Door code is 4417</span></div>
+    </div>
+
+    <div class="specs">
+      <div class="spec rv"><i data-ico="lockFill"></i><h4>Locked on your phone</h4><p>Private chats and groups are encrypted on your device, and each message gets a fresh key.</p></div>
+      <div class="spec rv d1"><i data-ico="shieldFill"></i><h4>Ready for quantum</h4><p>New conversations add a post-quantum key exchange (ML-KEM-768) on top of the classic one.</p></div>
+      <div class="spec rv d2"><i data-ico="checkmarkCircleFill"></i><h4>No hidden devices</h4><p>Every device on an account goes into a public, signed log. A new one can't sneak in quietly.</p></div>
+      <div class="spec rv d3"><i data-ico="qrcode"></i><h4>Check it's really them</h4><p>Scan a security code in person, and Alline warns you loudly if it ever changes.</p></div>
+    </div>
+    <div class="pledges rv">
+      <span><i data-ico="checkmarkCircleFill"></i>No ads</span>
+      <span><i data-ico="checkmarkCircleFill"></i>No trackers</span>
+      <span><i data-ico="checkmarkCircleFill"></i>App lock</span>
+      <span><i data-ico="checkmarkCircleFill"></i>Encrypted media</span>
+    </div>
+    <p style="margin-top:26px" class="rv"><a href="/security">How it works under the hood <i data-ico="chevronLeft" data-ico-class="fwd"></i></a></p>
+  </div>
+</section>
+
+<section class="pad" id="verify">
+  <div class="wrap split rev">
+    <div>
+      <p class="eyebrow rv">Security code</p>
+      <h2 class="h2 rv d1">Make sure it's<br><span class="grey">really Leo.</span></h2>
+      <p class="lead rv d2">Every chat has a code only the two of you can make. If Leo's phone shows the same numbers, nobody has slipped a device into the conversation. Not even us.</p>
+      <ul class="facts rv d2">
+        <li><i data-ico="qrcode"></i>Scan each other's QR code, or read the numbers on a call</li>
+        <li><i data-ico="checkmarkCircleFill"></i>Checked against a public, signed log of every device</li>
+        <li><i data-ico="exclamationmarkTriangle"></i>A loud warning in the chat if the code ever changes</li>
+      </ul>
+    </div>
+    <div class="device rv d1"><img src="/landing/security-code.webp" alt="Mia's security code screen for Leo: a QR code, a 30-digit code, and labels for the protocol and the public key log" width="720" height="1560" loading="lazy" decoding="async" /></div>
+  </div>
+</section>
+
+<section class="pad" id="groups" style="padding-top:20px">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow rv">Groups</p>
+      <h2 class="h2 rv d1">Plans, without<br><span class="grey">the chaos.</span></h2>
+      <p class="lead rv d2">Drop the event in the group and everyone sees when, where and who's in, with a countdown pinned at the top until it starts.</p>
+      <ul class="facts rv d2">
+        <li><i data-ico="clock"></i>Events with RSVPs and reminders</li>
+        <li><i data-ico="personCropCircle"></i>Everyone's photo beside what they said</li>
+        <li><i data-ico="lockFill"></i>Private groups are end-to-end encrypted too</li>
+      </ul>
+    </div>
+    <div class="device rv d1"><img src="/landing/group.webp" alt="A group chat called Friends: Sofia booked flights, Noah shared their place in Alfama, Leo is packing, and a Dinner on the rooftop event shows 1 going" width="720" height="1560" loading="lazy" decoding="async" /></div>
+  </div>
+</section>
+
+<section class="pad duo-sec" style="padding-top:20px">
+  <div class="wrap duo">
+    <figure class="rv">
+      <div class="device"><img src="/landing/chats.webp" alt="Mia's inbox: the Friends group, Sofia, Leo and Noah" width="720" height="1560" loading="lazy" decoding="async" /></div>
+      <figcaption><b>Everyone in one inbox.</b> Newest on top, the way it should be.</figcaption>
+    </figure>
+    <figure class="rv d1">
+      <div class="device"><img src="/landing/call.webp" alt="A voice call with Leo Martin, 15 seconds in" width="720" height="1560" loading="lazy" decoding="async" /></div>
+      <figcaption><b>Or skip the typing.</b> Voice and video calls, one tap from any chat.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="pad" id="features">
+  <div class="wrap">
+    <div class="center" style="max-width:760px">
+      <p class="eyebrow rv">The rest of the toolbox</p>
+      <h2 class="h2 rv d1">All the things a messenger<br><span class="grey">should already do.</span></h2>
+    </div>
+    <div class="cards">
+      <div class="cardx w2 rv" style="--c:#FF375F"><span class="big"><i data-ico="playFill"></i></span><span class="glyph"><i data-ico="playFill"></i></span><span class="k">WatchTogether</span><h3>Same video. Same second. Different couches.</h3><p>Start a video in a chat and watch it in sync, talking the whole way through.</p></div>
+      <div class="cardx rv d1" style="--c:#007AFF"><span class="big"><i data-ico="megaphoneFill"></i></span><span class="glyph"><i data-ico="megaphoneFill"></i></span><span class="k">Channels</span><h3>Say it once to three thousand readers.</h3></div>
+      <div class="cardx rv d2" style="--c:#5856D6"><span class="big"><i data-ico="circleGrid3x3"></i></span><span class="glyph"><i data-ico="circleGrid3x3"></i></span><span class="k">Mini apps</span><h3>Tiny apps, right inside your chats.</h3></div>
+      <div class="cardx rv" style="--c:#FF9500"><span class="big"><i data-ico="squareAndPencil"></i></span><span class="glyph"><i data-ico="squareAndPencil"></i></span><span class="k">Notes</span><h3>A chat with yourself, for the stuff you'll forget.</h3></div>
+      <div class="cardx rv d1" style="--c:#FF2D55"><span class="big"><i data-ico="photo"></i></span><span class="glyph"><i data-ico="photo"></i></span><span class="k">Stories</span><h3>Today's moments, gone in a day.</h3></div>
+      <div class="cardx w2 rv d2" style="--c:#30B0C7"><span class="big"><i data-ico="folderFill"></i></span><span class="glyph"><i data-ico="folderFill"></i></span><span class="k">Folders</span><h3>Work over here. Memes over there.</h3></div>
+    </div>
+  </div>
+</section>
+
+<section class="pad" id="plus" style="padding-top:20px">
+  <div class="wrap">
+    <div class="plus-card rv">
+      <div>
+        <p class="mark">✦ ALLINE PLUS</p>
+        <h2>A little extra,<br>if you want it.</h2>
+        <p class="lead">Alline is complete for free. Plus is for more space, more speed and a badge that says you're in.</p>
+        <div class="perks">
+          <div><i data-ico="internaldriveFill"></i>Up to 1 TB of storage</div>
+          <div><i data-ico="checkmarkCircleFill"></i>The ✦ badge next to your name</div>
+          <div><i data-ico="boltFill"></i>Turbo uploads for big files</div>
+          <div><i data-ico="waveformPath"></i>Voice messages, transcribed</div>
+          <div><i data-ico="personCropCircle"></i>Up to 100 accounts on one phone</div>
+        </div>
+        <div class="btns">
+          <a class="btn btn-white" href="/pricing">See pricing</a>
+          <a class="btn btn-link" href="/login">Get it in the app <i data-ico="chevronLeft" data-ico-class="fwd"></i></a>
+        </div>
+      </div>
+      <div class="device"><img src="/landing/plus.webp" alt="The Alline Plus screen in the app" width="720" height="1560" loading="lazy" decoding="async" /></div>
+    </div>
+  </div>
+</section>
+
+<section class="pad" id="download" style="padding-top:20px">
+  <div class="wrap">
+    <div class="center" style="max-width:760px">
+      <p class="eyebrow rv">Download</p>
+      <h2 class="h2 rv d1">Grab it wherever you are.</h2>
+      <p class="lead rv d2" style="margin-top:18px">One account on all of them. Each device unlocks your messages on its own.</p>
+    </div>
+    <div class="plats">
+      <div class="plat rv"><i data-ico="globe"></i><h4>Web</h4><p>Any browser, nothing to install.</p><a class="go" href="/login">Open Alline <i data-ico="chevronLeft" data-ico-class="fwd"></i></a></div>
+      <div class="plat rv d1"><svg class="brand" viewBox="0 0 16 16" fill="currentColor" role="img" aria-label="Android"><path d="m10.213 1.471.691-1.26q.069-.124-.048-.192-.128-.057-.195.058l-.7 1.27A4.8 4.8 0 0 0 8.005.941q-1.032 0-1.956.404l-.7-1.27Q5.281-.037 5.154.02q-.117.069-.049.193l.691 1.259a4.25 4.25 0 0 0-1.673 1.476A3.7 3.7 0 0 0 3.5 5.02h9q0-1.125-.623-2.072a4.27 4.27 0 0 0-1.664-1.476ZM6.22 3.303a.37.37 0 0 1-.267.11.35.35 0 0 1-.263-.11.37.37 0 0 1-.107-.264.37.37 0 0 1 .107-.265.35.35 0 0 1 .263-.11q.155 0 .267.11a.36.36 0 0 1 .112.265.36.36 0 0 1-.112.264m4.101 0a.35.35 0 0 1-.262.11.37.37 0 0 1-.268-.11.36.36 0 0 1-.112-.264q0-.154.112-.265a.37.37 0 0 1 .268-.11q.155 0 .262.11a.37.37 0 0 1 .107.265q0 .153-.107.264M3.5 11.77q0 .441.311.75.311.306.76.307h.758l.01 2.182q0 .414.292.703a.96.96 0 0 0 .7.288.97.97 0 0 0 .71-.288.95.95 0 0 0 .292-.703v-2.182h1.343v2.182q0 .414.292.703a.97.97 0 0 0 .71.288.97.97 0 0 0 .71-.288.95.95 0 0 0 .292-.703v-2.182h.76q.436 0 .749-.308.31-.307.311-.75V5.365h-9zm10.495-6.587a.98.98 0 0 0-.702.278.9.9 0 0 0-.293.685v4.063q0 .406.293.69a.97.97 0 0 0 .702.284q.42 0 .712-.284a.92.92 0 0 0 .293-.69V6.146a.9.9 0 0 0-.293-.685 1 1 0 0 0-.712-.278m-12.702.283a1 1 0 0 1 .712-.283q.41 0 .702.283a.9.9 0 0 1 .293.68v4.063a.93.93 0 0 1-.288.69.97.97 0 0 1-.707.284 1 1 0 0 1-.712-.284.92.92 0 0 1-.293-.69V6.146q0-.396.293-.68"/></svg><h4>Android</h4><p>The full app, straight from us.</p><a class="go" href="/apk/app-release.apk">Download APK <i data-ico="chevronLeft" data-ico-class="fwd"></i></a></div>
+      <div class="plat rv d2"><svg class="brand" viewBox="0 0 16 16" fill="currentColor" role="img" aria-label="Apple"><path d="M11.182.008C11.148-.03 9.923.023 8.857 1.18c-1.066 1.156-.902 2.482-.878 2.516s1.52.087 2.475-1.258.762-2.391.728-2.43m3.314 11.733c-.048-.096-2.325-1.234-2.113-3.422s1.675-2.789 1.698-2.854-.597-.79-1.254-1.157a3.7 3.7 0 0 0-1.563-.434c-.108-.003-.483-.095-1.254.116-.508.139-1.653.589-1.968.607-.316.018-1.256-.522-2.267-.665-.647-.125-1.333.131-1.824.328-.49.196-1.422.754-2.074 2.237-.652 1.482-.311 3.83-.067 4.56s.625 1.924 1.273 2.796c.576.984 1.34 1.667 1.659 1.899s1.219.386 1.843.067c.502-.308 1.408-.485 1.766-.472.357.013 1.061.154 1.782.539.571.197 1.111.115 1.652-.105.541-.221 1.324-1.059 2.238-2.758q.52-1.185.473-1.282"/><path d="M11.182.008C11.148-.03 9.923.023 8.857 1.18c-1.066 1.156-.902 2.482-.878 2.516s1.52.087 2.475-1.258.762-2.391.728-2.43m3.314 11.733c-.048-.096-2.325-1.234-2.113-3.422s1.675-2.789 1.698-2.854-.597-.79-1.254-1.157a3.7 3.7 0 0 0-1.563-.434c-.108-.003-.483-.095-1.254.116-.508.139-1.653.589-1.968.607-.316.018-1.256-.522-2.267-.665-.647-.125-1.333.131-1.824.328-.49.196-1.422.754-2.074 2.237-.652 1.482-.311 3.83-.067 4.56s.625 1.924 1.273 2.796c.576.984 1.34 1.667 1.659 1.899s1.219.386 1.843.067c.502-.308 1.408-.485 1.766-.472.357.013 1.061.154 1.782.539.571.197 1.111.115 1.652-.105.541-.221 1.324-1.059 2.238-2.758q.52-1.185.473-1.282"/></svg><h4>iPhone</h4><p>A native iOS app, being tested now.</p><span class="state">In testing</span></div>
+      <div class="plat rv d3"><svg class="brand" viewBox="0 0 16 16" fill="currentColor" role="img" aria-label="Windows"><path d="M6.555 1.375 0 2.237v5.45h6.555zM0 13.795l6.555.933V8.313H0zm7.278-5.4.026 6.378L16 16V8.395zM16 0 7.33 1.244v6.414H16z"/></svg><h4>Windows</h4><p>A real desktop app, not a browser in a box.</p><span class="state">In testing</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="closing">
+  <div class="wrap">
+    <h2 class="rv">Go on.<br><span>Say hi.</span></h2>
+    <p class="rv d1">It's free, and it takes about a minute.</p>
+    <div class="btns rv d2">
+      <a class="btn btn-blue" href="/login">Open Alline</a>
+      <a class="btn btn-link" href="/apk/app-release.apk">Download for Android <i data-ico="chevronLeft" data-ico-class="fwd"></i></a>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <img src="/alline.svg" alt="Alline Chat" />
+      <div class="foot-links">
+        <a href="/welcome">Home</a>
+        <a href="/security">Security</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/terms">Terms &amp; Conditions</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/refund">Refunds</a>
+        <a href="/login">Sign in</a>
+      </div>
+    </div>
+    <div class="legal">
+      <p>
+        Alline Chat is made by a small independent team building a messenger that is
+        private by default — end-to-end encrypted for everyone, free of ads and free of
+        trackers.
+      </p>
+      <p>
+        Development and day-to-day operation of the service are led by Pavel Melkonyan.
+        Alline Plus is sold by Alisa Pashayan, registered as a sole trader in Armenia,
+        who acts as the legal seller of record — the name that appears on your invoice.
+      </p>
+      <p>
+        We read every message sent to
+        <a href="mailto:support@allinechat.com">support@allinechat.com</a>, usually
+        within two business days. © 2026 Alline Chat.
+      </p>
+    </div>
+  </div>
+</footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  var reduce = false;
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (!reduce) root.classList.add("anim");
+
+  var nav = document.getElementById("nav");
+
+  /* ── Hero: the phone settles up into place as the page scrolls ─────── */
+  // One transform on a plain image, set once per frame — nothing to repaint.
+  var dMid = document.getElementById("stage").querySelector(".d-mid");
+  var lastP = -1;
+  function placeStage(p) {
+    if (Math.abs(p - lastP) < 0.002) return;
+    lastP = p;
+    dMid.style.transform = "translate3d(-50%," + (36 - 36 * p) + "px,0) scale(" + (0.95 + 0.05 * p) + ")";
+  }
+
+  var ticking = false;
+  function frame() {
+    ticking = false;
+    var y = window.scrollY;
+    nav.classList.toggle("stuck", y > 4);
+    if (!reduce && window.innerWidth > 760 && y < 900) placeStage(Math.min(1, y / 460));
+  }
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
+  window.addEventListener("resize", function () { lastP = -1; frame(); });
+  if (window.innerWidth > 760) placeStage(reduce ? 1 : 0);
+  frame();
+
+  /* ── Privacy: what the server stores keeps changing; what they read doesn't ── */
+  var cipherEl = document.getElementById("cipherText");
+  var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  var scrambling = null;
+  function scramble() {
+    var s = "E2E3·";
+    for (var i = 0; i < 46; i++) s += chars[(Math.random() * chars.length) | 0];
+    cipherEl.textContent = s;
+  }
+
+  /* ── Reveals, and the scramble only while it's on screen ───────────── */
+  if (!reduce && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.06 });
+    document.querySelectorAll(".rv").forEach(function (el) { io.observe(el); });
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting && !scrambling) scrambling = setInterval(scramble, 150);
+        else if (!e.isIntersecting && scrambling) { clearInterval(scrambling); scrambling = null; }
+      });
+    }).observe(cipherEl);
+  } else {
+    document.querySelectorAll(".rv").forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+</body>
+</html>

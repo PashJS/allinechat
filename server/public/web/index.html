@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <script>
+    // Runs before the stylesheet paints: a theme applied later would show a
+    // white flash on every load, which is exactly what dark mode is for.
+    // "system" stores nothing and lets the prefers-color-scheme query decide.
+    (function () {
+      try {
+        var t = localStorage.getItem("alline.theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+      var dark = document.documentElement.dataset.theme === "dark" ||
+        (!document.documentElement.dataset.theme &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches);
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.content = dark ? "#000000" : "#ffffff";
+    })();
+  </script>
+  <title>Alline</title>
+  <link rel="canonical" href="https://allinechat.com/" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/favicon.png" />
+  <!-- Inter is served from our own origin (tools/vendor-inter.js). Fetching it
+       from fonts.gstatic.com meant two extra origins to resolve before the
+       first glyph existed, so the app painted in Segoe UI and flipped to Inter
+       when the request landed — or stayed in Segoe UI wherever Google Fonts is
+       slow or blocked. Preloading the latin subset gets it in before first
+       paint; the other subsets load only if a page actually uses their glyphs. -->
+  <!-- No ?v= here: the URL must match the one inter.css requests byte for byte
+       or the preload is wasted and the file is fetched twice. -->
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/fonts/inter.css?v=__V__" />
+  <link rel="stylesheet" href="/miniapps/alline-runtime.css?v=__V__" />
+  <link rel="stylesheet" href="/styles.css?v=__V__" />
+  <link rel="stylesheet" href="/glass.css?v=__V__" />
+  <link rel="stylesheet" href="/groupcall.css?v=__V__" />
+  <!-- The redesign. Loaded last so it wins without !important. -->
+  <link rel="stylesheet" href="/app.css?v=__V__" />
+  <link rel="stylesheet" href="/call-v2.css?v=__V__" />
+  <link rel="stylesheet" href="/multitask.css?v=__V__" />
+  <link rel="stylesheet" href="/events.css?v=__V__" />
+  <link rel="stylesheet" href="/profile-music.css?v=__V__" />
+  <link rel="stylesheet" href="/builtin-apps.css?v=__V__" />
+  <link rel="stylesheet" href="/watch.css?v=__V__" />
+  <link rel="stylesheet" href="/media-viewer.css?v=__V__" />
+</head>
+<body>
+  <!-- Starts collapsed in the markup because that is the default. The script
+       below runs during parse, before first paint, so a returning visitor who
+       opened the sidebar never sees it slide open on load and everyone else
+       never sees it snap shut once home.js boots. Same trick as the theme
+       script in <head>, for the same reason. -->
+  <div class="home nav-collapsed" id="home">
+    <script>
+      try {
+        if (localStorage.getItem("alline.nav.collapsed") === "0") {
+          document.getElementById("home").classList.remove("nav-collapsed");
+        }
+      } catch (e) {}
+    </script>
+    <!-- ── The one piece of permanent chrome: show and hide the destinations
+         column. A child of .home, not of .nav-rail, so it stays put. ── -->
+    <button class="side-toggle" id="side-toggle" type="button"
+            aria-label="Show sidebar" aria-expanded="false" title="Show sidebar">
+      <i data-ico="sidebarLeft"></i>
+    </button>
+
+    <!-- Destinations, as an iPadOS-style sidebar column. Slides in and out
+         from the sidebar button above it; the list panel and conversation
+         shift to make room rather than being covered. -->
+    <nav class="nav-rail" id="nav-rail" aria-label="Destinations">
+      <div class="rail-items">
+        <button class="rail-btn active" id="nav-chats" data-view="chats" type="button">
+          <i data-ico="chatsSidebar"></i>
+          <span class="rail-label">Chats</span>
+          <span class="rail-badge hidden" id="nav-badge">0</span>
+        </button>
+        <button class="rail-btn" id="nav-contacts" data-view="contacts" type="button">
+          <i data-ico="person2Fill"></i>
+          <span class="rail-label">Contacts</span>
+        </button>
+        <button class="rail-btn" id="nav-communities" data-view="communities" type="button">
+          <i data-ico="globe"></i>
+          <span class="rail-label">Discover</span>
+        </button>
+        <button class="rail-btn" id="nav-settings" data-view="settings" type="button">
+          <i data-ico="settingsGear"></i>
+          <span class="rail-label">Settings</span>
+        </button>
+      </div>
+      <!-- Who you are and what others see. Two controls in one box: a button
+           can't hold a button, so the status sits over the name's row. -->
+      <div class="me-box">
+        <button class="rail-btn me-id" id="nav-you" data-view="you" type="button" aria-label="Your profile">
+          <span class="me-av" id="me-av"></span>
+          <span class="rail-label" id="me-name"></span>
+        </button>
+        <button class="me-status" id="me-status" type="button" aria-haspopup="menu" aria-label="Change status"></button>
+        <button class="me-switch" id="me-switch" type="button" aria-haspopup="menu" aria-label="Switch account" title="Switch account">
+          <i data-ico="chevronUp"></i>
+        </button>
+      </div>
+    </nav>
+
+
+    <!-- ── List panel (content swaps with the destination) ── -->
+    <aside class="sidebar" id="sidebar">
+      <!-- Left inset clears the toggle, which floats above this row. -->
+      <div class="side-top">
+        <h1 class="side-title" id="nav-switch-label">Chats</h1>
+      </div>
+      <div class="panel-view" id="view-chats">
+        <div class="panel-head">
+          <span class="panel-title">Chats</span>
+          <div class="panel-actions">
+            <button class="panel-btn" id="new-chat" type="button" title="New conversation" aria-label="New conversation">
+              <i data-ico="squareAndPencil"></i>
+            </button>
+            <button class="panel-btn" id="new-group" type="button" title="New group or channel" aria-label="New group or channel">
+              <i data-ico="person2Fill"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="newchat-bar" id="newchat-bar">
+          <button class="nc-back" id="nc-back" type="button" aria-label="Back">
+            <i data-ico="arrowBackIosNew"></i>
+          </button>
+          <input class="nc-bar-input" id="nc-input" type="text" placeholder="Type a name or username" autocomplete="off" />
+        </div>
+
+      <div class="search-row">
+        <div class="search-box">
+          <i data-ico="search"></i>
+          <input id="search" type="text" placeholder="Search" autocomplete="off" />
+        </div>
+        <button class="filter-btn" id="filter" type="button" title="Filter" aria-label="Filter">
+          <i data-ico="line3HorizontalDecrease"></i>
+        </button>
+      </div>
+
+      <div class="folders">
+        <button class="folder active" id="folder-inbox" type="button">Inbox</button>
+        <button class="folder" id="folder-requests" type="button">
+          Requests <span class="folder-badge hidden" id="req-badge">0</span>
+        </button>
+      </div>
+
+      <div class="sidebar-body">
+        <div id="loading" class="loader-block"></div>
+        <div id="empty" class="state hidden">No conversations yet.</div>
+        <div id="chats" class="chat-list hidden"></div>
+        <div id="requests" class="chat-list hidden"></div>
+        <div id="nc-results" class="chat-list"></div>
+      </div>
+      </div>
+
+      <!-- Contacts -->
+      <div class="panel-view hidden" id="view-contacts">
+        <div class="panel-title">Contacts</div>
+        <div class="search-row">
+          <div class="search-box">
+            <i data-ico="search"></i>
+            <input id="contact-search" type="text" placeholder="Find people" autocomplete="off" />
+          </div>
+        </div>
+        <div class="sidebar-body">
+          <div id="contacts-empty" class="state hidden">No contacts yet.</div>
+          <div id="contacts-list" class="chat-list"></div>
+        </div>
+      </div>
+
+      <!-- Mini apps + communities share the Discover panel -->
+      <!-- Communities (discover public groups & channels) -->
+      <div class="panel-view hidden" id="view-communities">
+        <div class="panel-title">Discover</div>
+        <div class="search-row">
+          <div class="search-box">
+            <i data-ico="search"></i>
+            <input id="comm-search" type="text" placeholder="Search communities" autocomplete="off" />
+          </div>
+        </div>
+        <div class="sidebar-body">
+          <!-- Mini apps first: the shortest list, and the one Discover is for -->
+          <div class="disc-head" id="ma-head">Mini apps</div>
+          <div id="ma-list" class="chat-list"></div>
+          <div class="disc-head">Communities</div>
+          <div class="comm-intro">Suggested public groups &amp; channels to join</div>
+          <div id="comm-empty" class="state hidden">No public communities yet.</div>
+          <div id="comm-list" class="chat-list"></div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="panel-view hidden" id="view-settings">
+        <!-- Main list -->
+        <div class="settings-list" id="settings-list">
+          <div class="panel-title">Settings</div>
+          <div class="settings-body">
+            <div class="set-account" id="set-account"></div>
+            <div id="settings-groups"></div>
+            <button class="set-logout" id="logout-settings" type="button">Log out</button>
+          </div>
+        </div>
+        <!-- Detail sub-page -->
+        <div class="settings-detail hidden" id="settings-detail">
+          <div class="sd-head">
+            <button class="sd-back" id="sd-back" type="button" aria-label="Back">
+              <i data-ico="arrowBackIosNew"></i>
+            </button>
+            <div class="sd-title" id="sd-title"></div>
+          </div>
+          <div class="sd-scroll" id="sd-body"></div>
+          <div class="sd-searchwrap" id="sd-searchwrap">
+            <input class="sd-search" id="sd-search" type="text" placeholder="Search" autocomplete="off" />
+          </div>
+        </div>
+      </div>
+
+      <!-- You -->
+      <div class="panel-view hidden" id="view-you">
+        <div class="you-body">
+          <div class="you-banner" id="you-banner">
+            <button class="you-banner-edit" id="you-banner-edit" type="button" title="Change banner" aria-label="Change banner">
+              <i data-ico="photo"></i>
+            </button>
+          </div>
+          <div class="you-head">
+            <div class="you-av-wrap">
+              <div class="avatar you-avatar" id="you-avatar"></div>
+              <button class="you-av-edit" id="you-av-edit" type="button" title="Change photo" aria-label="Change photo">
+                <i data-ico="photoCamera"></i>
+              </button>
+            </div>
+            <div class="you-id-row">
+              <div class="you-name" id="you-name"></div>
+              <button class="you-id-edit" id="you-name-edit" type="button" title="Change name" aria-label="Change name">
+                <i data-ico="pencil"></i>
+              </button>
+            </div>
+            <div class="pm-slot you-music" id="you-music"></div>
+            <div class="you-id-row">
+              <div class="you-handle" id="you-handle"></div>
+              <button class="you-id-edit" id="you-username-edit" type="button" title="Change username" aria-label="Change username">
+                <i data-ico="pencil"></i>
+              </button>
+            </div>
+          </div>
+          <div class="you-bio-card">
+            <div class="you-bio" id="you-bio"></div>
+            <button class="you-bio-edit" id="you-bio-edit" type="button" title="Edit bio">Edit</button>
+          </div>
+          <div class="you-pa-row">
+            <button class="you-pa-btn" id="you-add-story" type="button">
+              <i data-ico="plusCircle"></i>
+              <span>Add to story</span>
+            </button>
+            <button class="you-pa-btn" id="you-new-post" type="button">
+              <i data-ico="squareAndPencil"></i>
+              <span>New post</span>
+            </button>
+          </div>
+          <div class="you-posts-head">POSTS</div>
+          <div class="you-posts" id="you-posts"></div>
+          <button class="you-qr-btn" id="you-qr-btn" type="button">
+            <i data-ico="qrcode"></i>
+            <span>My QR code</span>
+          </button>
+          <button class="set-logout" id="logout-you" type="button">Log out</button>
+        </div>
+        <input type="file" id="you-av-input" accept="image/*" hidden />
+        <input type="file" id="you-banner-input" accept="image/*" hidden />
+        <input type="file" id="you-story-input" accept="image/*,video/*" hidden />
+      </div>
+    </aside>
+
+    <!-- ── Right: empty state (Late Night Delight) OR the open chat ── -->
+    <main class="main">
+      <div class="empty-state" id="empty-state">
+        <div class="chat-ico">
+          <i data-ico="textBubbleFill"></i>
+        </div>
+        <h2>No chats selected</h2>
+        <p>Choose a conversation from the left to start messaging.</p>
+      </div>
+
+      <section class="chat-view hidden" id="chat-view">
+        <div class="chat-aura" aria-hidden="true"><i></i><i></i><i></i></div>
+        <header class="chat-header">
+          <!-- Back / forward through the chats opened in this tab, like a browser. -->
+          <div class="cv-hist" id="cv-hist" data-glass="capsule" role="group" aria-label="Chat history">
+            <button class="cv-hist-btn" id="cv-prev" type="button" title="Previous chat" aria-label="Previous chat" disabled>
+              <i data-ico="chevronLeft"></i>
+            </button>
+            <button class="cv-hist-btn" id="cv-next" type="button" title="Next chat" aria-label="Next chat" disabled>
+              <i data-ico="chevronRight"></i>
+            </button>
+          </div>
+          <button class="cv-back icon-btn" id="cv-back" type="button" aria-label="Back" data-glass="capsule">
+            <i data-ico="arrowBackIosNew"></i>
+          </button>
+          <!-- Round back button, shown only inside a comments thread → channel feed -->
+          <button class="cv-cback" id="cv-cback" type="button" aria-label="Back to channel" title="Back to channel" data-glass="capsule">
+            <i data-ico="arrowBackIosNew"></i>
+          </button>
+          <div class="cv-who" data-glass="capsule">
+            <div class="avatar" id="cv-avatar"></div>
+            <div class="cv-titlebox">
+              <div class="cv-title" id="cv-title"></div>
+              <div class="cv-status" id="cv-status"></div>
+            </div>
+          </div>
+          <div class="cv-actions" id="cv-actions" data-glass="capsule">
+            <button class="icon-btn cv-callbtn" id="cv-call" type="button" title="Voice call" aria-label="Voice call">
+              <i data-ico="phoneFill"></i>
+            </button>
+            <button class="icon-btn cv-callbtn" id="cv-video" type="button" title="Video call" aria-label="Video call">
+              <i data-ico="videoFill"></i>
+            </button>
+            <button class="icon-btn cv-callbtn" id="cv-watch" type="button" title="Watch together" aria-label="Watch together">
+              <i data-ico="playCircle"></i>
+            </button>
+          </div>
+        </header>
+        <!-- Selection top bar — replaces the header while picking messages -->
+        <div class="sel-bar hidden" id="sel-bar">
+          <button class="icon-btn sel-x" id="sel-x" type="button" aria-label="Cancel selection" title="Cancel" data-glass="capsule">
+            <i data-ico="close"></i>
+          </button>
+          <div class="sel-count" id="sel-count" data-glass="capsule" aria-live="polite">1 selected</div>
+        </div>
+        <div class="e2e-banner hidden" id="e2e-banner"></div>
+        <div class="messages" id="messages"></div>
+        <!-- A running Mini App renders here, replacing the conversation. -->
+        <div class="ma-stage hidden" id="ma-stage"></div>
+        <div class="compose-ctx hidden" id="compose-ctx">
+          <span class="cc-icon" id="cc-icon"></span>
+          <div class="cc-main">
+            <div class="cc-label" id="cc-label"></div>
+            <div class="cc-text" id="cc-text"></div>
+            <div class="cc-note hidden" id="cc-note"></div>
+          </div>
+          <button class="cc-close" id="cc-close" type="button" aria-label="Cancel">
+            <i data-ico="close"></i>
+          </button>
+        </div>
+        <div class="attach-stage hidden" id="attach-stage"></div>
+        <!-- Live link preview while composing (Chat → Link previews) -->
+        <div class="compose-link hidden" id="compose-link"></div>
+        <!-- Autocorrect bubble (Chat → Autocorrect) — tap the word to apply -->
+        <div class="ac-bubble hidden" id="ac-bubble">
+          <button class="ac-word" id="ac-word" type="button"></button>
+          <button class="ac-close" id="ac-close" type="button" aria-label="Dismiss">
+            <i data-ico="close"></i>
+          </button>
+        </div>
+        <!-- Bot chats: the command sheet, and a Start button before the first message. -->
+        <div class="bot-sheet hidden" id="bot-sheet" role="menu" aria-label="Bot commands"></div>
+        <button class="bot-start" id="bot-start" type="button">Start</button>
+        <form class="composer" id="composer" autocomplete="off">
+          <button class="bot-menu-btn" id="bot-menu-btn" type="button" aria-label="Bot commands" title="Commands" aria-haspopup="menu" aria-expanded="false">
+            <i data-ico="line3Horizontal"></i>
+          </button>
+          <button class="attach-btn" id="attach-btn" type="button" aria-label="Attach" title="Attach" data-glass="capsule">
+            <i data-ico="plus"></i>
+          </button>
+          <button class="cancel-btn" id="cancel-btn" type="button" aria-label="Cancel recording" title="Cancel" data-glass="capsule">
+            <i data-ico="trash"></i>
+          </button>
+          <div class="cv-field" data-glass="22">
+          <textarea id="msg-input" rows="1" placeholder="Message" autocomplete="off"></textarea>
+          <div class="recording-bar" id="recording-bar">
+            <span class="rec-dot"></span>
+            <span class="rec-time" id="rec-time">0:00</span>
+            <span class="rec-hint">Recording…</span>
+          </div>
+          <!-- Channel owner only: fades in while composing a post; opens the
+               post-settings popover (reactions / comments / signed / silent). -->
+          <button class="channel-gear" id="channel-gear" type="button" aria-label="Post settings" title="Post settings">
+            <i data-ico="gearshapeFill"></i>
+          </button>
+          </div>
+          <div class="send-slot" data-glass="capsule">
+            <button class="mic-btn" id="mic-btn" type="button" aria-label="Record voice message" title="Hold to record">
+              <i data-ico="micFill"></i>
+            </button>
+            <button class="send-btn" id="send-btn" type="submit" aria-label="Send">
+              <i data-ico="paperplaneFill"></i>
+            </button>
+          </div>
+        </form>
+        <!-- Selection action bar — replaces the composer while picking messages -->
+        <div class="sel-actions hidden" id="sel-actions" role="toolbar" aria-label="Selected messages" data-glass="capsule"></div>
+        <!-- Channel bar — replaces the composer for subscribers (read-only feed) -->
+        <div class="channel-bar" id="channel-bar">
+          <button class="cb-side" id="cb-chat" type="button" aria-label="Channel info" title="Channel info">
+            <i data-ico="bubbleLeftFill"></i>
+          </button>
+          <button class="cb-mute" id="cb-mute" type="button"><span id="cb-mute-label">Mute</span></button>
+          <button class="cb-side" id="cb-share" type="button" aria-label="Share channel" title="Share channel">
+            <i data-ico="share"></i>
+          </button>
+        </div>
+        <!-- Join bar — replaces the composer while previewing a space you haven't joined -->
+        <div class="join-bar" id="join-bar">
+          <button class="join-big" id="join-big" type="button">Join</button>
+        </div>
+        <input type="file" id="file-media" accept="image/*,video/*" hidden />
+        <input type="file" id="file-any" hidden />
+      </section>
+    </main>
+
+    <!-- Right-side profile panel — the chat shrinks to make room for it -->
+    <aside class="profile-panel" id="profile-panel">
+      <div class="pp-inner">
+        <div class="pp-head">
+          <button class="pp-icon-btn" id="pp-close" type="button" aria-label="Close">
+            <i data-ico="close"></i>
+          </button>
+          <button class="pp-icon-btn" id="pp-menu-btn" type="button" aria-label="Menu">
+            <i data-ico="moreVert"></i>
+          </button>
+        </div>
+        <div class="pp-body">
+          <div class="pp-avatar" id="pp-avatar"></div>
+          <div class="pp-name" id="pp-name"></div>
+          <div class="pm-slot pp-music" id="pp-music"></div>
+          <div class="pp-status" id="pp-status"></div>
+          <div class="pp-actions" id="pp-actions"></div>
+          <div class="pp-group hidden" id="pp-group">
+            <div class="pp-sec" id="pp-link-sec" hidden>
+              <div class="pp-section-title">Link</div>
+              <div class="pp-link" id="pp-link"></div>
+            </div>
+            <div class="pp-sec" id="pp-desc-sec">
+              <div class="pp-section-title">Description</div>
+              <div class="pp-desc" id="pp-desc"></div>
+            </div>
+            <div class="pp-sec" id="pp-stats-sec" hidden>
+              <div class="pp-section-title">Stats</div>
+              <div class="pp-stats" id="pp-stats"></div>
+            </div>
+            <div class="pp-sec" id="pp-settings-sec">
+              <div class="pp-section-title">Settings</div>
+              <div class="pp-settings" id="pp-settings"></div>
+            </div>
+            <div class="pp-sec" id="pp-events-sec">
+              <div class="pp-evt-head">
+                <span class="pp-evt-h">Events</span>
+                <button class="pp-evt-add" id="pp-evt-add" type="button">+ Add</button>
+              </div>
+              <div class="pp-events" id="pp-events"></div>
+            </div>
+          </div>
+          <div class="pp-members-wrap hidden" id="pp-members-wrap">
+            <div class="pp-section-title">Members</div>
+            <div class="pp-members" id="pp-members"></div>
+          </div>
+          <div class="pp-sec" id="pp-media-sec">
+            <div class="pp-section-title">Shared media</div>
+            <div class="pp-media" id="pp-media"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Voice call overlay (full screen + minimizable) -->
+  <div class="call-overlay hidden" id="call-overlay">
+    <div class="call-full">
+      <button class="call-min" id="call-min" type="button" aria-label="Minimize" data-glass="capsule">
+        <i data-ico="keyboardArrowDown"></i>
+      </button>
+      <div class="call-hero" data-glass="capsule">
+        <div class="call-avatar" id="call-avatar"></div>
+        <div class="call-name" id="call-name"></div>
+        <div class="call-status" id="call-status"></div>
+      </div>
+      <!-- Mesh participant grid (self + remote tiles) -->
+      <div class="call-grid" id="call-grid"></div>
+      <video id="call-remote-video" class="call-remote-video" autoplay playsinline muted></video>
+      <div class="call-local">
+        <video id="call-local-video" class="call-local-video" autoplay playsinline muted></video>
+        <div class="call-local-ph">
+          <i data-ico="videocamOff"></i>
+        </div>
+      </div>
+      <div class="call-controls" id="call-controls"></div>
+    </div>
+    <div class="call-mini hidden" id="call-mini" data-glass="capsule">
+      <div class="call-mini-av" id="call-mini-av"></div>
+      <div class="call-mini-info">
+        <div class="call-mini-name" id="call-mini-name"></div>
+        <div class="call-mini-time" id="call-mini-time"></div>
+      </div>
+      <div class="call-mini-actions">
+        <button class="call-mini-btn expand" id="call-mini-expand" type="button" title="Full screen" aria-label="Full screen">
+          <i data-ico="arrowUpLeftAndArrowDownRight"></i>
+        </button>
+        <button class="call-mini-btn end" id="call-mini-end" type="button" title="End call" aria-label="End call">
+          <i data-ico="phoneDownFill"></i>
+        </button>
+      </div>
+    </div>
+    <audio id="call-audio" autoplay></audio>
+    <!-- Remote audio sinks live here, one <audio> per peer. Kept OUT of the
+         grid tiles because a tile's <video> is display:none whenever that
+         peer's camera is off, and a hidden element is not a reliable audio
+         sink — that is what broke sound in voice calls. -->
+    <!-- NOT display:none — that is precisely what broke audio on the tiles.
+         An <audio> without `controls` renders nothing anyway, so the container
+         needs no hiding; it just must stay in the layout tree to keep playing. -->
+    <div id="call-audio-sinks" aria-hidden="true"></div>
+    <!-- Add-to-call picker -->
+    <div class="call-add hidden" id="call-add">
+      <div class="call-add-card">
+        <div class="ca-head">Add to call</div>
+        <div class="ca-list" id="ca-list"></div>
+        <button class="ca-close" id="ca-close" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Incoming-call pill — small animated bar that drops from the top -->
+  <div class="call-pill hidden" id="call-incoming">
+    <div class="cp-avatar" id="cp-avatar"></div>
+    <div class="cp-info">
+      <div class="cp-name" id="cp-name"></div>
+      <div class="cp-sub">
+        <span id="cp-sub">Incoming call</span>
+        <span class="cp-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+    </div>
+    <div class="cp-actions">
+      <button class="cp-btn cp-decline" id="cp-decline" type="button" title="Decline" aria-label="Decline" data-glass="capsule" data-glass-style="tinted">
+        <i data-ico="phoneDownFill"></i><span class="cp-lbl" aria-hidden="true">Decline</span>
+      </button>
+      <button class="cp-btn cp-accept" id="cp-accept" type="button" title="Accept" aria-label="Accept" data-glass="capsule" data-glass-style="tinted">
+        <i data-ico="phoneFill"></i><span class="cp-lbl" aria-hidden="true">Accept</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- In-app message notifications — slide in at the bottom-right -->
+  <div class="notif-stack" id="notif-stack"></div>
+
+  <!-- Document compose modal (name / preview image / caption) -->
+  <div class="doc-overlay hidden" id="doc-overlay">
+    <div class="doc-modal">
+      <div class="doc-head">Send document</div>
+      <div class="doc-preview">
+        <img class="doc-skin-img hidden" id="doc-skin-img" alt="" />
+        <div class="doc-skin-ph" id="doc-skin-ph">
+          <i data-ico="docFill"></i>
+          <span class="doc-ext" id="doc-ext"></span>
+        </div>
+      </div>
+      <button class="doc-skin-btn" id="doc-skin-btn" type="button">Change preview image</button>
+      <label class="doc-field"><span>Name</span><input id="doc-name" type="text" autocomplete="off" /></label>
+      <label class="doc-field"><span>Caption</span><input id="doc-caption" type="text" placeholder="Add a caption…" autocomplete="off" /></label>
+      <div class="doc-actions">
+        <button class="doc-cancel" id="doc-cancel" type="button">Cancel</button>
+        <button class="doc-attach" id="doc-attach" type="button">Attach</button>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="doc-skin-input" accept="image/*" hidden />
+
+  <!-- Full-screen media viewer -->
+
+  <!-- Device gate — blocks the app until this browser is approved from a
+       trusted device, or shows a removed-device screen after a revoke. -->
+  <div class="device-gate hidden" id="device-gate">
+    <div class="dg-card">
+      <div class="dg-icon" id="dg-icon"></div>
+      <div class="dg-title" id="dg-title"></div>
+      <div class="dg-text" id="dg-text"></div>
+      <div class="dg-spinner hidden" id="dg-spinner"><div class="spinner"></div><span>Waiting for approval…</span></div>
+      <button class="dg-btn" id="dg-signout" type="button">Sign out</button>
+    </div>
+  </div>
+
+  <!-- Banned gate — full-screen block shown when the server reports a ban. -->
+  <div class="device-gate hidden" id="banned-gate">
+    <div class="dg-card">
+      <div class="dg-icon banned-ico">
+        <i data-ico="nosign"></i>
+      </div>
+      <div class="dg-title" id="bg-title">You've been banned</div>
+      <div class="dg-text" id="bg-text"></div>
+      <div class="dg-text bg-until" id="bg-until"></div>
+      <div class="dg-text bg-appeal" id="bg-appeal"></div>
+
+      <!-- Appeal (shown only when the ban is marked appealable) -->
+      <button class="dg-btn dg-btn-alt hidden" id="bg-appeal-btn" type="button">Appeal this decision</button>
+      <div class="bg-appeal-form hidden" id="bg-appeal-form">
+        <textarea id="bg-appeal-text" rows="4" placeholder="Explain why this should be reviewed…"></textarea>
+        <button class="dg-btn" id="bg-appeal-send" type="button">Submit appeal</button>
+      </div>
+      <div class="dg-text bg-appeal-done hidden" id="bg-appeal-done">Your appeal has been sent. We'll review it and get back to you.</div>
+
+      <button class="dg-btn dg-btn-ghost" id="bg-signout" type="button">Sign out</button>
+    </div>
+  </div>
+
+  <!-- New group -->
+  <div class="picker-overlay hidden" id="newgroup-overlay">
+    <div class="picker-modal">
+      <div class="picker-head">New group</div>
+      <input class="picker-name" id="group-name" type="text" placeholder="Group name" autocomplete="off" />
+      <div class="search-box picker-search">
+        <i data-ico="search"></i>
+        <input id="group-search" type="text" placeholder="Add people" autocomplete="off" />
+      </div>
+      <div class="picker-list" id="group-list"></div>
+      <div class="picker-foot">
+        <button class="picker-cancel" id="newgroup-cancel" type="button">Cancel</button>
+        <button class="picker-create" id="newgroup-create" type="button" disabled>Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New channel / public group -->
+  <div class="picker-overlay hidden" id="create-overlay">
+    <div class="picker-modal create-modal">
+      <div class="picker-head" id="create-head">New channel</div>
+
+      <div id="create-form">
+      <!-- Avatar picker -->
+      <div class="create-av-row">
+        <button class="create-av" id="create-av" type="button" aria-label="Choose picture">
+          <span id="create-av-fallback">
+            <i data-ico="photo"></i>
+          </span>
+          <span class="create-av-edit"><i data-ico="pencil"></i></span>
+        </button>
+      </div>
+
+      <input class="picker-name" id="create-name" type="text" placeholder="Channel name" autocomplete="off" maxlength="100" />
+      <textarea class="picker-textarea create-desc" id="create-desc" placeholder="Description (optional)" maxlength="300"></textarea>
+
+      <!-- Visibility — public (join/find by link) or private (invite-only) -->
+      <div class="create-vis" id="create-vis">
+        <div class="seg" id="create-visibility">
+          <button class="seg-btn active" data-vis="public" type="button">Public</button>
+          <button class="seg-btn" data-vis="private" type="button">Private</button>
+        </div>
+        <p class="create-hint" id="create-vis-hint">Anyone with the link can find and join.</p>
+      </div>
+
+      <div class="picker-foot">
+        <button class="picker-cancel" id="create-cancel" type="button">Cancel</button>
+        <button class="picker-create" id="create-submit" type="button" disabled>Create</button>
+      </div>
+      </div><!-- /#create-form -->
+
+      <!-- Post-create: invite link -->
+      <div class="create-done hidden" id="create-done">
+        <div class="create-done-icon">
+          <i data-ico="checkmarkCircleFill"></i>
+        </div>
+        <div class="create-done-title" id="create-done-title">Channel created</div>
+        <p class="create-done-sub">Share this link so people can join.</p>
+        <div class="invite-row">
+          <input class="invite-link" id="create-invite" type="text" readonly />
+          <button class="invite-copy" id="create-copy" type="button">Copy</button>
+        </div>
+        <button class="picker-create create-open" id="create-open" type="button">Open</button>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="create-av-input" accept="image/*" hidden />
+
+  <!-- New poll -->
+  <div class="picker-overlay hidden" id="poll-overlay">
+    <div class="picker-modal create-modal">
+      <div class="picker-head" id="poll-head">New poll</div>
+      <div class="poll-image-row">
+        <button class="poll-add-img" id="poll-add-img" type="button">
+          <i data-ico="photo"></i>
+          <span>Add image</span>
+        </button>
+        <div class="poll-img-prev hidden" id="poll-img-prev">
+          <button class="poll-img-x" id="poll-img-x" type="button" aria-label="Remove image">
+            <i data-ico="close"></i>
+          </button>
+        </div>
+      </div>
+      <input class="picker-name" id="poll-question" type="text" placeholder="Ask a question" autocomplete="off" maxlength="300" />
+      <div class="poll-opts" id="poll-opts"></div>
+      <p class="create-hint" id="poll-quiz-hint" hidden>Tap the circle next to the correct answer.</p>
+      <label class="poll-multi"><input type="checkbox" id="poll-quiz" /> <span>Quiz mode — one correct answer</span></label>
+      <label class="poll-multi" id="poll-multi-row"><input type="checkbox" id="poll-multiple" /> <span>Allow multiple answers</span></label>
+      <div class="picker-foot">
+        <button class="picker-cancel" id="poll-cancel" type="button">Cancel</button>
+        <button class="picker-create" id="poll-create" type="button" disabled>Create poll</button>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="poll-img-input" accept="image/*" hidden />
+
+  <!-- Channel post settings (owner — opened from the composer gear) -->
+  <div class="picker-overlay hidden" id="chset-overlay">
+    <div class="picker-modal chset-modal">
+      <div class="picker-head">Post settings</div>
+      <div class="chset-card">
+        <div class="sc-row sc-toggle" id="cs-reactions-row">
+          <div class="sc-main">
+            <div class="sc-title">Reactions</div>
+            <div class="sc-sub">Let subscribers react to your posts</div>
+          </div>
+          <div class="s-switch" id="cs-reactions-sw"><div class="s-switch-knob"></div></div>
+        </div>
+        <div class="cs-emoji-sec" id="cs-emoji-sec">
+          <div class="cs-emoji-label">Allowed reactions · tap to toggle</div>
+          <div class="cs-emoji-grid" id="cs-emoji-grid"></div>
+        </div>
+      </div>
+      <div class="chset-card">
+        <div class="sc-row sc-toggle" id="cs-comments-row">
+          <div class="sc-main">
+            <div class="sc-title">Comments</div>
+            <div class="sc-sub">Allow discussion under each post</div>
+          </div>
+          <div class="s-switch" id="cs-comments-sw"><div class="s-switch-knob"></div></div>
+        </div>
+        <div class="sc-row sc-toggle cs-sub-row" id="cs-media-row">
+          <div class="sc-main">
+            <div class="sc-title">Allow media</div>
+            <div class="sc-sub">Let people attach photos, videos and files</div>
+          </div>
+          <div class="s-switch" id="cs-media-sw"><div class="s-switch-knob"></div></div>
+        </div>
+        <div class="sc-row sc-toggle" id="cs-sign-row">
+          <div class="sc-main">
+            <div class="sc-title">Signed posts</div>
+            <div class="sc-sub">Show your name on every post</div>
+          </div>
+          <div class="s-switch" id="cs-sign-sw"><div class="s-switch-knob"></div></div>
+        </div>
+        <div class="sc-row sc-toggle" id="cs-silent-row">
+          <div class="sc-main">
+            <div class="sc-title">Silent posting</div>
+            <div class="sc-sub">Post without notifying subscribers</div>
+          </div>
+          <div class="s-switch" id="cs-silent-sw"><div class="s-switch-knob"></div></div>
+        </div>
+      </div>
+      <div class="picker-foot">
+        <button class="picker-cancel" id="cs-cancel" type="button">Cancel</button>
+        <button class="picker-create" id="cs-save" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Invite preview (open a /join link → see the space before joining) -->
+  <div class="picker-overlay hidden" id="invite-overlay">
+    <div class="picker-modal invite-modal">
+      <div class="inv-avatar" id="inv-avatar"></div>
+      <div class="inv-name" id="inv-name"></div>
+      <div class="inv-meta" id="inv-meta"></div>
+      <div class="inv-desc" id="inv-desc"></div>
+      <div class="picker-foot">
+        <button class="picker-cancel" id="inv-cancel" type="button">Cancel</button>
+        <button class="picker-create" id="inv-join" type="button">Join</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit your bio -->
+  <div class="picker-overlay hidden" id="bio-overlay">
+    <div class="picker-modal">
+      <div class="picker-head">Edit bio</div>
+      <textarea class="picker-textarea" id="bio-input" placeholder="Write something about yourself…" maxlength="300"></textarea>
+      <div class="picker-foot">
+        <button class="picker-cancel" id="bio-cancel" type="button">Cancel</button>
+        <button class="picker-create" id="bio-save" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- My QR code -->
+  <div class="picker-overlay hidden" id="qr-overlay">
+    <div class="picker-modal qr-modal">
+      <div class="picker-head">My QR code</div>
+      <div class="qr-box" id="qr-box"></div>
+      <div class="qr-cap" id="qr-cap"></div>
+      <p class="qr-sub">Scan with Alline to add me</p>
+      <button class="picker-cancel" id="qr-close" type="button">Close</button>
+    </div>
+  </div>
+
+  <!-- New post composer -->
+  <div class="picker-overlay hidden" id="post-overlay">
+    <div class="picker-modal">
+      <div class="picker-head">New post</div>
+      <textarea class="picker-textarea" id="post-text" placeholder="What's on your mind?" maxlength="2000"></textarea>
+      <div class="post-attach-row">
+        <button class="post-attach-btn" id="post-attach" type="button">
+          <i data-ico="paperclip"></i>
+          <span>Photo / video</span>
+        </button>
+        <span class="post-attach-name" id="post-attach-name"></span>
+      </div>
+      <div class="picker-foot">
+        <button class="picker-cancel" id="post-cancel" type="button">Cancel</button>
+        <button class="picker-create" id="post-save" type="button">Post</button>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="post-file-input" accept="image/*,video/*" hidden />
+
+  <!-- Story viewer (small centered window) -->
+  <div class="story-viewer hidden" id="story-viewer">
+    <div class="sv-window">
+      <div class="sv-stage" id="sv-stage"></div>
+      <button class="sv-zone sv-prev" id="sv-prev" type="button" aria-label="Previous"></button>
+      <button class="sv-zone sv-next" id="sv-next" type="button" aria-label="Next"></button>
+      <div class="sv-top">
+        <div class="sv-bars" id="sv-bars"></div>
+        <div class="sv-head">
+          <div class="avatar sv-av" id="sv-av"></div>
+          <div class="sv-name" id="sv-name"></div>
+          <div class="sv-time" id="sv-time"></div>
+          <button class="sv-close sv-del hidden" id="sv-delete" type="button" title="Delete story" aria-label="Delete story">
+            <i data-ico="trash"></i>
+          </button>
+          <button class="sv-close" id="sv-close" type="button" aria-label="Close">
+            <i data-ico="close"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit group description -->
+  <div class="picker-overlay hidden" id="desc-overlay">
+    <div class="picker-modal">
+      <div class="picker-head">Group description</div>
+      <textarea class="picker-textarea" id="desc-input" placeholder="Add a description…" maxlength="500"></textarea>
+      <div class="picker-foot">
+        <button class="picker-cancel" id="desc-cancel" type="button">Cancel</button>
+        <button class="picker-create" id="desc-save" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="group-photo-input" accept="image/*" hidden />
+
+  <!-- Rename group -->
+  <div class="picker-overlay hidden" id="rename-overlay">
+    <div class="picker-modal">
+      <div class="picker-head">Rename group</div>
+      <input class="picker-name" id="rename-input" type="text" placeholder="Group name" autocomplete="off" maxlength="100" />
+      <div class="picker-foot">
+        <button class="picker-cancel" id="rename-cancel" type="button">Cancel</button>
+        <button class="picker-create" id="rename-save" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add members to a group -->
+  <div class="picker-overlay hidden" id="addmem-overlay">
+    <div class="picker-modal">
+      <div class="picker-head">Add people</div>
+      <div class="search-box picker-search">
+        <i data-ico="search"></i>
+        <input id="addmem-search" type="text" placeholder="Add people" autocomplete="off" />
+      </div>
+      <div class="picker-list" id="addmem-list"></div>
+      <div class="picker-foot">
+        <button class="picker-cancel" id="addmem-cancel" type="button">Cancel</button>
+        <button class="picker-create" id="addmem-add" type="button" disabled>Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forward picker -->
+  <div class="fwd-overlay hidden" id="fwd-overlay">
+    <div class="fwd-modal">
+      <div class="fwd-head">Forward to…</div>
+      <div class="fwd-list" id="fwd-list"></div>
+      <button class="fwd-cancel" id="fwd-cancel" type="button">Cancel</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/forge.min.js"></script>
+  <script src="/typo.js?v=__V__"></script>
+  <script src="/qrcode.min.js?v=__V__"></script>
+  <script src="/glyphs.js?v=__V__"></script>
+  <script src="/api.js?v=__V__"></script>
+  <script src="/shares.js?v=__V__"></script>
+  <script src="/mlkem.js?v=__V__"></script>
+  <script src="/e2e3.js?v=__V__"></script>
+  <script src="/e2e3-client.js?v=__V__"></script>
+  <script src="/e2e.js?v=__V__"></script>
+  <script src="/call.js?v=__V__"></script>
+  <script src="/groupcall.js?v=__V__"></script>
+  <!-- defer: 51KB the page does not need before it can paint. It still runs
+       before DOMContentLoaded, so it is ready long before an app can be opened. -->
+  <script defer src="/miniapps/alline-runtime.js?v=__V__"></script>
+  <!-- Apple-style continuous corners (exact curve; see the file header). -->
+  <script defer src="/squircle.js?v=__V__"></script>
+  <script src="/events.js?v=__V__"></script>
+  <script src="/watch.js?v=__V__"></script>
+  <script src="/glass.js?v=__V__"></script>
+  <script src="/media-viewer.js?v=__V__"></script>
+  <script src="/home.js?v=__V__"></script>
+  <script src="/profile-music.js?v=__V__"></script>
+  <script src="/builtin-apps.js?v=__V__"></script>
+  <script src="/multitask.js?v=__V__"></script>
+  <script src="/android-notice.js?v=__V__"></script>
+</body>
+</html>

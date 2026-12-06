@@ -1,0 +1,117 @@
+/* Alline Chat — group invite landing (allinechat.com/join/<code>) */
+:root {
+  --accent: #007aff;
+  --accent-rgb: 0, 122, 255;
+  /* Was a violet, which made every accent gradient on this page end in purple. */
+  --accent-2: #0062cc;
+  --ink: #1c1c1e;
+  --muted: #8a8a93;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; min-height: 100%;
+  color: var(--ink);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.hidden { display: none !important; }
+a { color: inherit; text-decoration: none; }
+
+.bg-base {
+  position: fixed; inset: 0; z-index: -2;
+  background: radial-gradient(1100px 640px at 50% 0%, #efe9ff 0%, #f6f3fc 45%, #eee9f7 100%);
+}
+.bg-doodle {
+  position: fixed; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, #ffffff, #f2f3f6);
+  opacity: 0.09; pointer-events: none;
+}
+
+.state {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 28px 20px;
+}
+.spinner {
+  width: 34px; height: 34px;
+  border: 3px solid rgba(var(--accent-rgb), 0.25);
+  border-top-color: var(--accent); border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.card {
+  background: #fff;
+  border-radius: 28px;
+  padding: 30px 28px 26px;
+  width: 100%; max-width: 380px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(30, 20, 60, 0.13);
+  animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+.kind {
+  display: inline-block;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.6px;
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.1);
+  padding: 5px 12px; border-radius: 20px;
+  margin-top: 14px;
+}
+.av-wrap { display: block; }
+.avatar {
+  width: 104px; height: 104px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 42px; font-weight: 700; overflow: hidden; user-select: none;
+  box-shadow: 0 10px 26px rgba(var(--accent-rgb), 0.28);
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.name { font-size: 24px; font-weight: 800; letter-spacing: -0.4px; margin: 6px 0 0; word-break: break-word; }
+.meta { font-size: 14px; color: var(--muted); margin-top: 4px; }
+.desc {
+  font-size: 14.5px; line-height: 1.55; color: #3a3a42;
+  margin: 14px 0 0; white-space: pre-wrap; word-break: break-word;
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%;
+  border: 0; border-radius: 14px;
+  font-size: 16px; font-weight: 700; padding: 14px 20px;
+  cursor: pointer; font-family: inherit;
+  transition: transform 0.12s, filter 0.15s, background 0.15s, opacity 0.15s;
+}
+.btn:active { transform: scale(0.98); }
+.btn.primary { background: var(--accent); color: #fff; margin-top: 24px; box-shadow: 0 12px 26px rgba(var(--accent-rgb), 0.32); }
+.btn.primary:hover { filter: brightness(0.95); }
+.btn.primary:disabled { opacity: 0.7; cursor: default; }
+.btn.ghost { background: #f2f1f7; color: #4a4a52; margin-top: 10px; }
+.btn.ghost:hover { background: #e9e7f3; }
+
+.enc-note { font-size: 12px; color: var(--muted); margin-top: 14px; line-height: 1.4; }
+
+.nf-ico { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.nf-ico svg { width: 26px; height: 26px; color: #fff; fill: #fff; }
+.card h1 { font-size: 21px; margin: 0 0 6px; }
+.card > p { color: var(--muted); margin: 0 0 18px; font-size: 14.5px; line-height: 1.5; }
+
+.foot { margin-top: 22px; font-size: 13px; color: var(--muted); }
+.foot strong { color: var(--accent); }
+
+.toast {
+  position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%) translateY(12px);
+  background: rgba(20, 14, 38, 0.95); color: #fff;
+  padding: 11px 20px; border-radius: 13px; font-size: 14px; font-weight: 600;
+  z-index: 720; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+  max-width: 90vw;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Alline Glyphs icon slots — see the note in app.css. */
+[data-ico] { display: contents; }
